@@ -1726,6 +1726,19 @@ export default function AdminCourseStudio({
   const [selectedQuizAnswers, setSelectedQuizAnswers] = useState<Record<string, number>>({});
   const [showQuizFeedback, setShowQuizFeedback] = useState<Record<string, boolean>>({});
 
+  // Visual Studio Builder states (matching Image 1)
+  const [studioStep, setStudioStep] = useState<1 | 2 | 3>(2);
+  const [selectedBlockId, setSelectedBlockId] = useState<string>("");
+  const [canvasZoom, setCanvasZoom] = useState<string>("100%");
+  const [canvasDevice, setCanvasDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
+  const [showGridLines, setShowGridLines] = useState<boolean>(true);
+  const [activeRightTab, setActiveRightTab] = useState<"settings" | "style">("settings");
+  const [activeLeftTab, setActiveLeftTab] = useState<"elements" | "templates">("elements");
+  const [elementSearch, setElementSearch] = useState<string>("");
+  const [showCourseDetailsModal, setShowCourseDetailsModal] = useState<boolean>(false);
+  const [showReviewPublishModal, setShowReviewPublishModal] = useState<boolean>(false);
+  const [showFullStudentPreview, setShowFullStudentPreview] = useState<boolean>(false);
+
   // Helper to mutate active lesson blocks
   const updateActiveLessonBlocks = (updater: (prev: ContentBlock[]) => ContentBlock[]) => {
     if (!courseDraft || !activeLesson) return;

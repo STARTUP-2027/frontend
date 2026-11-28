@@ -2,553 +2,932 @@ import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../theme";
 
-interface HackathonTestCase {
-  id: string;
-  input: string;
-  expected: string;
-  isHidden: boolean;
-  weight: number;
-  description: string;
-}
-
-interface HackathonProblem {
+interface QuizQuestion {
   id: string;
   title: string;
-  track: string;
+  options: string[];
+  correctIndex: number;
+  points: number;
+  explanation: string;
+  codeSnippet?: string;
+}
+
+interface QuizItem {
+  id: string;
+  title: string;
+  templateType: "programming" | "general" | "technical" | "custom";
+  category: string;
+  description: string;
   difficulty: "Beginner" | "Intermediate" | "Advanced" | "Architect";
-  description: string;
-  constraints: string[];
-  starterRepoUrl: string;
-  testCases: HackathonTestCase[];
-  rubric: {
-    innovation: number;
-    codeQuality: number;
-    scalability: number;
-    ux: number;
-  };
+  timeLimitMinutes: number;
+  passingScorePercent: number;
+  questions: QuizQuestion[];
+  isPublished: boolean;
+  shuffleQuestions: boolean;
+  negativeMarking: boolean;
+  instantFeedback: boolean;
+  awardCertificate: boolean;
+  attemptsCount: number;
+  averageScore: number;
 }
 
-interface HackathonItem {
-  id: string;
-  title: string;
-  tagline: string;
-  theme: string;
-  prizePool: number;
-  currency: string;
-  status: "Draft" | "Upcoming" | "Active" | "Judging" | "Completed";
-  timeline: {
-    registrationStart: string;
-    registrationEnd: string;
-    hackingStart: string;
-    submissionDeadline: string;
-    judgingEnd: string;
-  };
-  prizes: Array<{ place: string; reward: string; count: number }>;
-  problems: HackathonProblem[];
-  registeredTeamsCount: number;
-  submissionsCount: number;
-}
-
-const INITIAL_HACKATHONS: HackathonItem[] = [
+const INITIAL_QUIZZES: QuizItem[] = [
   {
-    id: "hack-ai-agents-2027",
-    title: "Global Autonomous Multi-Agent AI Hackathon",
-    tagline: "Build self-correcting agent graph workflows with memory persistence & real-world tools",
-    theme: "AI & Autonomous Agents",
-    prizePool: 65000,
-    currency: "USD",
-    status: "Active",
-    timeline: {
-      registrationStart: "2026-10-01",
-      registrationEnd: "2026-10-15",
-      hackingStart: "2026-10-16",
-      submissionDeadline: "2026-10-25",
-      judgingEnd: "2026-10-30"
-    },
-    prizes: [
-      { place: "1st Place Grand Champion", reward: "$25,000 + Astra AI Cloud Grants", count: 1 },
-      { place: "2nd Place Runner Up", reward: "$15,000 + GPU Credits", count: 1 },
-      { place: "3rd Place Bronze", reward: "$10,000 + Swag Tier", count: 1 },
-      { place: "Best Agentic Architecture", reward: "$8,000", count: 1 },
-      { place: "Community Favorite", reward: "$7,000", count: 1 }
-    ],
-    registeredTeamsCount: 1420,
-    submissionsCount: 88,
-    problems: [
+    id: "quiz-programming-dsa-1",
+    title: "Programming Practice & Quiz Code Skill",
+    templateType: "programming",
+    category: "DSA & Algorithms",
+    description: "Test understanding of time complexities, algorithmic patterns, recursive state graphs, and memory allocation in modern systems.",
+    difficulty: "Intermediate",
+    timeLimitMinutes: 30,
+    passingScorePercent: 70,
+    isPublished: true,
+    shuffleQuestions: true,
+    negativeMarking: false,
+    instantFeedback: true,
+    awardCertificate: true,
+    attemptsCount: 1420,
+    averageScore: 78.5,
+    questions: [
       {
-        id: "prob-1",
-        title: "Self-Healing Distributed Microservice Agent",
-        track: "Autonomous Multi-Agent",
-        difficulty: "Architect",
-        description: "Architect a resilient multi-agent loop in LangGraph/FastAPI that monitors container telemetry, analyzes error traces, autonomously mutates deployment manifests, and verifies health without human intervention.",
-        constraints: [
-          "Must execute in < 1500ms per agent reasoning cycle.",
-          "Must support atomic rollback on unsuccessful healing attempt.",
-          "Zero hardcoded API secrets (use zero-trust vault headers)."
+        id: "q-1",
+        title: "Which algorithmic paradigm does LangGraph utilize for persistent cyclic multi-agent loops?",
+        options: [
+          "State Machine Directed Acyclic Graph (DAG) with Checkpoint Reducers",
+          "Single-threaded Breadth First Search without memory",
+          "Synchronous recursive descent parsing only",
+          "Greedy selection with immediate memory eviction"
         ],
-        starterRepoUrl: "https://github.com/astra-academy/langgraph-agentic-starter",
-        rubric: {
-          innovation: 30,
-          codeQuality: 25,
-          scalability: 25,
-          ux: 20
-        },
-        testCases: [
-          {
-            id: "tc-1",
-            input: '{"event": "OOMKilled", "pod": "auth-svc-7b", "memoryUsage": "512Mi"}',
-            expected: '{"action": "scale_memory_limit", "target": "1024Mi", "verified": true}',
-            isHidden: false,
-            weight: 20,
-            description: "Detects OOM crash and performs adaptive horizontal/vertical scaling"
-          },
-          {
-            id: "tc-2",
-            input: '{"event": "504_Gateway_Timeout", "latencyP99": 4200}',
-            expected: '{"action": "circuit_break_isolate", "status": "reconciled"}',
-            isHidden: true,
-            weight: 30,
-            description: "Hidden edge case: Latency spike triggers circuit breaker with zero data loss"
-          }
-        ]
+        correctIndex: 0,
+        points: 25,
+        explanation: "LangGraph models agent workflows as stateful cyclic graphs with checkpoint reducers that serialize intermediate state.",
+        codeSnippet: `const workflow = new StateGraph(AgentState)\n  .addNode("agent", runInNode)\n  .addNode("tools", ToolExecutor)\n  .addEdge("tools", "agent");`
+      },
+      {
+        id: "q-2",
+        title: "In React 19, what is the primary benefit of Server Actions with useOptimistic?",
+        options: [
+          "Immediate UI updates before the network roundtrip completes",
+          "Automatic compilation to WebAssembly bytecode",
+          "Deprecation of all CSS and styling engines",
+          "Forced synchronous blocking of client thread"
+        ],
+        correctIndex: 0,
+        points: 25,
+        explanation: "useOptimistic enables instant speculative UI updates while the asynchronous Server Action finishes on the server."
+      },
+      {
+        id: "q-3",
+        title: "What is the worst-case time complexity of searching in a Balanced Binary Search Tree (AVL / Red-Black)?",
+        options: [
+          "O(log N)",
+          "O(N)",
+          "O(N^2)",
+          "O(1)"
+        ],
+        correctIndex: 0,
+        points: 25,
+        explanation: "Self-balancing binary search trees maintain an O(log N) height guarantee for search, insert, and delete operations."
       }
     ]
   }
 ];
 
 export default function AdminHackathonStudio() {
-  const { user } = useAuth();
   const { dark } = useTheme();
+  const { user } = useAuth();
 
-  const [hackathons, setHackathons] = useState<HackathonItem[]>(INITIAL_HACKATHONS);
-  const [selectedHackathonId, setSelectedHackathonId] = useState<string>(INITIAL_HACKATHONS[0].id);
-  const [activeTab, setActiveTab] = useState<"overview" | "problems" | "rubric" | "submissions">("problems");
+  // Active Main Subnav Tab
+  const [activeTab, setActiveTab] = useState<"create" | "templates" | "my-quizzes" | "results">("create");
+
+  // Step 1: Template Selection
+  const [selectedTemplate, setSelectedTemplate] = useState<"programming" | "general" | "technical" | "custom">("programming");
+
+  // Step 2: Quiz Details
+  const [quizTitle, setQuizTitle] = useState("Programming Practice & Quiz Code Skill");
+  const [category, setCategory] = useState("DSA & Algorithms");
+  const [description, setDescription] = useState("Create and configure quizzes to test your knowledge and track progress.");
+  const [difficulty, setDifficulty] = useState<"Beginner" | "Intermediate" | "Advanced" | "Architect">("Intermediate");
+  const [timeLimit, setTimeLimit] = useState<number>(30);
+  const [passingScore, setPassingScore] = useState<number>(70);
+
+  // Step 3: Add Questions
+  const [questionInputMode, setQuestionInputMode] = useState<"manual" | "upload" | "bank">("manual");
+  const [questions, setQuestions] = useState<QuizQuestion[]>(INITIAL_QUIZZES[0].questions);
+
+  // Advanced Options Accordion
+  const [showAdvancedOptions, setShowAdvancedOptions] = useState<boolean>(false);
+  const [shuffleQuestions, setShuffleQuestions] = useState<boolean>(true);
+  const [negativeMarking, setNegativeMarking] = useState<boolean>(false);
+  const [instantFeedback, setInstantFeedback] = useState<boolean>(true);
+  const [awardCertificate, setAwardCertificate] = useState<boolean>(true);
+
+  // Quizzes list state
+  const [quizzesList, setQuizzesList] = useState<QuizItem[]>(INITIAL_QUIZZES);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  const currentHackathon = hackathons.find((h) => h.id === selectedHackathonId) || hackathons[0];
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  // Add new problem to active hackathon
-  const handleAddProblem = () => {
-    const newProb: HackathonProblem = {
-      id: `prob-${Date.now()}`,
-      title: `Problem ${currentHackathon.problems.length + 1}: Real-Time Stream Processor`,
-      track: currentHackathon.theme,
-      difficulty: "Advanced",
-      description: "Implement a high-throughput stream consumer with exactly-once delivery guarantees and sliding-window aggregation.",
-      constraints: [
-        "Memory consumption must not exceed 64MB under 100k msg/sec load.",
-        "Must survive consumer node failure without message loss."
+  // Add Question
+  const handleAddQuestion = () => {
+    const newQ: QuizQuestion = {
+      id: `q-${Date.now().toString().slice(-4)}`,
+      title: `New Question ${questions.length + 1}: Concept or Problem Prompt`,
+      options: [
+        "First plausible option",
+        "Second plausible option",
+        "Third plausible option",
+        "Fourth plausible option"
       ],
-      starterRepoUrl: "https://github.com/astra-academy/rust-stream-starter",
-      rubric: {
-        innovation: 30,
-        codeQuality: 25,
-        scalability: 25,
-        ux: 20
-      },
-      testCases: [
-        {
-          id: `tc-${Date.now()}-1`,
-          input: '{"batch": [10, 20, 30], "windowMs": 5000}',
-          expected: '{"sum": 60, "avg": 20, "count": 3}',
-          isHidden: false,
-          weight: 25,
-          description: "Basic sliding window aggregation"
-        }
-      ]
+      correctIndex: 0,
+      points: 20,
+      explanation: "Provide a detailed conceptual explanation for the correct answer here."
+    };
+    setQuestions([...questions, newQ]);
+    showToast("Added new question to quiz!");
+  };
+
+  // Delete Question
+  const handleDeleteQuestion = (id: string) => {
+    setQuestions(questions.filter((q) => q.id !== id));
+    showToast("Question removed");
+  };
+
+  // Update Question Field
+  const handleUpdateQuestion = (id: string, field: keyof QuizQuestion, value: any) => {
+    setQuestions(questions.map((q) => (q.id === id ? { ...q, [field]: value } : q)));
+  };
+
+  // Save Quiz
+  const handleSaveQuiz = (publish: boolean = false) => {
+    if (!quizTitle.trim()) {
+      alert("Please provide a Quiz Title.");
+      return;
+    }
+    const newQuiz: QuizItem = {
+      id: `quiz-${Date.now().toString().slice(-6)}`,
+      title: quizTitle.trim(),
+      templateType: selectedTemplate,
+      category,
+      description,
+      difficulty,
+      timeLimitMinutes: Number(timeLimit) || 30,
+      passingScorePercent: Number(passingScore) || 70,
+      questions,
+      isPublished: publish,
+      shuffleQuestions,
+      negativeMarking,
+      instantFeedback,
+      awardCertificate,
+      attemptsCount: 0,
+      averageScore: 0
     };
 
-    setHackathons((prev) =>
-      prev.map((h) => (h.id === currentHackathon.id ? { ...h, problems: [...h.problems, newProb] } : h))
-    );
-    showToast("New problem statement added to hackathon!");
+    setQuizzesList([newQuiz, ...quizzesList.filter((q) => q.id !== newQuiz.id)]);
+    showToast(publish ? "Quiz published to Code Arena!" : "Quiz draft saved successfully!");
   };
 
-  // Add Testcase to problem
-  const handleAddTestCase = (probId: string) => {
-    const newTc: HackathonTestCase = {
-      id: `tc-${Date.now()}`,
-      input: '{"query": "SELECT * FROM telemetry WHERE status = 500", "timeoutMs": 100}',
-      expected: '{"status": "handled", "recordsCount": 14}',
-      isHidden: false,
-      weight: 25,
-      description: "Stress load query verification"
-    };
-
-    setHackathons((prev) =>
-      prev.map((h) => {
-        if (h.id !== currentHackathon.id) return h;
-        return {
-          ...h,
-          problems: h.problems.map((p) => (p.id === probId ? { ...p, testCases: [...p.testCases, newTc] } : p))
-        };
-      })
-    );
-    showToast("Test case attached to problem!");
-  };
-
-  // Update Problem Field
-  const handleUpdateProblem = (probId: string, field: keyof HackathonProblem, val: any) => {
-    setHackathons((prev) =>
-      prev.map((h) => {
-        if (h.id !== currentHackathon.id) return h;
-        return {
-          ...h,
-          problems: h.problems.map((p) => (p.id === probId ? { ...p, [field]: val } : p))
-        };
-      })
-    );
-  };
-
-  // Update Testcase Field
-  const handleUpdateTestCase = (probId: string, tcId: string, field: keyof HackathonTestCase, val: any) => {
-    setHackathons((prev) =>
-      prev.map((h) => {
-        if (h.id !== currentHackathon.id) return h;
-        return {
-          ...h,
-          problems: h.problems.map((p) => {
-            if (p.id !== probId) return p;
-            return {
-              ...p,
-              testCases: p.testCases.map((tc) => (tc.id === tcId ? { ...tc, [field]: val } : tc))
-            };
-          })
-        };
-      })
-    );
-  };
-
-  // Remove testcase
-  const handleRemoveTestCase = (probId: string, tcId: string) => {
-    setHackathons((prev) =>
-      prev.map((h) => {
-        if (h.id !== currentHackathon.id) return h;
-        return {
-          ...h,
-          problems: h.problems.map((p) => {
-            if (p.id !== probId) return p;
-            return {
-              ...p,
-              testCases: p.testCases.filter((tc) => tc.id !== tcId)
-            };
-          })
-        };
-      })
-    );
+  // Reset
+  const handleReset = () => {
+    if (confirm("Reset all quiz fields to default template?")) {
+      setSelectedTemplate("programming");
+      setQuizTitle("Programming Practice & Quiz Code Skill");
+      setCategory("DSA & Algorithms");
+      setDescription("Create and configure quizzes to test your knowledge and track progress.");
+      setDifficulty("Intermediate");
+      setTimeLimit(30);
+      setPassingScore(70);
+      setQuestions(INITIAL_QUIZZES[0].questions);
+      showToast("Form reset to default template.");
+    }
   };
 
   return (
     <div className="space-y-6">
       {/* Toast */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 p-4 rounded-2xl bg-emerald-500 text-white font-black text-xs shadow-2xl animate-fade-in flex items-center gap-2">
-          <span>✓</span> {toastMessage}
+        <div className="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-2xl bg-slate-900 text-white font-bold text-xs shadow-2xl animate-fade-in flex items-center gap-2 border border-emerald-500/50">
+          <span className="text-emerald-400">✓</span>
+          {toastMessage}
         </div>
       )}
 
-      {/* Header Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-[10px] font-bold uppercase">
-              Hackathon Creator Studio
+      {/* ================= HEADER BANNER (MATCHING IMAGE 2) ================= */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-50/80 via-indigo-50/50 to-purple-50/40 dark:from-slate-900 dark:via-indigo-950/40 dark:to-slate-900 border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 shadow-xs">
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-xl">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/25">
+              <span>🏆</span> Quiz Builder
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">
-              ● {currentHackathon.status}
-            </span>
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+              Programming Practice & Quiz Code Skill
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+              Create and configure quizzes to test your knowledge and track progress across algorithmic patterns, system design, and coding benchmarks.
+            </p>
           </div>
-          <h2 className="text-xl sm:text-2xl font-black text-[var(--text)]">{currentHackathon.title}</h2>
-          <p className="text-xs text-[var(--muted)]">{currentHackathon.tagline}</p>
+
+          {/* Right Illustration: Clipboard Checklist & Trophy */}
+          <div className="shrink-0 flex items-center justify-center">
+            <div className="relative w-36 h-28 flex items-center justify-center">
+              {/* Clipboard Checklist SVG */}
+              <div className="w-20 h-24 rounded-xl bg-white dark:bg-slate-800 border-2 border-blue-500/40 shadow-lg p-2.5 space-y-2 transform -rotate-6">
+                <div className="w-8 h-2 rounded bg-blue-500/30 mx-auto" />
+                <div className="space-y-1.5 pt-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-3 h-3 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[8px]">✓</span>
+                    <div className="h-1.5 w-10 bg-slate-200 dark:bg-slate-700 rounded" />
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-3 h-3 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[8px]">✓</span>
+                    <div className="h-1.5 w-8 bg-slate-200 dark:bg-slate-700 rounded" />
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-3 h-3 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[8px]">✓</span>
+                    <div className="h-1.5 w-11 bg-slate-200 dark:bg-slate-700 rounded" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Trophy SVG */}
+              <div className="absolute right-0 bottom-1 w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center text-3xl shadow-xl shadow-purple-500/25 transform rotate-6 border border-white/20">
+                🏆
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ================= SECONDARY SUB-NAVIGATION BAR ================= */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs">
+        {/* Left Tabs */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          <button
+            onClick={() => setActiveTab("templates")}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              activeTab === "templates"
+                ? "bg-blue-600 text-white shadow-xs"
+                : "text-slate-500 hover:text-[var(--foreground)] hover:bg-[var(--surface-soft)]"
+            }`}
+          >
+            <span>▦</span> Templates
+          </button>
+
+          <button
+            onClick={() => setActiveTab("create")}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              activeTab === "create"
+                ? "bg-blue-600 text-white shadow-xs"
+                : "text-slate-500 hover:text-[var(--foreground)] hover:bg-[var(--surface-soft)]"
+            }`}
+          >
+            <span>📝</span> Create Quiz
+          </button>
+
+          <button
+            onClick={() => setActiveTab("my-quizzes")}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              activeTab === "my-quizzes"
+                ? "bg-blue-600 text-white shadow-xs"
+                : "text-slate-500 hover:text-[var(--foreground)] hover:bg-[var(--surface-soft)]"
+            }`}
+          >
+            <span>📋</span> My Quizzes ({quizzesList.length})
+          </button>
+
+          <button
+            onClick={() => setActiveTab("results")}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              activeTab === "results"
+                ? "bg-blue-600 text-white shadow-xs"
+                : "text-slate-500 hover:text-[var(--foreground)] hover:bg-[var(--surface-soft)]"
+            }`}
+          >
+            <span>📊</span> Results & Analytics
+          </button>
         </div>
 
-        <div className="flex items-center gap-3">
+        {/* Right Tools */}
+        <div className="flex items-center gap-2 shrink-0">
           <button
-            type="button"
-            onClick={handleAddProblem}
-            className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm flex items-center gap-2"
+            onClick={() => showToast("Opening Quiz & Assessment Documentation...")}
+            className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--surface-soft)] border border-[var(--border)] hover:border-slate-400 text-slate-600 dark:text-slate-300 transition-colors flex items-center gap-1 cursor-pointer"
           >
-            <span>➕ Add Problem Statement</span>
+            <span>📖</span> Guide
+          </button>
+
+          <button
+            onClick={() => {
+              const fileInput = document.createElement("input");
+              fileInput.type = "file";
+              fileInput.accept = ".json,.csv";
+              fileInput.onchange = () => showToast("Questions imported from file!");
+              fileInput.click();
+            }}
+            className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--surface-soft)] border border-[var(--border)] hover:border-slate-400 text-slate-600 dark:text-slate-300 transition-colors flex items-center gap-1 cursor-pointer"
+          >
+            <span>⬆</span> Import from File
+          </button>
+
+          <button
+            onClick={() => handleSaveQuiz(true)}
+            className="px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
+          >
+            <span>🚀</span> Publish Quiz
           </button>
         </div>
       </div>
 
-      {/* Studio Sub-Tabs */}
-      <div className="flex border-b border-[var(--border-soft)] gap-4">
-        {[
-          { id: "problems", label: "Problems & Test Cases", icon: "💻" },
-          { id: "overview", label: "Timeline & Prize Pool", icon: "🏆" },
-          { id: "rubric", label: "Judging Rubric", icon: "⚖️" },
-          { id: "submissions", label: "Live Submissions (88)", icon: "📥" }
-        ].map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setActiveTab(t.id as any)}
-            className={`pb-3 px-3 text-xs font-bold transition-all border-b-2 flex items-center gap-2 ${activeTab === t.id
-              ? "border-[var(--accent)] text-[var(--accent)]"
-              : "border-transparent text-[var(--muted)] hover:text-[var(--text)]"
-              }`}
-          >
-            <span>{t.icon}</span>
-            <span>{t.label}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* TAB 1: PROBLEMS & TEST CASES */}
-      {activeTab === "problems" && (
+      {/* ================= TAB 1: CREATE QUIZ WIZARD (MATCHING IMAGE 2) ================= */}
+      {activeTab === "create" && (
         <div className="space-y-6">
-          {currentHackathon.problems.map((prob, pIdx) => (
-            <div key={prob.id} className="p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border-soft)] pb-4">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold text-xs flex items-center justify-center">
-                    #{pIdx + 1}
-                  </span>
-                  <div>
-                    <h3 className="text-base font-black text-[var(--text)]">{prob.title}</h3>
-                    <span className="text-[10px] text-[var(--muted)] font-semibold">{prob.track} • {prob.difficulty}</span>
+          {/* ================= STEP 1: CHOOSE TEMPLATE ================= */}
+          <div className="p-5 sm:p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs space-y-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">
+                  1
+                </span>
+                <h3 className="text-base font-bold text-[var(--foreground)]">Choose Template</h3>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 pl-7">
+                Start with a pre-built template or create your own quiz.
+              </p>
+            </div>
+
+            {/* 4 Template Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {[
+                {
+                  id: "programming" as const,
+                  title: "Programming Quiz",
+                  subtitle: "DSA, Algorithms, Concepts",
+                  icon: "</>",
+                },
+                {
+                  id: "general" as const,
+                  title: "General Knowledge",
+                  subtitle: "Fun & Informative",
+                  icon: "🧠",
+                },
+                {
+                  id: "technical" as const,
+                  title: "Technical Skills",
+                  subtitle: "Java, Python, DevOps",
+                  icon: "📊",
+                },
+                {
+                  id: "custom" as const,
+                  title: "Custom Quiz",
+                  subtitle: "Start from Scratch",
+                  icon: "⭐",
+                },
+              ].map((tpl) => {
+                const isSelected = selectedTemplate === tpl.id;
+                return (
+                  <div
+                    key={tpl.id}
+                    onClick={() => {
+                      setSelectedTemplate(tpl.id);
+                      if (tpl.id === "programming") {
+                        setQuizTitle("Programming Practice & Quiz Code Skill");
+                        setCategory("DSA & Algorithms");
+                      } else if (tpl.id === "technical") {
+                        setQuizTitle("Full-Stack & Cloud Architecture Benchmark");
+                        setCategory("Cloud & DevOps");
+                      }
+                    }}
+                    className={`relative p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-center gap-3.5 ${
+                      isSelected
+                        ? "border-blue-600 bg-blue-50/40 dark:bg-blue-950/30 shadow-xs"
+                        : "border-[var(--border)] bg-[var(--surface-soft)] hover:border-slate-400"
+                    }`}
+                  >
+                    {/* Checkmark Badge if selected */}
+                    {isSelected && (
+                      <span className="absolute top-2.5 right-2.5 w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-bold">
+                        ✓
+                      </span>
+                    )}
+
+                    <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-blue-600 dark:text-blue-400 font-mono text-sm font-bold shrink-0 shadow-2xs">
+                      {tpl.icon}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-xs font-bold text-[var(--foreground)] truncate">
+                        {tpl.title}
+                      </h4>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        {tpl.subtitle}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* ================= STEP 2: QUIZ DETAILS ================= */}
+          <div className="p-5 sm:p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs space-y-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">
+                  2
+                </span>
+                <h3 className="text-base font-bold text-[var(--foreground)]">Quiz Details</h3>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 pl-7">
+                Provide basic information about your quiz.
+              </p>
+            </div>
+
+            {/* Details Form Grid */}
+            <div className="space-y-4 text-xs">
+              {/* Row 1: Title & Category */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="font-bold text-[var(--foreground)] block">
+                    Quiz Title <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={quizTitle}
+                    onChange={(e) => setQuizTitle(e.target.value)}
+                    placeholder="Enter quiz title..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)] text-[var(--foreground)] font-medium focus:outline-none focus:ring-1 focus:ring-blue-500 placeholder:text-slate-400"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="font-bold text-[var(--foreground)] block">
+                    Category <span className="text-rose-500">*</span>
+                  </label>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)] text-[var(--foreground)] font-medium focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  >
+                    <option value="DSA & Algorithms">DSA & Algorithms</option>
+                    <option value="System Design">System Design</option>
+                    <option value="Full-Stack Web">Full-Stack Development</option>
+                    <option value="AI & Machine Learning">AI & Machine Learning</option>
+                    <option value="Cloud & DevOps">Cloud & DevOps</option>
+                    <option value="Database & SQL">Database & SQL</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Row 2: Description & Difficulty */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <label className="font-bold text-[var(--foreground)] block">Description</label>
+                    <span className="text-[10px] text-slate-400">{description.length}/500</span>
+                  </div>
+                  <textarea
+                    rows={3}
+                    maxLength={500}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Enter a short description about this quiz..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)] text-[var(--foreground)] font-medium focus:outline-none focus:ring-1 focus:ring-blue-500 placeholder:text-slate-400 resize-none"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="font-bold text-[var(--foreground)] block">Difficulty Level</label>
+                  <select
+                    value={difficulty}
+                    onChange={(e) => setDifficulty(e.target.value as any)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)] text-[var(--foreground)] font-medium focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  >
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                    <option value="Architect">Architect Tier</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Row 3: Time Limit & Passing Score */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="font-bold text-[var(--foreground)] block">Time Limit (minutes)</label>
+                  <div className="relative">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">⏱</span>
+                    <input
+                      type="number"
+                      value={timeLimit}
+                      onChange={(e) => setTimeLimit(Number(e.target.value))}
+                      placeholder="e.g. 30"
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)] text-[var(--foreground)] font-medium focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleAddTestCase(prob.id)}
-                    className="px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 font-bold text-xs border border-blue-500/20 flex items-center gap-1"
+                <div className="space-y-1.5">
+                  <label className="font-bold text-[var(--foreground)] block">Passing Score (%)</label>
+                  <div className="relative">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">⭐</span>
+                    <input
+                      type="number"
+                      value={passingScore}
+                      onChange={(e) => setPassingScore(Number(e.target.value))}
+                      placeholder="e.g. 70"
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)] text-[var(--foreground)] font-medium focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ================= STEP 3: ADD QUESTIONS ================= */}
+          <div className="p-5 sm:p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs space-y-5">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">
+                  3
+                </span>
+                <h3 className="text-base font-bold text-[var(--foreground)]">Add Questions</h3>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 pl-7">
+                Choose how you want to add questions to your quiz.
+              </p>
+            </div>
+
+            {/* Input Mode Tabs */}
+            <div className="grid grid-cols-3 p-1 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)] text-xs font-bold">
+              <button
+                onClick={() => setQuestionInputMode("manual")}
+                className={`py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                  questionInputMode === "manual"
+                    ? "bg-blue-600 text-white shadow-xs"
+                    : "text-slate-500 hover:text-[var(--foreground)]"
+                }`}
+              >
+                <span>✏️</span> Manual Entry
+              </button>
+
+              <button
+                onClick={() => setQuestionInputMode("upload")}
+                className={`py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                  questionInputMode === "upload"
+                    ? "bg-blue-600 text-white shadow-xs"
+                    : "text-slate-500 hover:text-[var(--foreground)]"
+                }`}
+              >
+                <span>☁️</span> Upload File
+              </button>
+
+              <button
+                onClick={() => setQuestionInputMode("bank")}
+                className={`py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                  questionInputMode === "bank"
+                    ? "bg-blue-600 text-white shadow-xs"
+                    : "text-slate-500 hover:text-[var(--foreground)]"
+                }`}
+              >
+                <span>📚</span> From Question Bank
+              </button>
+            </div>
+
+            {/* Dashed Add Questions Dropzone */}
+            <div className="p-8 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 flex flex-col items-center justify-center text-center space-y-3 bg-[var(--surface-soft)]/50">
+              <div className="w-12 h-12 rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-2xl">
+                📄+
+              </div>
+              <div>
+                <h4 className="text-sm font-bold text-[var(--foreground)]">Add Questions Manually</h4>
+                <p className="text-xs text-slate-400">Click to add questions one by one or use the editor</p>
+              </div>
+              <button
+                onClick={handleAddQuestion}
+                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
+              >
+                <span>+</span> Add Question
+              </button>
+            </div>
+
+            {/* Questions List */}
+            {questions.length > 0 && (
+              <div className="space-y-4 pt-2">
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+                  Questions in Quiz ({questions.length})
+                </span>
+
+                {questions.map((q, idx) => (
+                  <div
+                    key={q.id}
+                    className="p-4 sm:p-5 rounded-2xl border border-[var(--border)] bg-[var(--surface-soft)] space-y-4 shadow-2xs"
                   >
-                    <span>➕ Add Test Case</span>
-                  </button>
-                </div>
-              </div>
+                    <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+                      <div className="flex items-center gap-2 flex-1 min-w-0">
+                        <span className="w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                          {idx + 1}
+                        </span>
+                        <input
+                          type="text"
+                          value={q.title}
+                          onChange={(e) => handleUpdateQuestion(q.id, "title", e.target.value)}
+                          className="w-full bg-transparent font-bold text-xs sm:text-sm text-[var(--foreground)] focus:outline-none focus:border-b focus:border-blue-500"
+                          placeholder="Question prompt..."
+                        />
+                      </div>
 
-              {/* Problem Inputs */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div>
-                  <label className="block font-bold text-[var(--muted)] mb-1">Problem Title:</label>
-                  <input
-                    type="text"
-                    value={prob.title}
-                    onChange={(e) => handleUpdateProblem(prob.id, "title", e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-[var(--surface-soft)] border border-[var(--border-soft)] text-[var(--text)] font-semibold outline-none focus:border-[var(--accent)]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-bold text-[var(--muted)] mb-1">Starter GitHub Repo / Boilerplate:</label>
-                  <input
-                    type="text"
-                    value={prob.starterRepoUrl}
-                    onChange={(e) => handleUpdateProblem(prob.id, "starterRepoUrl", e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-[var(--surface-soft)] border border-[var(--border-soft)] text-[var(--text)] font-mono outline-none focus:border-[var(--accent)]"
-                  />
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="block font-bold text-[var(--muted)] mb-1">Architecture Specification & Challenge Markdown:</label>
-                  <textarea
-                    rows={4}
-                    value={prob.description}
-                    onChange={(e) => handleUpdateProblem(prob.id, "description", e.target.value)}
-                    className="w-full p-3.5 rounded-xl bg-[var(--surface-soft)] border border-[var(--border-soft)] text-[var(--text)] font-mono text-xs outline-none focus:border-[var(--accent)] leading-relaxed resize-none"
-                  />
-                </div>
-              </div>
-
-              {/* Public & Hidden Test Cases Section */}
-              <div className="pt-4 border-t border-[var(--border-soft)] space-y-3">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                    <span>🧪</span> Verification Test Harness ({prob.testCases.length} Cases)
-                  </h4>
-                  <span className="text-[10px] text-[var(--muted)]">Supports public samples & hidden evaluation cases</span>
-                </div>
-
-                <div className="space-y-3">
-                  {prob.testCases.map((tc, tcIdx) => (
-                    <div key={tc.id} className="p-4 rounded-2xl bg-[var(--surface-soft)] border border-[var(--border-soft)] space-y-3 text-xs">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-blue-600 dark:text-blue-400">Case #{tcIdx + 1}</span>
-                          <label className="flex items-center gap-1.5 text-[11px] font-bold cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={tc.isHidden}
-                              onChange={(e) => handleUpdateTestCase(prob.id, tc.id, "isHidden", e.target.checked)}
-                              className="accent-blue-600"
-                            />
-                            <span className={tc.isHidden ? "text-amber-400" : "text-emerald-400"}>
-                              {tc.isHidden ? "🔒 Hidden Suite (Eval Only)" : "🌐 Public Sample"}
-                            </span>
-                          </label>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <span className="text-[10px] text-[var(--muted)]">Weight:</span>
+                      <div className="flex items-center gap-3 shrink-0 pl-3">
+                        <div className="flex items-center gap-1 text-xs">
+                          <span className="text-slate-400 font-bold">XP:</span>
                           <input
                             type="number"
-                            value={tc.weight}
-                            onChange={(e) => handleUpdateTestCase(prob.id, tc.id, "weight", Number(e.target.value))}
-                            className="w-14 px-2 py-0.5 rounded bg-[var(--surface)] border border-[var(--border-soft)] font-bold text-center"
-                          />
-                          <span className="text-[10px] text-[var(--muted)]">pts</span>
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveTestCase(prob.id, tc.id)}
-                            className="text-rose-400 hover:text-rose-300 font-bold ml-2"
-                          >
-                            ✕
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
-                        <div>
-                          <label className="block text-[10px] font-bold text-[var(--muted)] mb-1">Input Payload / Args:</label>
-                          <textarea
-                            rows={2}
-                            value={tc.input}
-                            onChange={(e) => handleUpdateTestCase(prob.id, tc.id, "input", e.target.value)}
-                            className="w-full p-2 rounded-lg bg-[var(--surface)] border border-[var(--border-soft)] text-emerald-300 outline-none resize-none text-[11px]"
+                            value={q.points}
+                            onChange={(e) => handleUpdateQuestion(q.id, "points", Number(e.target.value))}
+                            className="w-14 px-2 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-center text-xs font-bold"
                           />
                         </div>
-
-                        <div>
-                          <label className="block text-[10px] font-bold text-[var(--muted)] mb-1">Expected Output / Assertion:</label>
-                          <textarea
-                            rows={2}
-                            value={tc.expected}
-                            onChange={(e) => handleUpdateTestCase(prob.id, tc.id, "expected", e.target.value)}
-                            className="w-full p-2 rounded-lg bg-[var(--surface)] border border-[var(--border-soft)] text-slate-300 outline-none resize-none text-[11px]"
-                          />
-                        </div>
+                        <button
+                          onClick={() => handleDeleteQuestion(q.id)}
+                          className="text-xs font-bold text-rose-500 hover:underline cursor-pointer"
+                        >
+                          ✕ Delete
+                        </button>
                       </div>
                     </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
 
-      {/* TAB 2: OVERVIEW & PRIZE POOL */}
-      {activeTab === "overview" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs space-y-4 text-xs">
-            <h3 className="text-sm font-black uppercase text-[var(--accent)] flex items-center gap-2">
-              <span>📅</span> Timeline & Phases
-            </h3>
-            <div className="space-y-3">
-              <div>
-                <label className="block font-bold text-[var(--muted)] mb-1">Registration Window:</label>
-                <div className="grid grid-cols-2 gap-2">
-                  <input type="date" value={currentHackathon.timeline.registrationStart} className="p-2 rounded-xl bg-[var(--surface-soft)] border border-[var(--border-soft)] font-mono" />
-                  <input type="date" value={currentHackathon.timeline.registrationEnd} className="p-2 rounded-xl bg-[var(--surface-soft)] border border-[var(--border-soft)] font-mono" />
-                </div>
-              </div>
+                    {/* Options list */}
+                    <div className="space-y-2">
+                      <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+                        Options (select radio to mark correct answer)
+                      </span>
+                      {q.options.map((opt, oIdx) => (
+                        <div key={oIdx} className="flex items-center gap-2.5">
+                          <input
+                            type="radio"
+                            name={`quiz-correct-${q.id}`}
+                            checked={q.correctIndex === oIdx}
+                            onChange={() => handleUpdateQuestion(q.id, "correctIndex", oIdx)}
+                            className="w-4 h-4 text-blue-600 focus:ring-0 cursor-pointer"
+                          />
+                          <input
+                            type="text"
+                            value={opt}
+                            onChange={(e) => {
+                              const nextOpts = [...q.options];
+                              nextOpts[oIdx] = e.target.value;
+                              handleUpdateQuestion(q.id, "options", nextOpts);
+                            }}
+                            className={`flex-1 px-3 py-1.5 rounded-xl border text-xs font-medium focus:outline-none ${
+                              q.correctIndex === oIdx
+                                ? "border-emerald-500/80 bg-emerald-50/30 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-300 font-bold"
+                                : "border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)]"
+                            }`}
+                            placeholder={`Option ${oIdx + 1}...`}
+                          />
+                          {q.correctIndex === oIdx && (
+                            <span className="text-[10px] font-bold text-emerald-600 shrink-0">
+                              ✓ Correct
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
 
-              <div>
-                <label className="block font-bold text-[var(--muted)] mb-1">Hacking & Submission Deadline:</label>
-                <div className="grid grid-cols-2 gap-2">
-                  <input type="date" value={currentHackathon.timeline.hackingStart} className="p-2 rounded-xl bg-[var(--surface-soft)] border border-[var(--border-soft)] font-mono" />
-                  <input type="date" value={currentHackathon.timeline.submissionDeadline} className="p-2 rounded-xl bg-[var(--surface-soft)] border border-[var(--border-soft)] font-mono" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs space-y-4 text-xs">
-            <h3 className="text-sm font-black uppercase text-amber-400 flex items-center gap-2">
-              <span>🏆</span> Prize Pool Breakdown (${currentHackathon.prizePool.toLocaleString()})
-            </h3>
-            <div className="space-y-2">
-              {currentHackathon.prizes.map((pz, idx) => (
-                <div key={idx} className="flex items-center justify-between p-3 rounded-2xl bg-[var(--surface-soft)] border border-[var(--border-soft)]">
-                  <span className="font-bold text-[var(--text)]">{pz.place}</span>
-                  <span className="font-extrabold text-amber-400">{pz.reward}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 3: RUBRIC */}
-      {activeTab === "rubric" && (
-        <div className="p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs space-y-4 text-xs">
-          <h3 className="text-sm font-black uppercase text-[var(--accent)] flex items-center gap-2">
-            <span>⚖️</span> Evaluation Rubric Weights
-          </h3>
-          <p className="text-[var(--muted)]">Judges score submissions on a 100-point scale based on the following weighted criteria:</p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
-            <div className="p-4 rounded-2xl bg-[var(--surface-soft)] border border-[var(--border-soft)] text-center space-y-1">
-              <span className="text-2xl">💡</span>
-              <h4 className="font-bold text-[var(--text)]">Innovation & Uniqueness</h4>
-              <span className="text-xl font-black text-blue-600 dark:text-blue-400">30%</span>
-            </div>
-            <div className="p-4 rounded-2xl bg-[var(--surface-soft)] border border-[var(--border-soft)] text-center space-y-1">
-              <span className="text-2xl">💻</span>
-              <h4 className="font-bold text-[var(--text)]">Code Architecture & Tests</h4>
-              <span className="text-xl font-black text-slate-700 dark:text-slate-300">25%</span>
-            </div>
-            <div className="p-4 rounded-2xl bg-[var(--surface-soft)] border border-[var(--border-soft)] text-center space-y-1">
-              <span className="text-2xl">⚡</span>
-              <h4 className="font-bold text-[var(--text)]">Scalability & Performance</h4>
-              <span className="text-xl font-black text-emerald-400">25%</span>
-            </div>
-            <div className="p-4 rounded-2xl bg-[var(--surface-soft)] border border-[var(--border-soft)] text-center space-y-1">
-              <span className="text-2xl">🎨</span>
-              <h4 className="font-bold text-[var(--text)]">UX & Live Demo</h4>
-              <span className="text-xl font-black text-amber-400">20%</span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 4: SUBMISSIONS */}
-      {activeTab === "submissions" && (
-        <div className="p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs space-y-4 text-xs">
-          <div className="flex items-center justify-between border-b border-[var(--border-soft)] pb-3">
-            <h3 className="text-sm font-black uppercase text-[var(--accent)] flex items-center gap-2">
-              <span>📥</span> Registered Teams & Live Submissions
-            </h3>
-            <span className="text-xs text-[var(--muted)]">Showing 4 latest entries</span>
-          </div>
-
-          <div className="divide-y divide-[var(--border-soft)]">
-            {[
-              { team: "Team NeuralFlow", members: 4, score: 94.5, repo: "github.com/neuralflow/hack-agent", status: "Verified" },
-              { team: "CyberRust Core", members: 3, score: 92.0, repo: "github.com/cyberrust/raft-mesh", status: "Verified" },
-              { team: "Vortex Distributed", members: 2, score: 88.5, repo: "github.com/vortex/fastapi-langgraph", status: "Under Review" },
-              { team: "Astra Architects", members: 4, score: 86.0, repo: "github.com/astra-arch/agentic-stream", status: "Under Review" }
-            ].map((sub, i) => (
-              <div key={i} className="py-3 flex items-center justify-between">
-                <div>
-                  <p className="font-extrabold text-[var(--text)]">{sub.team} ({sub.members} engineers)</p>
-                  <a href={`https://${sub.repo}`} target="_blank" rel="noreferrer" className="text-[11px] text-blue-600 dark:text-blue-400 font-mono hover:underline">
-                    {sub.repo}
-                  </a>
-                </div>
-
-                <div className="flex items-center gap-4">
-                  <div className="text-right">
-                    <span className="text-xs font-black text-emerald-400">{sub.score} / 100</span>
-                    <span className="block text-[10px] text-[var(--muted)]">{sub.status}</span>
+                    {/* Explanation */}
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+                        Answer Explanation
+                      </label>
+                      <input
+                        type="text"
+                        value={q.explanation}
+                        onChange={(e) => handleUpdateQuestion(q.id, "explanation", e.target.value)}
+                        placeholder="Why is this answer correct? Shown during review..."
+                        className="w-full px-3 py-1.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none"
+                      />
+                    </div>
                   </div>
-                  <button className="px-3 py-1 rounded-lg bg-[var(--surface-soft)] hover:bg-[var(--surface)] border border-[var(--border)] font-bold text-xs">
-                    Review Rubric
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* ================= ACCORDION: ADVANCED OPTIONS ================= */}
+          <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] overflow-hidden shadow-xs">
+            <button
+              onClick={() => setShowAdvancedOptions(!showAdvancedOptions)}
+              className="w-full p-4 sm:p-5 flex items-center justify-between text-left hover:bg-[var(--surface-soft)] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-2.5">
+                <span className="text-blue-600 dark:text-blue-400 text-base">⚙️</span>
+                <div>
+                  <h4 className="text-sm font-bold text-[var(--foreground)]">Advanced Options</h4>
+                  <p className="text-xs text-slate-400">Configure additional settings for your quiz.</p>
+                </div>
+              </div>
+              <span className="text-slate-400 text-sm font-bold">
+                {showAdvancedOptions ? "▲" : "▼"}
+              </span>
+            </button>
+
+            {showAdvancedOptions && (
+              <div className="p-5 border-t border-[var(--border)] space-y-3 bg-[var(--surface-soft)]/40 text-xs">
+                <label className="flex items-center gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={shuffleQuestions}
+                    onChange={(e) => setShuffleQuestions(e.target.checked)}
+                    className="rounded text-blue-600 focus:ring-0"
+                  />
+                  <span className="font-semibold text-[var(--foreground)]">
+                    Shuffle questions and option orders dynamically for each candidate
+                  </span>
+                </label>
+
+                <label className="flex items-center gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={negativeMarking}
+                    onChange={(e) => setNegativeMarking(e.target.checked)}
+                    className="rounded text-blue-600 focus:ring-0"
+                  />
+                  <span className="font-semibold text-[var(--foreground)]">
+                    Apply penalty for wrong answers (-25% negative marking)
+                  </span>
+                </label>
+
+                <label className="flex items-center gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={instantFeedback}
+                    onChange={(e) => setInstantFeedback(e.target.checked)}
+                    className="rounded text-blue-600 focus:ring-0"
+                  />
+                  <span className="font-semibold text-[var(--foreground)]">
+                    Provide instant feedback with architectural explanation after each question
+                  </span>
+                </label>
+
+                <label className="flex items-center gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={awardCertificate}
+                    onChange={(e) => setAwardCertificate(e.target.checked)}
+                    className="rounded text-blue-600 focus:ring-0"
+                  />
+                  <span className="font-semibold text-[var(--foreground)]">
+                    Award Astra XP & verifiable credential certificate upon passing score
+                  </span>
+                </label>
+              </div>
+            )}
+          </div>
+
+          {/* ================= BOTTOM ACTION BAR (MATCHING IMAGE 2) ================= */}
+          <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs">
+            <button
+              onClick={handleReset}
+              className="px-4 py-2 rounded-xl border border-[var(--border)] hover:border-slate-400 text-xs font-bold text-slate-600 dark:text-slate-300 transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>↺</span> Reset
+            </button>
+
+            <div className="flex items-center gap-2.5">
+              <button
+                onClick={() => handleSaveQuiz(false)}
+                className="px-4 py-2 rounded-xl border border-blue-500/40 text-blue-600 dark:text-blue-400 hover:bg-blue-500/10 text-xs font-bold transition-colors cursor-pointer"
+              >
+                Save Draft
+              </button>
+
+              <button
+                onClick={() => handleSaveQuiz(true)}
+                className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
+              >
+                Save & Continue <span>→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================= TAB 2: TEMPLATES GALLERY ================= */}
+      {activeTab === "templates" && (
+        <div className="p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-4">
+          <h3 className="text-base font-bold text-[var(--foreground)]">Pre-Built Arena Templates</h3>
+          <p className="text-xs text-slate-400">Select any template to initialize your quiz questions.</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[
+              {
+                title: "Data Structures & Big-O Benchmark",
+                desc: "30 algorithmic multiple-choice problems covering trees, heaps, graphs, and dynamic programming.",
+                level: "Intermediate",
+                qCount: 20
+              },
+              {
+                title: "Autonomous Agents & LangGraph Deep Dive",
+                desc: "Assess cyclic workflows, memory persistence, tool execution, and reflection loops.",
+                level: "Architect",
+                qCount: 15
+              },
+              {
+                title: "Zero Trust Security & eBPF Networking",
+                desc: "Test network packet filtering, mTLS handshakes, JWT cryptography, and RBAC.",
+                level: "Advanced",
+                qCount: 25
+              }
+            ].map((tpl, idx) => (
+              <div key={idx} className="p-4 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] space-y-3">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 text-blue-500 uppercase">
+                  {tpl.level}
+                </span>
+                <h4 className="text-sm font-bold text-[var(--foreground)]">{tpl.title}</h4>
+                <p className="text-xs text-slate-500">{tpl.desc}</p>
+                <button
+                  onClick={() => {
+                    setQuizTitle(tpl.title);
+                    setActiveTab("create");
+                    showToast(`Loaded ${tpl.title} template`);
+                  }}
+                  className="w-full py-1.5 rounded-lg bg-blue-600 text-white font-bold text-xs"
+                >
+                  Use Template →
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ================= TAB 3: MY QUIZZES ================= */}
+      {activeTab === "my-quizzes" && (
+        <div className="p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-4">
+          <h3 className="text-base font-bold text-[var(--foreground)]">My Created Quizzes</h3>
+          <div className="space-y-3">
+            {quizzesList.map((qz) => (
+              <div
+                key={qz.id}
+                className="p-4 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <h4 className="text-sm font-bold text-[var(--foreground)]">{qz.title}</h4>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-500">
+                      {qz.isPublished ? "Active on Arena" : "Draft"}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400">
+                    {qz.category} • {qz.difficulty} • {qz.questions.length} Questions • {qz.timeLimitMinutes} Mins
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => {
+                      setQuizTitle(qz.title);
+                      setCategory(qz.category);
+                      setQuestions(qz.questions);
+                      setActiveTab("create");
+                    }}
+                    className="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-bold"
+                  >
+                    Edit Quiz
+                  </button>
+                  <button
+                    onClick={() => {
+                      setQuizzesList(quizzesList.filter((item) => item.id !== qz.id));
+                      showToast("Quiz removed");
+                    }}
+                    className="px-3 py-1.5 rounded-lg text-rose-500 text-xs font-bold"
+                  >
+                    Delete
                   </button>
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* ================= TAB 4: RESULTS & ANALYTICS ================= */}
+      {activeTab === "results" && (
+        <div className="p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-4">
+          <h3 className="text-base font-bold text-[var(--foreground)]">Candidate Performance & Benchmark Results</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)]">
+              <span className="text-xs text-slate-400 font-bold">Total Attempts</span>
+              <p className="text-2xl font-black text-[var(--foreground)] mt-1">1,420</p>
+            </div>
+            <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)]">
+              <span className="text-xs text-slate-400 font-bold">Average Passing Rate</span>
+              <p className="text-2xl font-black text-emerald-500 mt-1">78.5%</p>
+            </div>
+            <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)]">
+              <span className="text-xs text-slate-400 font-bold">Astra XP Awarded</span>
+              <p className="text-2xl font-black text-amber-500 mt-1">184,500 XP</p>
+            </div>
           </div>
         </div>
       )}
