@@ -43,67 +43,69 @@ export default function AdminCreatorHub() {
       <SiteNav />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-12 space-y-8">
-        {/* Admin Hub Header Banner */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-3xl bg-[var(--surface)] border border-[var(--border)] shadow-xs relative overflow-hidden">
-          <div className="space-y-1 relative z-10">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[var(--accent)] text-white shadow-xs">
-                Admin &amp; Instructor Console
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--surface-soft)] text-[var(--accent)] border border-[var(--border)]">
-                {activeTab === "studio"
-                  ? editingCourseId
-                    ? `Editing Course #${editingCourseId}`
-                    : "✏️ Dynamic Course Studio"
-                  : activeTab === "courses"
-                  ? `📚 Catalog Directory (${courses.length})`
-                  : activeTab === "students"
-                  ? "👥 Manage All Students"
-                  : activeTab === "analytics"
-                  ? "📊 Analytics Dashboard"
-                  : "🏆 Hackathons & Arenas"}
-              </span>
+        {/* Admin Hub Header Banner (shown on sub-tabs or when editing an existing course) */}
+        {(activeTab !== "studio" || editingCourseId) && (
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-3xl bg-[var(--surface)] border border-[var(--border)] shadow-xs relative overflow-hidden">
+            <div className="space-y-1 relative z-10">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[var(--accent)] text-white shadow-xs">
+                  Admin &amp; Instructor Console
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--surface-soft)] text-[var(--accent)] border border-[var(--border)]">
+                  {activeTab === "studio"
+                    ? editingCourseId
+                      ? `Editing Course #${editingCourseId}`
+                      : "✏️ Dynamic Course Studio"
+                    : activeTab === "courses"
+                    ? `📚 Catalog Directory (${courses.length})`
+                    : activeTab === "students"
+                    ? "👥 Manage All Students"
+                    : activeTab === "analytics"
+                    ? "📊 Analytics Dashboard"
+                    : "🏆 Hackathons & Arenas"}
+                </span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                Astra Curriculum &amp; Platform Studio
+              </h1>
+              <p className="text-xs text-[var(--muted)] max-w-2xl">
+                Dynamic multi-modal course authoring (pure video, pure text, flowcharts, inline images &amp; code), student directory &amp; moderation, and customizable real-time analytics.
+              </p>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Astra Curriculum &amp; Platform Studio
-            </h1>
-            <p className="text-xs text-[var(--muted)] max-w-2xl">
-              Dynamic multi-modal course authoring (pure video, pure text, flowcharts, inline images &amp; code), student directory &amp; moderation, and customizable real-time analytics.
-            </p>
-          </div>
 
-          <div className="flex items-center gap-2.5 shrink-0 relative z-10 flex-wrap">
-            {activeTab !== "studio" ? (
+            <div className="flex items-center gap-2.5 shrink-0 relative z-10 flex-wrap">
+              {activeTab !== "studio" ? (
+                <button
+                  onClick={handleCreateNewCourse}
+                  className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[var(--accent)] text-white hover:opacity-90 transition-all flex items-center gap-1.5 shadow-xs"
+                >
+                  <span>➕</span> Create Course
+                </button>
+              ) : (
+                <button
+                  onClick={() => setActiveTab("courses")}
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--surface-soft)] border border-[var(--border)] hover:border-[var(--accent)] text-[var(--foreground)] transition-all flex items-center gap-1.5"
+                >
+                  <span>📚</span> Manage Catalog ({courses.length})
+                </button>
+              )}
+
               <button
-                onClick={handleCreateNewCourse}
-                className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[var(--accent)] text-white hover:opacity-90 transition-all flex items-center gap-1.5 shadow-xs"
-              >
-                <span>➕</span> Create Course
-              </button>
-            ) : (
-              <button
-                onClick={() => setActiveTab("courses")}
+                onClick={() => switchRole("student")}
                 className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--surface-soft)] border border-[var(--border)] hover:border-[var(--accent)] text-[var(--foreground)] transition-all flex items-center gap-1.5"
               >
-                <span>📚</span> Manage Catalog ({courses.length})
+                <span>🎓</span> Student View
               </button>
-            )}
 
-            <button
-              onClick={() => switchRole("student")}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--surface-soft)] border border-[var(--border)] hover:border-[var(--accent)] text-[var(--foreground)] transition-all flex items-center gap-1.5"
-            >
-              <span>🎓</span> Student View
-            </button>
-
-            <Link
-              to="/courses"
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--surface-soft)] border border-[var(--border)] hover:bg-[var(--surface)] text-[var(--foreground)] transition-colors"
-            >
-              Public Catalog →
-            </Link>
+              <Link
+                to="/courses"
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--surface-soft)] border border-[var(--border)] hover:bg-[var(--surface)] text-[var(--foreground)] transition-colors"
+              >
+                Public Catalog →
+              </Link>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* SECTION 1: DYNAMIC COURSE STUDIO WITH STUDENT PREVIEW */}
         {activeTab === "studio" && (
@@ -117,6 +119,8 @@ export default function AdminCreatorHub() {
               setEditingCourseId(null);
               setActiveTab("courses");
             }}
+            onManageCourses={() => setActiveTab("courses")}
+            onStudentPreview={() => switchRole("student")}
           />
         )}
 

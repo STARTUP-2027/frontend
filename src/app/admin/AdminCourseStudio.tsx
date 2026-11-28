@@ -102,26 +102,540 @@ export interface CourseTemplateBlueprint {
   id: string;
   title: string;
   tagline: string;
-  category: "ai" | "fullstack" | "security" | "devops" | "design";
-  badge: string;
+  category: string;
+  badge: "Beginner" | "Intermediate" | "Advanced";
   formatTag: string;
   icon: string;
   description: string;
   recommendedFor: string;
+  duration: string;
+  lessonsCount: number;
+  thumbnailType: "programming" | "business" | "design" | "marketing" | "cloud" | "web" | "video" | "text" | "diagram";
   draft: CourseDraft;
 }
 
 const PREDEFINED_TEMPLATES: CourseTemplateBlueprint[] = [
   {
+    id: "tpl-programming",
+    title: "Programming Course",
+    tagline: "Learn the fundamentals of programming with hands-on examples.",
+    category: "Programming",
+    badge: "Beginner",
+    formatTag: "Hands-on Code & Logic",
+    icon: "💻",
+    description: "Learn the fundamentals of programming with hands-on examples.",
+    recommendedFor: "Beginners entering computer science and software development.",
+    duration: "2h",
+    lessonsCount: 12,
+    thumbnailType: "programming",
+    draft: {
+      id: "draft-prog",
+      title: "Programming Fundamentals & Clean Code",
+      tagline: "Learn the fundamentals of programming with hands-on examples.",
+      description: "Master fundamental programming logic, variables, control flow, functions, and algorithmic data structures with live code environments.",
+      category: "fullstack",
+      level: "Beginner",
+      duration: "2h",
+      accessTier: "free",
+      language: "English (US)",
+      hasCertificate: true,
+      targetAudience: "Beginner programmers, CS students, and career switchers",
+      prerequisites: ["Basic computer literacy"],
+      learningOutcomes: [
+        "Understand variables, memory allocation, and data types",
+        "Write clean, reusable functions with proper parameters",
+        "Apply loops, conditionals, and error handling safely",
+      ],
+      skills: "Programming, Logic, Data Types, Control Flow, Functions",
+      bannerGradient: "linear-gradient(135deg, #2563eb 0%, #38bdf8 100%)",
+      thumbnailUrl: "",
+      modules: [
+        {
+          id: "mod-p1",
+          title: "Module 1: Getting Started & Syntax Basics",
+          duration: "40 min",
+          unlockMode: "immediate",
+          lessons: [
+            {
+              id: "les-p1-1",
+              title: "Lesson 1: Introduction to Code Execution & Runtimes",
+              duration: "10 min",
+              format: "text",
+              freePreview: true,
+              blocks: [
+                {
+                  id: "blk-p1",
+                  type: "rich_text",
+                  title: "How Code Executes",
+                  content: "Every programming language translates high-level human-readable syntax into machine instructions executed by the CPU.",
+                },
+              ],
+            },
+            {
+              id: "les-p1-2",
+              title: "Lesson 2: Variables, Constants & Primitive Types",
+              duration: "10 min",
+              format: "interactive",
+              freePreview: true,
+              blocks: [
+                {
+                  id: "blk-p2",
+                  type: "code",
+                  title: "Variable Declaration",
+                  codeLanguage: "typescript",
+                  codeSnippet: "let userName = 'Alex';\nconst maxAttempts = 3;\nconsole.log(`User: ${userName}, Limit: ${maxAttempts}`);",
+                  codeOutput: "User: Alex, Limit: 3",
+                },
+              ],
+            },
+            {
+              id: "les-p1-3",
+              title: "Lesson 3: String Formatting & Number Operations",
+              duration: "10 min",
+              format: "text",
+              blocks: [{ id: "blk-p3", type: "rich_text", content: "Explore arithmetic operations and string interpolations." }],
+            },
+            {
+              id: "les-p1-4",
+              title: "Lesson 4: Knowledge Checkpoint: Types & Variables",
+              duration: "10 min",
+              format: "quiz",
+              blocks: [
+                {
+                  id: "blk-p4",
+                  type: "quiz",
+                  quizQuestion: "Which keyword prevents reassigning a variable binding?",
+                  quizOptions: ["const", "let", "var", "static"],
+                  quizCorrectIndex: 0,
+                  quizExplanation: "const declares an immutable reference binding.",
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "mod-p2",
+          title: "Module 2: Functions, Scope & Control Flow",
+          duration: "40 min",
+          unlockMode: "immediate",
+          lessons: [
+            { id: "les-p2-1", title: "Lesson 5: Conditionals & Boolean Branching", duration: "10 min", format: "text", blocks: [] },
+            { id: "les-p2-2", title: "Lesson 6: For & While Loops in Action", duration: "10 min", format: "interactive", blocks: [] },
+            { id: "les-p2-3", title: "Lesson 7: Defining Pure Functions", duration: "10 min", format: "text", blocks: [] },
+            { id: "les-p2-4", title: "Lesson 8: Scope, Closures & Lifetime", duration: "10 min", format: "quiz", blocks: [] },
+          ],
+        },
+        {
+          id: "mod-p3",
+          title: "Module 3: Data Structures & Problem Solving",
+          duration: "40 min",
+          unlockMode: "immediate",
+          lessons: [
+            { id: "les-p3-1", title: "Lesson 9: Working with Arrays & Lists", duration: "10 min", format: "interactive", blocks: [] },
+            { id: "les-p3-2", title: "Lesson 10: Hash Maps & Key-Value Pairs", duration: "10 min", format: "text", blocks: [] },
+            { id: "les-p3-3", title: "Lesson 11: Algorithmic Thinking & Debugging", duration: "10 min", format: "interactive", blocks: [] },
+            { id: "les-p3-4", title: "Lesson 12: Final Capstone Project Challenge", duration: "10 min", format: "quiz", blocks: [] },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: "tpl-business",
+    title: "Business & Analytics",
+    tagline: "Build essential business and analytics skills with real-world examples.",
+    category: "Business",
+    badge: "Intermediate",
+    formatTag: "Data & Business Metrics",
+    icon: "📈",
+    description: "Build essential business and analytics skills with real-world examples.",
+    recommendedFor: "Product managers, business analysts, and data-driven decision makers.",
+    duration: "3h",
+    lessonsCount: 15,
+    thumbnailType: "business",
+    draft: {
+      id: "draft-biz",
+      title: "Business Analytics, KPIs & Data-Driven Strategy",
+      tagline: "Build essential business and analytics skills with real-world examples.",
+      description: "Learn modern quantitative business modeling, SaaS unit economics, cohort retention, and executive dashboard communication.",
+      category: "design",
+      level: "Intermediate",
+      duration: "3h",
+      accessTier: "pro",
+      language: "English (US)",
+      hasCertificate: true,
+      targetAudience: "Analysts, PMs, and founders seeking data-driven decision frameworks",
+      prerequisites: ["Basic spreadsheet knowledge"],
+      learningOutcomes: [
+        "Calculate and interpret CAC, LTV, churn rate, and net revenue retention",
+        "Build executive KPI dashboards and cohort retention heatmaps",
+        "Translate raw metrics into strategic product roadmaps",
+      ],
+      skills: "Business Analytics, KPIs, SaaS Economics, Cohorts, SQL",
+      bannerGradient: "linear-gradient(135deg, #059669 0%, #0284c7 100%)",
+      thumbnailUrl: "",
+      modules: [
+        {
+          id: "mod-b1",
+          title: "Module 1: SaaS Unit Economics & Revenue Drivers",
+          duration: "1 Hour",
+          unlockMode: "immediate",
+          lessons: [
+            { id: "les-b1-1", title: "Lesson 1: Anatomy of LTV vs CAC Ratios", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-b1-2", title: "Lesson 2: Payback Periods & Capital Efficiency", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-b1-3", title: "Lesson 3: Gross Margin & Operating Leverage", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-b1-4", title: "Lesson 4: Churn Mechanics: Logo vs Revenue Churn", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-b1-5", title: "Lesson 5: Unit Economics Checkpoint Quiz", duration: "12 min", format: "quiz", blocks: [] },
+          ],
+        },
+        {
+          id: "mod-b2",
+          title: "Module 2: Customer Retention & Cohort Analysis",
+          duration: "1 Hour",
+          unlockMode: "immediate",
+          lessons: [
+            { id: "les-b2-1", title: "Lesson 6: Constructing Retention Curves", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-b2-2", title: "Lesson 7: Cohort Heatmaps & Identifying Leaky Buckets", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-b2-3", title: "Lesson 8: Net Revenue Retention (NRR) & Expansion Loops", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-b2-4", title: "Lesson 9: Product Adoption Flywheels", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-b2-5", title: "Lesson 10: Cohort Retention Case Study", duration: "12 min", format: "interactive", blocks: [] },
+          ],
+        },
+        {
+          id: "mod-b3",
+          title: "Module 3: Executive Reporting & Growth Strategy",
+          duration: "1 Hour",
+          unlockMode: "immediate",
+          lessons: [
+            { id: "les-b3-1", title: "Lesson 11: Designing High-Impact Executive Dashboards", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-b3-2", title: "Lesson 12: A/B Testing Significance & Power Analysis", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-b3-3", title: "Lesson 13: Financial Forecasting Models", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-b3-4", title: "Lesson 14: Data-Driven Resource Allocation", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-b3-5", title: "Lesson 15: Final Strategic Business Review", duration: "12 min", format: "quiz", blocks: [] },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: "tpl-design",
+    title: "Design Fundamentals",
+    tagline: "Explore design principles and create stunning visuals.",
+    category: "Design",
+    badge: "Beginner",
+    formatTag: "UI/UX & Visual Systems",
+    icon: "🎨",
+    description: "Explore design principles and create stunning visuals.",
+    recommendedFor: "UI/UX designers, front-end engineers, and product creators.",
+    duration: "2h",
+    lessonsCount: 10,
+    thumbnailType: "design",
+    draft: {
+      id: "draft-design",
+      title: "Design Fundamentals: Layout, Typography & Color Systems",
+      tagline: "Explore design principles and create stunning visuals.",
+      description: "Master typography scales, color contrast, 8pt spacing grids, and component tokens to craft accessible, beautiful interfaces.",
+      category: "design",
+      level: "Beginner",
+      duration: "2h",
+      accessTier: "free",
+      language: "English (US)",
+      hasCertificate: true,
+      targetAudience: "UI/UX designers, developers, and visual creators",
+      prerequisites: ["None, beginner friendly"],
+      learningOutcomes: [
+        "Apply the 8pt spatial grid system consistently",
+        "Establish high-contrast WCAG AAA accessible color palettes",
+        "Design cohesive modular design system tokens",
+      ],
+      skills: "UI/UX, Typography, Color Theory, Layout, Figma, Tokens",
+      bannerGradient: "linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%)",
+      thumbnailUrl: "",
+      modules: [
+        {
+          id: "mod-d1",
+          title: "Module 1: Spatial Grid, Spacing & Layout Hierarchy",
+          duration: "1 Hour",
+          unlockMode: "immediate",
+          lessons: [
+            { id: "les-d1-1", title: "Lesson 1: The 8-Point Spatial Grid Rule", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-d1-2", title: "Lesson 2: Visual Weight & Gestalt Principles", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-d1-3", title: "Lesson 3: Micro & Macro White Space", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-d1-4", title: "Lesson 4: Card & Container Composition", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-d1-5", title: "Lesson 5: Layout Critique & Checkpoint", duration: "12 min", format: "quiz", blocks: [] },
+          ],
+        },
+        {
+          id: "mod-d2",
+          title: "Module 2: Color Systems, Typography & Component Tokens",
+          duration: "1 Hour",
+          unlockMode: "immediate",
+          lessons: [
+            { id: "les-d2-1", title: "Lesson 6: Harmonic Color Palettes & HSL Scales", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-d2-2", title: "Lesson 7: WCAG 2.2 Contrast & Accessibility Standards", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-d2-3", title: "Lesson 8: Modular Typographic Scales & Line Heights", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-d2-4", title: "Lesson 9: Designing Button & Form Component States", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-d2-5", title: "Lesson 10: Capstone Design System Showcase", duration: "12 min", format: "interactive", blocks: [] },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: "tpl-marketing",
+    title: "Digital Marketing",
+    tagline: "Master digital marketing strategies for modern businesses.",
+    category: "Marketing",
+    badge: "Intermediate",
+    formatTag: "Growth & Campaign Playbooks",
+    icon: "📣",
+    description: "Master digital marketing strategies for modern businesses.",
+    recommendedFor: "Growth marketers, startup founders, and brand builders.",
+    duration: "3h",
+    lessonsCount: 14,
+    thumbnailType: "marketing",
+    draft: {
+      id: "draft-marketing",
+      title: "Digital Marketing: Modern Funnels & Organic Growth",
+      tagline: "Master digital marketing strategies for modern businesses.",
+      description: "End-to-end modern growth strategies: search engine optimization, content attribution funnels, paid performance marketing, and conversion optimization.",
+      category: "ai",
+      level: "Intermediate",
+      duration: "3h",
+      accessTier: "pro",
+      language: "English (US)",
+      hasCertificate: true,
+      targetAudience: "Marketing managers, startup operators, and growth practitioners",
+      prerequisites: ["Basic understanding of web analytics"],
+      learningOutcomes: [
+        "Architect multi-touch customer acquisition funnels",
+        "Execute data-backed A/B conversion experiments",
+        "Measure return on ad spend (ROAS) across paid channels",
+      ],
+      skills: "Digital Marketing, SEO, Funnel Optimization, Ads, Attribution",
+      bannerGradient: "linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)",
+      thumbnailUrl: "",
+      modules: [
+        {
+          id: "mod-m1",
+          title: "Module 1: Audience Positioning & Channel Strategy",
+          duration: "1 Hour",
+          unlockMode: "immediate",
+          lessons: [
+            { id: "les-m1-1", title: "Lesson 1: Defining Buyer Personas & Value Hooks", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-m1-2", title: "Lesson 2: Channel Fit: Organic vs Paid vs Referral", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-m1-3", title: "Lesson 3: The Pirate Funnel: AARRR Framework", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-m1-4", title: "Lesson 4: Crafting Compelling Landing Page Copy", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-m1-5", title: "Lesson 5: Channel Strategy Checkpoint", duration: "12 min", format: "quiz", blocks: [] },
+          ],
+        },
+        {
+          id: "mod-m2",
+          title: "Module 2: Content Engines, SEO & Organic Reach",
+          duration: "1 Hour",
+          unlockMode: "immediate",
+          lessons: [
+            { id: "les-m2-1", title: "Lesson 6: Programmatic SEO & Keyword Clusters", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-m2-2", title: "Lesson 7: High-Converting Lead Magnets", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-m2-3", title: "Lesson 8: Automated Email Drip Sequences", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-m2-4", title: "Lesson 9: Distribution Multipliers on Social Channels", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-m2-5", title: "Lesson 10: Organic Reach Experimentation Lab", duration: "12 min", format: "interactive", blocks: [] },
+          ],
+        },
+        {
+          id: "mod-m3",
+          title: "Module 3: Paid Ads, Retargeting & Attribution",
+          duration: "1 Hour",
+          unlockMode: "immediate",
+          lessons: [
+            { id: "les-m3-1", title: "Lesson 11: Structuring High-ROAS Paid Ad Campaigns", duration: "15 min", format: "text", blocks: [] },
+            { id: "les-m3-2", title: "Lesson 12: Dynamic Pixel Retargeting", duration: "15 min", format: "text", blocks: [] },
+            { id: "les-m3-3", title: "Lesson 13: Attribution Modeling: First vs Last vs Linear", duration: "15 min", format: "text", blocks: [] },
+            { id: "les-m3-4", title: "Lesson 14: Final Growth Marketing Capstone Audit", duration: "15 min", format: "quiz", blocks: [] },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: "tpl-cloud",
+    title: "Cloud Computing",
+    tagline: "Dive into cloud technologies and deployment.",
+    category: "Technology",
+    badge: "Advanced",
+    formatTag: "Cloud Infrastructure & SRE",
+    icon: "☁️",
+    description: "Dive into cloud technologies and deployment.",
+    recommendedFor: "DevOps practitioners, cloud architects, and site reliability engineers.",
+    duration: "4h",
+    lessonsCount: 18,
+    thumbnailType: "cloud",
+    draft: {
+      id: "draft-cloud",
+      title: "Cloud Computing, Containers & High Availability",
+      tagline: "Dive into cloud technologies and deployment.",
+      description: "Architect high-availability cloud solutions, multi-region deployments, container orchestration with Kubernetes, and automated CI/CD.",
+      category: "devops",
+      level: "Advanced",
+      duration: "4h",
+      accessTier: "enterprise",
+      language: "English (US)",
+      hasCertificate: true,
+      targetAudience: "DevOps engineers, cloud architects, and systems engineers",
+      prerequisites: ["Linux CLI basics", "Understanding of networking protocols"],
+      learningOutcomes: [
+        "Deploy distributed microservices across Kubernetes clusters",
+        "Configure VPC peering, ingress controllers, and IAM security",
+        "Implement infrastructure as code with Terraform and GitOps",
+      ],
+      skills: "Cloud, AWS, Kubernetes, Terraform, Docker, SRE",
+      bannerGradient: "linear-gradient(135deg, #6366f1 0%, #06b6d4 100%)",
+      thumbnailUrl: "",
+      modules: [
+        {
+          id: "mod-c1",
+          title: "Module 1: Cloud Foundations & Containerization",
+          duration: "1 Hour",
+          unlockMode: "immediate",
+          lessons: [
+            { id: "les-c1-1", title: "Lesson 1: Virtualization vs Container Runtimes", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-c1-2", title: "Lesson 2: Multi-Stage Dockerfile Optimization", duration: "12 min", format: "interactive", blocks: [] },
+            { id: "les-c1-3", title: "Lesson 3: Container Networking & Storage Mounts", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-c1-4", title: "Lesson 4: Cloud VPC, Subnets & NAT Gateways", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-c1-5", title: "Lesson 5: Container Security Checkpoint", duration: "12 min", format: "quiz", blocks: [] },
+          ],
+        },
+        {
+          id: "mod-c2",
+          title: "Module 2: Kubernetes Cluster Architecture & Scheduling",
+          duration: "1 Hour",
+          unlockMode: "immediate",
+          lessons: [
+            { id: "les-c2-1", title: "Lesson 6: Control Plane, etcd & Kubelet Interaction", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-c2-2", title: "Lesson 7: Pods, Deployments & ReplicaSets", duration: "12 min", format: "interactive", blocks: [] },
+            { id: "les-c2-3", title: "Lesson 8: ClusterIP, NodePort & Ingress NGINX", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-c2-4", title: "Lesson 9: ConfigMaps, Secrets & RBAC Policies", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-c2-5", title: "Lesson 10: Kubernetes Deployment Exercise", duration: "12 min", format: "quiz", blocks: [] },
+          ],
+        },
+        {
+          id: "mod-c3",
+          title: "Module 3: Infrastructure as Code & Automated Pipelines",
+          duration: "1 Hour",
+          unlockMode: "immediate",
+          lessons: [
+            { id: "les-c3-1", title: "Lesson 11: Declarative Terraform State & Modules", duration: "15 min", format: "text", blocks: [] },
+            { id: "les-c3-2", title: "Lesson 12: Automated GitOps with ArgoCD", duration: "15 min", format: "text", blocks: [] },
+            { id: "les-c3-3", title: "Lesson 13: Zero-Downtime Blue/Green Deployments", duration: "15 min", format: "text", blocks: [] },
+            { id: "les-c3-4", title: "Lesson 14: Automated Rollback Strategies", duration: "15 min", format: "quiz", blocks: [] },
+          ],
+        },
+        {
+          id: "mod-c4",
+          title: "Module 4: Observability, Metrics & Disaster Recovery",
+          duration: "1 Hour",
+          unlockMode: "immediate",
+          lessons: [
+            { id: "les-c4-1", title: "Lesson 15: Prometheus Metrics & Grafana Dashboards", duration: "15 min", format: "text", blocks: [] },
+            { id: "les-c4-2", title: "Lesson 16: Distributed Tracing with OpenTelemetry", duration: "15 min", format: "text", blocks: [] },
+            { id: "les-c4-3", title: "Lesson 17: Multi-Region Failover Architecture", duration: "15 min", format: "text", blocks: [] },
+            { id: "les-c4-4", title: "Lesson 18: Final Cloud Architect Evaluation", duration: "15 min", format: "quiz", blocks: [] },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: "tpl-web",
+    title: "Web Development",
+    tagline: "Learn to build modern web applications.",
+    category: "Programming",
+    badge: "Beginner",
+    formatTag: "Modern Full-Stack Web",
+    icon: "🌐",
+    description: "Learn to build modern web applications.",
+    recommendedFor: "Web developers, full-stack learners, and modern front-end builders.",
+    duration: "3h",
+    lessonsCount: 16,
+    thumbnailType: "web",
+    draft: {
+      id: "draft-web",
+      title: "Web Development: Modern Full-Stack Web Apps",
+      tagline: "Learn to build modern web applications.",
+      description: "Build full-stack responsive web applications using React 19, TypeScript, Server Actions, modern CSS Grid, and REST APIs.",
+      category: "fullstack",
+      level: "Beginner",
+      duration: "3h",
+      accessTier: "free",
+      language: "English (US)",
+      hasCertificate: true,
+      targetAudience: "Aspiring web developers and software engineering students",
+      prerequisites: ["Basic computer literacy"],
+      learningOutcomes: [
+        "Construct responsive user interfaces with semantic HTML & CSS",
+        "Master React 19 state, hooks, and component composition",
+        "Integrate client applications with RESTful backend endpoints",
+      ],
+      skills: "HTML5, CSS3, JavaScript, React 19, TypeScript, Web APIs",
+      bannerGradient: "linear-gradient(135deg, #0284c7 0%, #2563eb 100%)",
+      thumbnailUrl: "",
+      modules: [
+        {
+          id: "mod-w1",
+          title: "Module 1: Web Foundations: HTML5, CSS Grid & Flexbox",
+          duration: "1 Hour",
+          unlockMode: "immediate",
+          lessons: [
+            { id: "les-w1-1", title: "Lesson 1: Semantic HTML5 Elements & Accessibility", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-w1-2", title: "Lesson 2: Flexbox Layout Systems & Alignment", duration: "12 min", format: "interactive", blocks: [] },
+            { id: "les-w1-3", title: "Lesson 3: Responsive 12-Column CSS Grid", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-w1-4", title: "Lesson 4: Mobile-First Media Queries & Breakpoints", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-w1-5", title: "Lesson 5: CSS Architecture Checkpoint", duration: "12 min", format: "quiz", blocks: [] },
+          ],
+        },
+        {
+          id: "mod-w2",
+          title: "Module 2: JavaScript ES6+ & Interactive DOM",
+          duration: "1 Hour",
+          unlockMode: "immediate",
+          lessons: [
+            { id: "les-w2-1", title: "Lesson 6: Modern Arrow Functions, Destructuring & Spread", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-w2-2", title: "Lesson 7: Event Listeners, Bubbling & Delegation", duration: "12 min", format: "interactive", blocks: [] },
+            { id: "les-w2-3", title: "Lesson 8: Fetch API, Async/Await & JSON Handling", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-w2-4", title: "Lesson 9: LocalStorage & Client State Persistence", duration: "12 min", format: "text", blocks: [] },
+            { id: "les-w2-5", title: "Lesson 10: JavaScript DOM Lab Challenge", duration: "12 min", format: "quiz", blocks: [] },
+          ],
+        },
+        {
+          id: "mod-w3",
+          title: "Module 3: React 19 Components, State & Server Actions",
+          duration: "1 Hour",
+          unlockMode: "immediate",
+          lessons: [
+            { id: "les-w3-1", title: "Lesson 11: JSX Architecture & Component Trees", duration: "10 min", format: "text", blocks: [] },
+            { id: "les-w3-2", title: "Lesson 12: useState, useEffect & Custom Hooks", duration: "10 min", format: "interactive", blocks: [] },
+            { id: "les-w3-3", title: "Lesson 13: React 19 Server Components vs Client Components", duration: "10 min", format: "text", blocks: [] },
+            { id: "les-w3-4", title: "Lesson 14: Server Actions & Zero-Bundle Data Fetching", duration: "10 min", format: "text", blocks: [] },
+            { id: "les-w3-5", title: "Lesson 15: Optimistic UI Updates & Error Boundaries", duration: "10 min", format: "interactive", blocks: [] },
+            { id: "les-w3-6", title: "Lesson 16: Complete Web Application Capstone", duration: "10 min", format: "quiz", blocks: [] },
+          ],
+        },
+      ],
+    },
+  },
+  {
     id: "tpl-video-masterclass",
     title: "Pure Video Masterclass Blueprint",
     tagline: "Lecture walkthroughs with chapter timestamps, video transcripts, and slide downloads",
-    category: "fullstack",
-    badge: "Video First",
+    category: "Others",
+    badge: "Intermediate",
     formatTag: "100% Video Lectures",
     icon: "🎥",
-    description: "Designed specifically for video creators. Every topic features a high-definition video player, timed chapter markers, transcripts, and downloadable slides.",
+    description: "Designed specifically for video creators with high-definition chapters and slide downloads.",
     recommendedFor: "Video instructors, keynote presenters, screencast tutorials",
+    duration: "12h",
+    lessonsCount: 12,
+    thumbnailType: "video",
     draft: {
       id: "draft-video",
       title: "Full-Stack Distributed Systems with Go & gRPC",
@@ -198,12 +712,15 @@ const PREDEFINED_TEMPLATES: CourseTemplateBlueprint[] = [
     id: "tpl-text-reading",
     title: "Text & Illustrated Deep-Dive Guide",
     tagline: "Rich reading format with inline diagrams, formulas, callouts, and summary notes",
-    category: "ai",
-    badge: "Reading & Text",
+    category: "Technology",
+    badge: "Intermediate",
     formatTag: "100% Reading / Documentation",
     icon: "📖",
     description: "No video required. Optimized for deep technical reading, system documentation, step-by-step illustrations, and architectural essays.",
     recommendedFor: "Technical writers, documentation guides, conceptual CS theory, self-paced reading",
+    duration: "8.5h",
+    lessonsCount: 10,
+    thumbnailType: "text",
     draft: {
       id: "draft-text",
       title: "Foundations of Vector Search & Dense Embeddings",
@@ -281,12 +798,15 @@ const PREDEFINED_TEMPLATES: CourseTemplateBlueprint[] = [
     id: "tpl-diagram-architecture",
     title: "System Architecture & Flowchart Blueprint",
     tagline: "Interactive architectural flowcharts, microservice topologies, and design checklists",
-    category: "devops",
-    badge: "Architecture & Diagrams",
+    category: "Technology",
+    badge: "Advanced",
     formatTag: "Flowchart & System Design",
     icon: "📊",
     description: "Built for system architects. Combines interactive SVG flowcharts, data pipelines, trade-off analysis callouts, and design checklists.",
     recommendedFor: "System architects, cloud engineers, DevOps practitioners, high-level design",
+    duration: "10h",
+    lessonsCount: 14,
+    thumbnailType: "diagram",
     draft: {
       id: "draft-diagram",
       title: "Resilient Cloud Architecture & Disaster Recovery",
@@ -361,12 +881,15 @@ const PREDEFINED_TEMPLATES: CourseTemplateBlueprint[] = [
     id: "tpl-code-lab",
     title: "Interactive Hands-On Code Lab Blueprint",
     tagline: "Live code snippets, expected terminal outputs, unit test exercises, and syntax runners",
-    category: "fullstack",
-    badge: "Hands-on Code",
+    category: "Programming",
+    badge: "Intermediate",
     formatTag: "Executable Code & Labs",
     icon: "💻",
-    description: "Hands-on programming curriculum. Provides syntax-highlighted code blocks (Python, Go, TypeScript, Rust), sample terminal outputs, and instant quiz verification.",
+    description: "Hands-on programming curriculum. Provides syntax-highlighted code blocks, terminal outputs, and quiz verification.",
     recommendedFor: "Coding bootcamps, language tutorials, backend labs, algorithmic problem solving",
+    duration: "14h",
+    lessonsCount: 16,
+    thumbnailType: "programming",
     draft: {
       id: "draft-code",
       title: "Rust for High-Performance Systems Engineering",
@@ -444,12 +967,15 @@ const PREDEFINED_TEMPLATES: CourseTemplateBlueprint[] = [
     id: "tpl-complete-hybrid",
     title: "Multi-Modal Complete Hybrid Course Blueprint",
     tagline: "The gold standard: Video lecture + Reading notes + SVG Flowchart + Code lab + Checkpoint",
-    category: "ai",
-    badge: "Flagship Hybrid",
+    category: "Technology",
+    badge: "Advanced",
     formatTag: "Video + Text + Flowchart + Code + Quiz",
     icon: "⚡",
-    description: "The complete, balanced EdTech masterclass. Every lesson weaves together video lectures, rich markdown, interactive flowcharts, live code snippets, and knowledge checks.",
+    description: "The complete, balanced EdTech masterclass with video lectures, rich markdown, interactive flowcharts, and code runners.",
     recommendedFor: "Flagship courses, university-level curricula, comprehensive certifications",
+    duration: "18.5h",
+    lessonsCount: 20,
+    thumbnailType: "cloud",
     draft: {
       id: "draft-hybrid",
       title: "Autonomous Multi-Agent AI Systems with LangGraph",
@@ -592,13 +1118,302 @@ const BLANK_SCRATCH_DRAFT: CourseDraft = {
   ],
 };
 
+// =========================================================================
+// SVG ILLUSTRATION & THUMBNAIL COMPONENTS
+// =========================================================================
+function CourseStudioHeaderIllustration() {
+  return (
+    <div className="relative w-full max-w-[420px] h-[210px] sm:h-[230px] flex items-center justify-center shrink-0">
+      {/* Ambient circular glow */}
+      <div className="absolute inset-0 bg-gradient-to-tr from-blue-500/20 via-sky-400/15 to-transparent rounded-full blur-2xl -z-10" />
+
+      {/* Floating Sparkles & Stars */}
+      <span className="absolute top-3 left-6 text-blue-500 text-lg animate-pulse select-none">✧</span>
+      <span className="absolute bottom-5 left-10 text-sky-400 text-xs select-none">✦</span>
+      <span className="absolute top-6 right-8 text-blue-400 text-sm animate-ping select-none">✧</span>
+
+      {/* Floating Book Widget (Top Left) */}
+      <div className="absolute top-2 left-2 sm:left-4 z-20 w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-lg flex items-center justify-center text-blue-600 transform -rotate-12 hover:rotate-0 transition-transform">
+        <svg className="w-6 h-6 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+      </div>
+
+      {/* Floating Bar Chart Widget (Right) */}
+      <div className="absolute bottom-4 right-2 sm:right-4 z-20 w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-lg flex items-center justify-center text-blue-600 transform rotate-12 hover:rotate-0 transition-transform">
+        <svg className="w-6 h-6 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+      </div>
+
+      {/* 3D Stylized Laptop with Mortarboard */}
+      <div className="relative z-10 w-[270px] sm:w-[310px]">
+        {/* Mortarboard (Graduation Cap) resting on laptop */}
+        <div className="absolute -top-7 -right-1 z-30 transform rotate-12 drop-shadow-md">
+          <svg className="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 100 100" fill="none">
+            <path d="M50 15 L90 35 L50 55 L10 35 Z" fill="#1e293b" />
+            <path d="M50 15 L90 35 L50 55 L10 35 Z" stroke="#334155" strokeWidth="2" />
+            <path d="M25 43 L25 65 Q50 82 75 65 L75 43 Q50 60 25 43 Z" fill="#0f172a" />
+            <circle cx="50" cy="35" r="3.5" fill="#f59e0b" />
+            <path d="M50 35 Q70 45 74 65" stroke="#f59e0b" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+            <polygon points="72,65 76,65 77,75 71,75" fill="#f59e0b" />
+          </svg>
+        </div>
+
+        {/* Laptop Body SVG */}
+        <svg className="w-full h-auto drop-shadow-2xl" viewBox="0 0 400 250" fill="none">
+          <defs>
+            <linearGradient id="headerScreenGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#3b82f6" />
+              <stop offset="100%" stopColor="#1d4ed8" />
+            </linearGradient>
+            <linearGradient id="headerLidGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#e2e8f0" />
+              <stop offset="100%" stopColor="#cbd5e1" />
+            </linearGradient>
+            <linearGradient id="headerBaseGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#94a3b8" />
+              <stop offset="100%" stopColor="#64748b" />
+            </linearGradient>
+          </defs>
+
+          {/* Screen Outer Lid */}
+          <rect x="60" y="25" width="280" height="170" rx="14" fill="#1e293b" stroke="#475569" strokeWidth="3" />
+          {/* Inner Display Screen */}
+          <rect x="72" y="37" width="256" height="146" rx="8" fill="url(#headerScreenGrad)" />
+          {/* Subtle diagonal reflection */}
+          <path d="M72 37 L200 37 L140 183 L72 183 Z" fill="white" fillOpacity="0.08" />
+
+          {/* Big Circular Play Button on Screen */}
+          <circle cx="200" cy="110" r="28" fill="white" fillOpacity="0.25" />
+          <circle cx="200" cy="110" r="22" fill="white" />
+          <polygon points="194,100 212,110 194,120" fill="#2563eb" />
+
+          {/* Web UI Skeleton lines on screen */}
+          <rect x="86" y="48" width="50" height="4" rx="2" fill="white" fillOpacity="0.6" />
+          <rect x="86" y="56" width="30" height="3" rx="1.5" fill="white" fillOpacity="0.4" />
+          <rect x="250" y="48" width="60" height="4" rx="2" fill="white" fillOpacity="0.5" />
+
+          {/* Laptop Base (Keyboard area & hinge) */}
+          <path d="M30 195 L370 195 L390 220 L10 220 Z" fill="url(#headerLidGrad)" stroke="#94a3b8" strokeWidth="1.5" />
+          {/* Trackpad */}
+          <rect x="175" y="202" width="50" height="12" rx="3" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1" />
+          {/* Base bottom lip */}
+          <rect x="10" y="220" width="380" height="6" rx="3" fill="url(#headerBaseGrad)" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+function ExploreTemplatesGraphic() {
+  return (
+    <div className="relative w-full h-[150px] sm:h-[165px] flex items-center justify-center overflow-hidden">
+      {/* Ambient background glow */}
+      <div className="absolute inset-0 bg-blue-500/10 rounded-2xl blur-xl" />
+
+      {/* 3 Isometric Layered Cards Stack */}
+      <div className="relative z-10 flex items-center justify-center gap-2 sm:gap-3 scale-95 sm:scale-100">
+        {/* Card 1: Video Player Card (Left) */}
+        <div className="w-28 sm:w-32 h-36 rounded-xl bg-slate-900 border border-slate-700 shadow-md p-2 flex flex-col justify-between transform -rotate-6 hover:-translate-y-1 transition-transform">
+          <div className="w-full h-16 rounded-lg bg-slate-800 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-white text-xs pl-0.5">
+              ▶
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <div className="w-16 h-2 rounded bg-slate-700" />
+            <div className="w-20 h-1.5 rounded bg-slate-800" />
+            <div className="w-12 h-1.5 rounded bg-slate-800" />
+          </div>
+          <div className="h-1 w-full bg-blue-500/40 rounded-full overflow-hidden">
+            <div className="h-full w-2/3 bg-blue-500 rounded-full" />
+          </div>
+        </div>
+
+        {/* Card 2: Document Wireframe Card (Center) */}
+        <div className="w-32 sm:w-36 h-40 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl p-2.5 flex flex-col justify-between z-10 hover:-translate-y-1 transition-transform">
+          <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-700">
+            <div className="w-14 h-2 rounded bg-blue-600" />
+            <div className="w-4 h-4 rounded-full bg-blue-100 dark:bg-blue-900 text-[9px] text-blue-600 font-bold flex items-center justify-center">
+              ✓
+            </div>
+          </div>
+          <div className="space-y-1.5 my-auto">
+            <div className="w-full h-2 rounded bg-slate-200 dark:bg-slate-700" />
+            <div className="w-5/6 h-2 rounded bg-slate-200 dark:bg-slate-700" />
+            <div className="w-4/6 h-2 rounded bg-slate-100 dark:bg-slate-700/60" />
+            <div className="w-3/4 h-2 rounded bg-slate-100 dark:bg-slate-700/60" />
+          </div>
+          <div className="flex items-center gap-1.5">
+            <div className="w-10 h-3 rounded bg-blue-600 text-white text-[7px] font-bold flex items-center justify-center">
+              Learn
+            </div>
+            <div className="w-8 h-3 rounded bg-slate-100 dark:bg-slate-700" />
+          </div>
+        </div>
+
+        {/* Card 3: Analytics & Palette Card (Right) */}
+        <div className="w-28 sm:w-32 h-36 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-md p-2 flex flex-col justify-between transform rotate-6 hover:-translate-y-1 transition-transform">
+          <div className="flex items-center justify-between">
+            <span className="text-sm">🎨</span>
+            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+          </div>
+          <div className="flex items-end justify-between h-14 px-1 gap-1">
+            <div className="w-3 h-6 rounded-t bg-blue-300 dark:bg-blue-900" />
+            <div className="w-3 h-10 rounded-t bg-blue-400 dark:bg-blue-700" />
+            <div className="w-3 h-8 rounded-t bg-blue-500 dark:bg-blue-600" />
+            <div className="w-3 h-12 rounded-t bg-blue-600" />
+          </div>
+          <div className="w-16 h-1.5 rounded bg-slate-200 dark:bg-slate-700 mx-auto" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TemplateThumbnail({ type }: { type: string }) {
+  if (type === "programming") {
+    return (
+      <div className="w-full h-full bg-gradient-to-br from-blue-50/70 to-indigo-100/40 dark:from-slate-900/90 dark:to-slate-800/90 flex items-center justify-center p-2 relative overflow-hidden">
+        <svg className="w-36 h-24 drop-shadow-md" viewBox="0 0 160 100" fill="none">
+          <rect x="25" y="8" width="110" height="70" rx="6" fill="#0f172a" stroke="#334155" strokeWidth="2" />
+          <rect x="29" y="12" width="102" height="62" rx="4" fill="#090d16" />
+          <circle cx="35" cy="18" r="1.5" fill="#ef4444" />
+          <circle cx="40" cy="18" r="1.5" fill="#f59e0b" />
+          <circle cx="45" cy="18" r="1.5" fill="#10b981" />
+          <rect x="35" y="26" width="30" height="3" rx="1.5" fill="#38bdf8" />
+          <rect x="68" y="26" width="24" height="3" rx="1.5" fill="#a855f7" />
+          <rect x="42" y="33" width="40" height="3" rx="1.5" fill="#34d399" />
+          <rect x="42" y="40" width="55" height="3" rx="1.5" fill="#f1f5f9" fillOpacity="0.7" />
+          <rect x="52" y="47" width="35" height="3" rx="1.5" fill="#f59e0b" />
+          <rect x="42" y="54" width="20" height="3" rx="1.5" fill="#38bdf8" />
+          <rect x="35" y="61" width="12" height="3" rx="1.5" fill="#ef4444" />
+          <rect x="35" y="67" width="6" height="2" fill="#38bdf8" />
+          <path d="M10 78 L150 78 L156 88 L4 88 Z" fill="#94a3b8" />
+          <rect x="65" y="80" width="30" height="3" rx="1.5" fill="#64748b" />
+          <rect x="4" y="88" width="152" height="2" rx="1" fill="#64748b" />
+        </svg>
+      </div>
+    );
+  }
+
+  if (type === "business") {
+    return (
+      <div className="w-full h-full bg-gradient-to-br from-emerald-50/60 to-teal-100/40 dark:from-slate-900/90 dark:to-slate-800/90 flex items-center justify-center p-2 relative overflow-hidden">
+        <svg className="w-32 h-24 drop-shadow-md" viewBox="0 0 140 100" fill="none">
+          <rect x="25" y="10" width="90" height="75" rx="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2" />
+          <rect x="35" y="20" width="35" height="4" rx="2" fill="#2563eb" />
+          <rect x="35" y="27" width="20" height="2.5" rx="1" fill="#94a3b8" />
+          <line x1="35" y1="68" x2="105" y2="68" stroke="#e2e8f0" strokeWidth="1.5" />
+          <line x1="35" y1="52" x2="105" y2="52" stroke="#e2e8f0" strokeWidth="1" strokeDasharray="2 2" />
+          <rect x="42" y="52" width="10" height="16" rx="2" fill="#93c5fd" />
+          <rect x="58" y="42" width="10" height="26" rx="2" fill="#60a5fa" />
+          <rect x="74" y="32" width="10" height="36" rx="2" fill="#2563eb" />
+          <rect x="90" y="24" width="10" height="44" rx="2" fill="#1d4ed8" />
+          <path d="M44 54 Q 65 40, 95 20" stroke="#10b981" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+          <polygon points="98,18 92,23 98,25" fill="#10b981" />
+        </svg>
+      </div>
+    );
+  }
+
+  if (type === "design") {
+    return (
+      <div className="w-full h-full bg-gradient-to-br from-rose-50/60 to-purple-100/40 dark:from-slate-900/90 dark:to-slate-800/90 flex items-center justify-center p-2 relative overflow-hidden">
+        <svg className="w-32 h-24 drop-shadow-md" viewBox="0 0 140 100" fill="none">
+          <path d="M70 15 C45 15, 25 32, 25 55 C25 78, 48 88, 75 88 C85 88, 92 82, 95 75 C97 70, 102 68, 107 70 C115 72, 122 66, 122 55 C122 32, 98 15, 70 15 Z" fill="#fef3c7" stroke="#d97706" strokeWidth="2" />
+          <ellipse cx="40" cy="55" rx="6" ry="8" fill="#ffffff" stroke="#d97706" strokeWidth="1.5" />
+          <circle cx="55" cy="30" r="5" fill="#3b82f6" />
+          <circle cx="75" cy="26" r="5" fill="#eab308" />
+          <circle cx="95" cy="32" r="5" fill="#ef4444" />
+          <circle cx="108" cy="48" r="5" fill="#10b981" />
+          <circle cx="85" cy="74" r="5" fill="#8b5cf6" />
+          <path d="M30 85 L85 30" stroke="#78350f" strokeWidth="4" strokeLinecap="round" />
+          <path d="M85 30 L95 20" stroke="#94a3b8" strokeWidth="4" strokeLinecap="round" />
+          <polygon points="95,20 104,11 99,24" fill="#2563eb" />
+        </svg>
+      </div>
+    );
+  }
+
+  if (type === "marketing") {
+    return (
+      <div className="w-full h-full bg-gradient-to-br from-amber-50/60 to-orange-100/40 dark:from-slate-900/90 dark:to-slate-800/90 flex items-center justify-center p-2 relative overflow-hidden">
+        <svg className="w-32 h-24 drop-shadow-md" viewBox="0 0 140 100" fill="none">
+          <path d="M45 42 L75 30 L75 68 L45 56 Z" fill="#2563eb" stroke="#1d4ed8" strokeWidth="2" />
+          <ellipse cx="45" cy="49" rx="5" ry="7" fill="#60a5fa" stroke="#1d4ed8" strokeWidth="1.5" />
+          <ellipse cx="75" cy="49" rx="4" ry="19" fill="#93c5fd" stroke="#1d4ed8" strokeWidth="2" />
+          <path d="M52 54 L52 72 Q52 76 56 76 Q60 76 60 72 L60 57" fill="#1e293b" />
+          <path d="M85 38 Q 92 49, 85 60" stroke="#3b82f6" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+          <path d="M93 30 Q 103 49, 93 68" stroke="#60a5fa" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+          <circle cx="106" cy="30" r="8" fill="#1d4ed8" />
+          <text x="103" y="34" fill="white" fontSize="10" fontWeight="bold">f</text>
+          <circle cx="118" cy="48" r="7" fill="#0284c7" />
+          <text x="115" y="52" fill="white" fontSize="9" fontWeight="bold">x</text>
+          <circle cx="105" cy="68" r="7" fill="#ea580c" />
+          <text x="102" y="72" fill="white" fontSize="9" fontWeight="bold">★</text>
+        </svg>
+      </div>
+    );
+  }
+
+  if (type === "cloud") {
+    return (
+      <div className="w-full h-full bg-gradient-to-br from-indigo-50/60 to-purple-100/40 dark:from-slate-900/90 dark:to-slate-800/90 flex items-center justify-center p-2 relative overflow-hidden">
+        <svg className="w-32 h-24 drop-shadow-md" viewBox="0 0 140 100" fill="none">
+          <path d="M45 42 A 16 16 0 0 1 75 32 A 20 20 0 0 1 105 44 A 14 14 0 0 1 100 62 L42 62 A 12 12 0 0 1 45 42 Z" fill="#ffffff" stroke="#93c5fd" strokeWidth="2" />
+          <rect x="42" y="55" width="56" height="10" rx="3" fill="#1e293b" stroke="#334155" strokeWidth="1" />
+          <circle cx="48" cy="60" r="1.5" fill="#10b981" />
+          <circle cx="53" cy="60" r="1.5" fill="#38bdf8" />
+          <rect x="62" y="58" width="30" height="4" rx="1" fill="#475569" />
+
+          <rect x="42" y="68" width="56" height="10" rx="3" fill="#1e293b" stroke="#334155" strokeWidth="1" />
+          <circle cx="48" cy="73" r="1.5" fill="#10b981" />
+          <circle cx="53" cy="73" r="1.5" fill="#38bdf8" />
+          <rect x="62" y="71" width="30" height="4" rx="1" fill="#475569" />
+
+          <rect x="42" y="81" width="56" height="10" rx="3" fill="#1e293b" stroke="#334155" strokeWidth="1" />
+          <circle cx="48" cy="86" r="1.5" fill="#10b981" />
+          <circle cx="53" cy="86" r="1.5" fill="#38bdf8" />
+          <rect x="62" y="84" width="30" height="4" rx="1" fill="#475569" />
+        </svg>
+      </div>
+    );
+  }
+
+  // Default / Web
+  return (
+    <div className="w-full h-full bg-gradient-to-br from-cyan-50/60 to-blue-100/40 dark:from-slate-900/90 dark:to-slate-800/90 flex items-center justify-center p-2 relative overflow-hidden">
+      <svg className="w-36 h-24 drop-shadow-md" viewBox="0 0 160 100" fill="none">
+        <rect x="25" y="8" width="110" height="70" rx="6" fill="#0f172a" stroke="#334155" strokeWidth="2" />
+        <rect x="29" y="12" width="102" height="62" rx="4" fill="#030712" />
+        <text x="56" y="52" fill="#38bdf8" fontSize="24" fontFamily="monospace" fontWeight="bold">
+          &lt;/&gt;
+        </text>
+        <path d="M10 78 L150 78 L156 88 L4 88 Z" fill="#94a3b8" />
+        <rect x="65" y="80" width="30" height="3" rx="1.5" fill="#64748b" />
+        <rect x="4" y="88" width="152" height="2" rx="1" fill="#64748b" />
+      </svg>
+    </div>
+  );
+}
+
 interface AdminCourseStudioProps {
   initialCourseId?: string | null;
   onSaved?: (courseId: string) => void;
   onCancel?: () => void;
+  onManageCourses?: () => void;
+  onStudentPreview?: () => void;
 }
 
-export default function AdminCourseStudio({ initialCourseId, onSaved, onCancel }: AdminCourseStudioProps) {
+export default function AdminCourseStudio({
+  initialCourseId,
+  onSaved,
+  onCancel,
+  onManageCourses,
+  onStudentPreview,
+}: AdminCourseStudioProps) {
   const { dark: globalDark } = useTheme();
   const { user } = useAuth();
   const { courses, createCourse, updateCourse } = useCourses();
@@ -745,6 +1560,166 @@ export default function AdminCourseStudio({ initialCourseId, onSaved, onCancel }
   const showToast = (msg: string) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(null), 3000);
+  };
+
+  // Template Discovery & Filtering states
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [sortOption, setSortOption] = useState<"popularity" | "duration" | "lessons" | "beginner">("popularity");
+  const [showAllTemplates, setShowAllTemplates] = useState(false);
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem("astra_fav_templates") || "[]");
+    } catch {
+      return [];
+    }
+  });
+
+  const toggleFavorite = (tplId: string) => {
+    setFavoriteIds((prev) => {
+      const next = prev.includes(tplId) ? prev.filter((id) => id !== tplId) : [...prev, tplId];
+      try {
+        localStorage.setItem("astra_fav_templates", JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  // Template Preview Modal state
+  const [previewModalTemplate, setPreviewModalTemplate] = useState<CourseTemplateBlueprint | null>(null);
+
+  // AI Course Generator Modal states
+  const [showAiModal, setShowAiModal] = useState(false);
+  const [aiTopic, setAiTopic] = useState("");
+  const [aiAudience, setAiAudience] = useState("Software engineers and technical learners");
+  const [aiLevel, setAiLevel] = useState<"Beginner" | "Intermediate" | "Advanced">("Beginner");
+  const [aiFormat, setAiFormat] = useState<string>("hybrid");
+  const [isGeneratingAi, setIsGeneratingAi] = useState(false);
+
+  const handleGenerateAiCourse = () => {
+    if (!aiTopic.trim()) {
+      showToast("Please enter a course topic first");
+      return;
+    }
+
+    setIsGeneratingAi(true);
+
+    setTimeout(() => {
+      const generatedDraft: CourseDraft = {
+        id: `draft-ai-${Date.now().toString().slice(-6)}`,
+        title: aiTopic.trim(),
+        tagline: `Accelerate your practical mastery of ${aiTopic.trim()} with structured lessons and labs.`,
+        description: `Comprehensive AI-generated curriculum covering foundational theory, hands-on implementation, and capstone challenges in ${aiTopic.trim()}.`,
+        category: "fullstack",
+        level: aiLevel,
+        duration: "3.5 Hours",
+        accessTier: "pro",
+        language: "English (US)",
+        hasCertificate: true,
+        targetAudience: aiAudience || "Developers and technical engineers",
+        prerequisites: ["Core programming literacy", "Command-line basics"],
+        learningOutcomes: [
+          `Master core architectural paradigms in ${aiTopic.trim()}`,
+          "Implement high-performance production code pipelines",
+          "Deploy, test, and evaluate system reliability",
+        ],
+        skills: `${aiTopic.trim()}, Architecture, Production, Testing`,
+        bannerGradient: "linear-gradient(135deg, #2563eb 0%, #38bdf8 100%)",
+        thumbnailUrl: "",
+        modules: [
+          {
+            id: `mod-ai-1`,
+            title: `Module 1: Foundations & Architecture of ${aiTopic.trim()}`,
+            summary: `Core principles, runtime execution models, and setup prerequisites.`,
+            duration: "1.5 Hours",
+            unlockMode: "immediate",
+            lessons: [
+              {
+                id: `les-ai-1-1`,
+                title: `Lesson 1: Deep Dive into ${aiTopic.trim()}`,
+                duration: "20 min",
+                format: "hybrid",
+                freePreview: true,
+                blocks: [
+                  {
+                    id: `blk-ai-1`,
+                    type: "rich_text",
+                    title: `Architecture Overview`,
+                    content: `Welcome to ${aiTopic.trim()}. In this section we dissect the fundamental architecture, data flow, and trade-offs of this technology.`,
+                  },
+                  {
+                    id: `blk-ai-2`,
+                    type: "callout",
+                    calloutTone: "tip",
+                    title: "Key Takeaway",
+                    calloutMessage: "Designing for isolation and composability guarantees low latency and seamless scaling under high concurrency.",
+                  },
+                ],
+              },
+              {
+                id: `les-ai-1-2`,
+                title: "Lesson 2: Interactive Code Implementation",
+                duration: "25 min",
+                format: "interactive",
+                freePreview: true,
+                blocks: [
+                  {
+                    id: `blk-ai-3`,
+                    type: "code",
+                    title: "Live Code Runner",
+                    codeLanguage: "typescript",
+                    codeSnippet: `// Initialize ${aiTopic.trim()} Pipeline\nexport async function runPipeline() {\n  console.log("Pipeline initialized successfully for: ${aiTopic.trim()}");\n  return { status: 200, success: true };\n}`,
+                    codeOutput: "Pipeline initialized successfully [OK 200]",
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            id: `mod-ai-2`,
+            title: `Module 2: Advanced Design & Real-World Capstones`,
+            summary: `Production deployment, error handling, and performance optimization.`,
+            duration: "2.0 Hours",
+            unlockMode: "immediate",
+            lessons: [
+              {
+                id: `les-ai-2-1`,
+                title: "Lesson 3: Resiliency & Failure Recovery Patterns",
+                duration: "30 min",
+                format: "hybrid",
+                blocks: [
+                  {
+                    id: `blk-ai-4`,
+                    type: "quiz",
+                    title: "Concept Verification Checkpoint",
+                    quizQuestion: `What is the primary architectural goal when scaling ${aiTopic.trim()} in production?`,
+                    quizOptions: [
+                      "Decoupling bottlenecks and ensuring idempotent state recovery",
+                      "Increasing CPU frequency without horizontal scaling",
+                      "Eliminating asynchronous event handling",
+                      "Hardcoding configurations directly into binary builds",
+                    ],
+                    quizCorrectIndex: 0,
+                    quizExplanation: "Idempotent decoupled services allow automatic retries and eliminate cascading failures.",
+                    quizPoints: 25,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      };
+
+      setCourseDraft(generatedDraft);
+      setActiveTemplateBadge("AI Generated Curriculum");
+      setActiveModuleId(generatedDraft.modules[0].id);
+      setActiveLessonId(generatedDraft.modules[0].lessons[0].id);
+      setIsGeneratingAi(false);
+      setShowAiModal(false);
+      showToast("AI course curriculum generated successfully!");
+    }, 1200);
   };
 
   // Live Student Preview states (quizzes interactive answering)
@@ -1140,102 +2115,609 @@ export default function AdminCourseStudio({ initialCourseId, onSaved, onCancel }
   // VIEW A: TEMPLATE GALLERY & STARTER PICKER (Shown when no draft is active)
   // =========================================================================
   if (!courseDraft) {
+    const filteredTemplates = PREDEFINED_TEMPLATES.filter((tpl) => {
+      if (selectedCategory !== "All") {
+        if (selectedCategory === "Programming" && tpl.category !== "Programming" && tpl.category !== "fullstack") {
+          return false;
+        }
+        if (selectedCategory === "Business" && tpl.category !== "Business") {
+          return false;
+        }
+        if (selectedCategory === "Design" && tpl.category !== "Design") {
+          return false;
+        }
+        if (selectedCategory === "Marketing" && tpl.category !== "Marketing") {
+          return false;
+        }
+        if (selectedCategory === "Technology" && !["Technology", "devops", "ai"].includes(tpl.category)) {
+          return false;
+        }
+        if (selectedCategory === "Others" && !["Others", "video"].includes(tpl.category)) {
+          return false;
+        }
+      }
+
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const match =
+          tpl.title.toLowerCase().includes(q) ||
+          tpl.description.toLowerCase().includes(q) ||
+          tpl.category.toLowerCase().includes(q) ||
+          tpl.tagline.toLowerCase().includes(q);
+        if (!match) return false;
+      }
+
+      return true;
+    }).sort((a, b) => {
+      if (sortOption === "duration") {
+        return parseFloat(a.duration) - parseFloat(b.duration);
+      }
+      if (sortOption === "lessons") {
+        return b.lessonsCount - a.lessonsCount;
+      }
+      if (sortOption === "beginner") {
+        const rank: Record<string, number> = { Beginner: 1, Intermediate: 2, Advanced: 3 };
+        return (rank[a.badge] || 2) - (rank[b.badge] || 2);
+      }
+      return 0;
+    });
+
+    const visibleTemplates = showAllTemplates || selectedCategory !== "All" || searchQuery.trim()
+      ? filteredTemplates
+      : filteredTemplates.slice(0, 6);
+
     return (
       <div className="space-y-8 animate-in fade-in duration-200">
-        {/* Banner Header */}
-        <div className="p-6 md:p-8 rounded-3xl bg-[var(--surface)] border border-[var(--border)] shadow-xs space-y-3">
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[var(--accent)] text-white shadow-xs">
-              Universal Course Authoring
-            </span>
-            <span className="text-xs text-[var(--muted)]">• Choose a Starting Point</span>
+        {/* 1. PAGE HEADER */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-2 relative">
+          <div className="space-y-3 z-10">
+            {/* Top pill badge */}
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900/60 shadow-2xs">
+              <span>✧</span> Create. Learn. Grow.
+            </div>
+
+            {/* Main Headline */}
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[var(--foreground)]">
+              Course <span className="text-blue-600 dark:text-blue-500">Studio</span>
+            </h1>
+
+            {/* Subtitle */}
+            <p className="text-sm sm:text-base text-[var(--muted)] font-normal max-w-xl">
+              Create, manage and publish your learning experiences.
+            </p>
+
+            {/* 3 Action Buttons */}
+            <div className="flex items-center gap-3 pt-2 flex-wrap">
+              <button
+                onClick={handleStartFromScratch}
+                className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all flex items-center gap-2 hover:shadow-md cursor-pointer"
+              >
+                <span className="text-base leading-none">＋</span> Create Course
+              </button>
+
+              <button
+                onClick={() => {
+                  if (onManageCourses) {
+                    onManageCourses();
+                  } else {
+                    showToast("Switching to Course Directory...");
+                  }
+                }}
+                className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--surface-soft)] hover:border-slate-300 dark:hover:border-slate-600 text-[var(--foreground)] transition-colors flex items-center gap-2 shadow-2xs cursor-pointer"
+              >
+                <span>▦</span> Manage Courses
+              </button>
+
+              <button
+                onClick={() => {
+                  if (onStudentPreview) {
+                    onStudentPreview();
+                  } else {
+                    showToast("Previewing Student Classroom...");
+                  }
+                }}
+                className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--surface-soft)] hover:border-slate-300 dark:hover:border-slate-600 text-[var(--foreground)] transition-colors flex items-center gap-2 shadow-2xs cursor-pointer"
+              >
+                <span>👁</span> Student Preview
+              </button>
+            </div>
           </div>
 
-          <h2 className="text-2xl md:text-3xl font-black tracking-tight text-[var(--foreground)]">
-            How would you like to build your course?
-          </h2>
-
-          <p className="text-xs md:text-sm text-[var(--muted)] max-w-3xl leading-relaxed">
-            Choose a pre-configured template blueprint below to duplicate instantly, or start from complete scratch.
-            Templates are <strong>always duplicated safely</strong> so the original designs remain intact and ready for anyone to use.
-          </p>
+          {/* Right Header 3D Laptop Graphic */}
+          <CourseStudioHeaderIllustration />
         </div>
 
-        {/* Option 1: Create from Scratch (Hero Card) */}
-        <div
-          onClick={handleStartFromScratch}
-          className="p-6 rounded-3xl bg-gradient-to-r from-blue-600/10 via-[var(--surface)] to-[var(--surface)] border-2 border-blue-500/30 hover:border-blue-500 shadow-sm transition-all cursor-pointer group flex flex-col md:flex-row md:items-center justify-between gap-6"
-        >
-          <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-2xl font-black shadow-md shrink-0 group-hover:scale-105 transition-transform">
-              ➕
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <h3 className="text-lg font-bold text-[var(--foreground)]">Create Blank Course from Scratch</h3>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
-                  Total Flexibility
-                </span>
-              </div>
-              <p className="text-xs text-[var(--muted)] max-w-2xl">
-                Start with a 100% empty canvas. You define the title, modules, and assemble any combination of text, inline images, flowcharts, code runners, and quizzes yourself.
+        {/* 2. CREATE YOUR NEXT COURSE & EXPLORE TEMPLATES */}
+        <div className="rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-6 sm:p-8 shadow-xs grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+          {/* Left: Create your next course */}
+          <div className="space-y-4">
+            <div>
+              <h2 className="text-xl sm:text-2xl font-black text-[var(--foreground)] tracking-tight">
+                Create your next course
+              </h2>
+              <p className="text-xs sm:text-sm text-[var(--muted)] mt-1">
+                Start from scratch or choose a professionally designed template.
               </p>
             </div>
+
+            {/* Option card box */}
+            <div
+              onClick={handleStartFromScratch}
+              className="p-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-soft)] hover:border-blue-400 hover:bg-[var(--surface)] transition-all cursor-pointer flex items-center justify-between group shadow-2xs"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-xl shrink-0 group-hover:scale-105 transition-transform">
+                  ＋
+                </div>
+                <div>
+                  <h4 className="font-bold text-sm text-[var(--foreground)]">
+                    Start from scratch
+                  </h4>
+                  <p className="text-xs text-[var(--muted)]">
+                    Build a completely customized course.
+                  </p>
+                </div>
+              </div>
+
+              <span className="text-xl text-[var(--muted)] group-hover:translate-x-1 transition-transform group-hover:text-blue-600">
+                ›
+              </span>
+            </div>
+
+            {/* Blue Primary Button */}
+            <button
+              onClick={handleStartFromScratch}
+              className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer hover:shadow-md"
+            >
+              Create blank course
+            </button>
+
+            {/* Secondary AI Prompt */}
+            <div className="pt-1 flex items-center justify-between text-xs text-[var(--muted)]">
+              <span>Need structured guidance?</span>
+              <button
+                onClick={() => setShowAiModal(true)}
+                className="font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
+              >
+                <span>✨</span> AI Course Wizard →
+              </button>
+            </div>
           </div>
 
-          <button className="px-5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all shrink-0">
-            Start Blank Canvas →
-          </button>
+          {/* Right: Explore templates */}
+          <div className="space-y-4 lg:border-l lg:border-[var(--border)] lg:pl-8">
+            <div>
+              <div className="flex items-center gap-2.5">
+                <h3 className="text-xl sm:text-2xl font-black text-[var(--foreground)] tracking-tight">
+                  Explore templates
+                </h3>
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900/50">
+                  5 available
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-[var(--muted)] mt-1">
+                Choose a ready-made structure and customize it to your needs.
+              </p>
+            </div>
+
+            {/* 3D Isometric Layered Stack Graphic */}
+            <ExploreTemplatesGraphic />
+          </div>
         </div>
 
-        {/* Option 2: Predefined Duplicatable Templates Gallery */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--muted)]">
-              Or Duplicate a Predefined Template Blueprint ({PREDEFINED_TEMPLATES.length})
-            </h3>
-            <span className="text-xs text-[var(--muted)]">Clicking duplicates a fresh copy</span>
+        {/* 3. BROWSE TEMPLATES */}
+        <div className="space-y-6">
+          {/* Header Row: Title & Search/Filter */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg font-bold">
+                <svg className="w-5 h-5 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+              </div>
+              <div>
+                <h3 className="text-xl font-black text-[var(--foreground)] tracking-tight">
+                  Browse Templates
+                </h3>
+                <p className="text-xs text-[var(--muted)]">
+                  Find the perfect template to get started quickly.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              {/* Search Bar */}
+              <div className="relative w-full sm:w-64">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[var(--muted)]">
+                  🔍
+                </span>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search templates..."
+                  className="w-full pl-8 pr-8 py-2 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-blue-500 shadow-2xs"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[var(--muted)] hover:text-[var(--foreground)]"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+
+              {/* Filter / Sort Dropdown */}
+              <div className="relative">
+                <select
+                  value={sortOption}
+                  onChange={(e) => setSortOption(e.target.value as any)}
+                  className="appearance-none pl-3 pr-8 py-2 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] focus:outline-none focus:border-blue-500 shadow-2xs cursor-pointer"
+                >
+                  <option value="popularity">🌪️ Filter ▾</option>
+                  <option value="duration">⏱ Shortest Duration</option>
+                  <option value="lessons">📖 Most Lessons</option>
+                  <option value="beginner">🎯 Beginner First</option>
+                </select>
+              </div>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {PREDEFINED_TEMPLATES.map((tpl) => (
-              <div
-                key={tpl.id}
-                onClick={() => handleSelectTemplate(tpl)}
-                className="p-5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--accent)] hover:shadow-md transition-all cursor-pointer flex flex-col justify-between gap-4 group"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-2xl group-hover:scale-110 transition-transform">{tpl.icon}</span>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--surface-soft)] text-[var(--foreground)] border border-[var(--border)]">
-                      {tpl.badge}
-                    </span>
+          {/* Category Filter Pills */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            {["All", "Programming", "Business", "Design", "Marketing", "Technology", "Others"].map((cat) => {
+              const active = selectedCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
+                    active
+                      ? "bg-blue-600 text-white shadow-xs"
+                      : "bg-[var(--surface)] hover:bg-[var(--surface-soft)] text-[var(--muted)] hover:text-[var(--foreground)] border border-[var(--border)]"
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 3-Column Template Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {visibleTemplates.map((tpl) => {
+              const isFav = favoriteIds.includes(tpl.id);
+              return (
+                <div
+                  key={tpl.id}
+                  onClick={() => setPreviewModalTemplate(tpl)}
+                  className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] overflow-hidden hover:border-blue-400 hover:shadow-lg transition-all group flex flex-col justify-between cursor-pointer"
+                >
+                  {/* Thumbnail Banner Area */}
+                  <div className="relative w-full h-36 border-b border-[var(--border-soft)]">
+                    <TemplateThumbnail type={tpl.thumbnailType} />
+
+                    {/* Level Badge in top right */}
+                    <div className="absolute top-2.5 right-2.5 z-10">
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                          tpl.badge === "Beginner"
+                            ? "bg-sky-100 text-sky-700 dark:bg-sky-950/80 dark:text-sky-300 border border-sky-200 dark:border-sky-800"
+                            : tpl.badge === "Intermediate"
+                            ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
+                            : "bg-purple-100 text-purple-700 dark:bg-purple-950/80 dark:text-purple-300 border border-purple-200 dark:border-purple-800"
+                        }`}
+                      >
+                        {tpl.badge}
+                      </span>
+                    </div>
+
+                    {/* Favorite Heart in top left */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleFavorite(tpl.id);
+                      }}
+                      className="absolute top-2.5 left-2.5 z-10 w-7 h-7 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs transition-transform hover:scale-110 shadow-2xs"
+                      title={isFav ? "Remove from favorites" : "Save to favorites"}
+                    >
+                      <span className={isFav ? "text-red-500 font-bold" : "text-slate-400 font-normal"}>
+                        {isFav ? "♥" : "♡"}
+                      </span>
+                    </button>
                   </div>
 
+                  {/* Body Content */}
+                  <div className="p-4 space-y-1.5 flex-1 flex flex-col justify-between">
+                    <div>
+                      <h4 className="text-base font-bold text-[var(--foreground)] group-hover:text-blue-600 transition-colors">
+                        {tpl.title}
+                      </h4>
+                      <p className="text-xs text-[var(--muted)] leading-relaxed line-clamp-2 mt-1">
+                        {tpl.description}
+                      </p>
+                    </div>
+
+                    {/* Bottom Meta Bar */}
+                    <div className="pt-3 mt-3 border-t border-[var(--border-soft)] flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-3 text-[var(--muted)] text-[11px] font-semibold">
+                        <span className="flex items-center gap-1">
+                          <svg className="w-3 h-3 text-blue-500 fill-current" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z" />
+                          </svg>
+                          {tpl.duration}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <svg className="w-3 h-3 text-blue-500 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                          </svg>
+                          {tpl.lessonsCount} Lessons
+                        </span>
+                      </div>
+
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSelectTemplate(tpl);
+                        }}
+                        className="px-3 py-1.5 rounded-xl border border-blue-500/30 text-blue-600 dark:text-blue-400 font-bold text-xs hover:bg-blue-600 hover:text-white transition-all flex items-center gap-1 shadow-2xs group-hover:bg-blue-600 group-hover:text-white"
+                      >
+                        Use Template →
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Load More Templates button */}
+          {selectedCategory === "All" && !searchQuery.trim() && (
+            <div className="pt-4 flex justify-center">
+              <button
+                onClick={() => setShowAllTemplates(!showAllTemplates)}
+                className="px-5 py-2.5 rounded-full text-xs font-bold bg-[var(--surface)] hover:bg-[var(--surface-soft)] border border-[var(--border)] hover:border-blue-400 text-[var(--foreground)] transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+              >
+                {showAllTemplates ? "Show Fewer Templates ▴" : "Load More Templates ▾"}
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* TEMPLATE PREVIEW MODAL */}
+        {previewModalTemplate && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
+            <div className="w-full max-w-2xl bg-[var(--surface)] border border-[var(--border)] rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+              {/* Modal Header */}
+              <div className="p-5 border-b border-[var(--border)] flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl">{previewModalTemplate.icon}</span>
                   <div>
-                    <h4 className="text-sm font-extrabold text-[var(--foreground)] group-hover:text-[var(--accent)] transition-colors">
-                      {tpl.title}
-                    </h4>
-                    <p className="text-xs text-[var(--muted)] font-medium mt-0.5 line-clamp-2">
-                      {tpl.tagline}
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-lg font-bold text-[var(--foreground)]">
+                        {previewModalTemplate.title}
+                      </h3>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300">
+                        {previewModalTemplate.badge}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[var(--muted)]">
+                      {previewModalTemplate.duration} • {previewModalTemplate.lessonsCount} Lessons • {previewModalTemplate.formatTag}
                     </p>
                   </div>
+                </div>
 
-                  <p className="text-xs text-[var(--muted)] leading-relaxed line-clamp-3">
-                    {tpl.description}
+                <button
+                  onClick={() => setPreviewModalTemplate(null)}
+                  className="w-8 h-8 rounded-full bg-[var(--surface-soft)] hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold flex items-center justify-center cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+
+              {/* Modal Body */}
+              <div className="p-6 overflow-y-auto space-y-5 text-xs text-[var(--foreground)]">
+                <div>
+                  <h4 className="font-bold text-[var(--muted)] uppercase tracking-wider text-[11px] mb-1">
+                    Overview
+                  </h4>
+                  <p className="text-sm leading-relaxed">
+                    {previewModalTemplate.draft.description || previewModalTemplate.description}
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-[var(--border-soft)] flex items-center justify-between text-xs">
-                  <span className="text-[11px] font-semibold text-[var(--accent)]">{tpl.formatTag}</span>
-                  <span className="font-bold text-[var(--foreground)] group-hover:translate-x-1 transition-transform">
-                    Use Template →
-                  </span>
+                {previewModalTemplate.draft.learningOutcomes?.length > 0 && (
+                  <div>
+                    <h4 className="font-bold text-[var(--muted)] uppercase tracking-wider text-[11px] mb-2">
+                      What You'll Learn
+                    </h4>
+                    <div className="space-y-1.5">
+                      {previewModalTemplate.draft.learningOutcomes.map((outcome, idx) => (
+                        <div key={idx} className="flex items-start gap-2">
+                          <span className="text-emerald-500 font-bold">✓</span>
+                          <span>{outcome}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <h4 className="font-bold text-[var(--muted)] uppercase tracking-wider text-[11px] mb-2">
+                    Curriculum Modules ({previewModalTemplate.draft.modules.length})
+                  </h4>
+                  <div className="space-y-2">
+                    {previewModalTemplate.draft.modules.map((mod, mIdx) => (
+                      <div
+                        key={mod.id}
+                        className="p-3 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)]"
+                      >
+                        <div className="font-bold text-xs flex items-center justify-between">
+                          <span>{mod.title}</span>
+                          <span className="text-[10px] text-[var(--muted)]">{mod.duration}</span>
+                        </div>
+                        <div className="mt-2 space-y-1 pl-2 border-l border-slate-300 dark:border-slate-700">
+                          {mod.lessons.map((les) => (
+                            <div key={les.id} className="flex items-center justify-between text-[11px] text-[var(--muted)]">
+                              <span>• {les.title}</span>
+                              <span className="text-[10px] uppercase font-semibold text-blue-500">
+                                {les.format}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
-            ))}
+
+              {/* Modal Footer */}
+              <div className="p-4 border-t border-[var(--border)] bg-[var(--surface-soft)] flex items-center justify-between">
+                <button
+                  onClick={() => setPreviewModalTemplate(null)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--surface-soft)] cursor-pointer"
+                >
+                  Close
+                </button>
+
+                <button
+                  onClick={() => {
+                    const tpl = previewModalTemplate;
+                    setPreviewModalTemplate(null);
+                    handleSelectTemplate(tpl);
+                  }}
+                  className="px-5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm flex items-center gap-1.5 cursor-pointer"
+                >
+                  Use This Template →
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
+        )}
+
+        {/* AI COURSE GENERATOR MODAL */}
+        {showAiModal && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
+            <div className="w-full max-w-lg bg-[var(--surface)] border border-[var(--border)] rounded-3xl shadow-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl">✨</span>
+                  <h3 className="text-base font-bold text-[var(--foreground)]">
+                    AI Course Curriculum Wizard
+                  </h3>
+                </div>
+                <button
+                  onClick={() => setShowAiModal(false)}
+                  className="text-xs text-[var(--muted)] hover:text-[var(--foreground)] font-bold cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="space-y-3 text-xs">
+                <div>
+                  <label className="font-bold text-[var(--foreground)] block mb-1">
+                    Course Topic or Skill
+                  </label>
+                  <input
+                    type="text"
+                    value={aiTopic}
+                    onChange={(e) => setAiTopic(e.target.value)}
+                    placeholder="e.g. Next.js 15 Server Components & Server Actions"
+                    className="w-full p-2.5 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-blue-500"
+                  />
+                  {/* Sample suggestions */}
+                  <div className="flex items-center gap-1.5 mt-2 flex-wrap">
+                    {["Next.js 15 & Server Actions", "Python for AI Agents", "Rust Systems Programming", "Kubernetes GitOps"].map(
+                      (prompt) => (
+                        <button
+                          key={prompt}
+                          onClick={() => setAiTopic(prompt)}
+                          className="px-2 py-0.5 rounded-full text-[10px] bg-[var(--surface-soft)] hover:bg-blue-500/10 hover:text-blue-500 border border-[var(--border)] cursor-pointer"
+                        >
+                          + {prompt}
+                        </button>
+                      )
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="font-bold text-[var(--foreground)] block mb-1">
+                    Target Audience
+                  </label>
+                  <input
+                    type="text"
+                    value={aiAudience}
+                    onChange={(e) => setAiAudience(e.target.value)}
+                    placeholder="e.g. Software engineers looking to master production AI"
+                    className="w-full p-2.5 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="font-bold text-[var(--foreground)] block mb-1">
+                      Skill Level
+                    </label>
+                    <select
+                      value={aiLevel}
+                      onChange={(e) => setAiLevel(e.target.value as any)}
+                      className="w-full p-2.5 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-blue-500 cursor-pointer"
+                    >
+                      <option value="Beginner">Beginner</option>
+                      <option value="Intermediate">Intermediate</option>
+                      <option value="Advanced">Advanced</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="font-bold text-[var(--foreground)] block mb-1">
+                      Curriculum Format
+                    </label>
+                    <select
+                      value={aiFormat}
+                      onChange={(e) => setAiFormat(e.target.value)}
+                      className="w-full p-2.5 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-blue-500 cursor-pointer"
+                    >
+                      <option value="hybrid">Complete Hybrid (Video + Text + Code)</option>
+                      <option value="video">Pure Video Lectures</option>
+                      <option value="code">Interactive Code Lab</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-[var(--border)]">
+                <button
+                  onClick={() => setShowAiModal(false)}
+                  disabled={isGeneratingAi}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--surface-soft)] border border-[var(--border)] hover:bg-[var(--surface)] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleGenerateAiCourse}
+                  disabled={isGeneratingAi}
+                  className="px-5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  {isGeneratingAi ? (
+                    <>
+                      <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      Generating Curriculum...
+                    </>
+                  ) : (
+                    <>
+                      <span>✨</span> Generate Course Draft
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
