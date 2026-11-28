@@ -438,6 +438,11 @@ export default function AstraPlatformWidget() {
   const { user, isLoggedIn } = useAuth();
   const navigate = useNavigate();
 
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   // Widget Open / Closed State
   const [isOpen, setIsOpen] = useState(false);
 
@@ -768,6 +773,8 @@ export default function AstraPlatformWidget() {
   // Coordinates when docked
   const defaultWindowRight = 16;
   const defaultWindowBottom = 16;
+
+  if (!mounted) return null;
 
   return (
     <>
