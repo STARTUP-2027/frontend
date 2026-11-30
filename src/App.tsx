@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { useTheme } from "./app/theme";
 import { useAuth } from "./app/context/AuthContext";
@@ -299,13 +299,34 @@ export function SiteNav() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const updateScrollLock = () => {
+      document.body.style.overflow =
+        window.innerWidth <= 960 ? "hidden" : previousOverflow;
+    };
+
+    updateScrollLock();
+    window.addEventListener("resize", updateScrollLock);
+    return () => {
+      window.removeEventListener("resize", updateScrollLock);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [menuOpen]);
+
   return (
     <header className="nav-wrap">
       <nav className="nav">
         <Link to="/" aria-label="Astra Academy home"><Logo /></Link>
 
         {/* Navigation Links */}
-        <div className={`nav-links ${menuOpen ? "open" : ""}`}>
+        <div
+          id="site-navigation"
+          className={`nav-links ${menuOpen ? "open" : ""}`}
+          onClick={() => setMenuOpen(false)}
+        >
           {!isLoggedIn ? (
             <>
               <div className="nav-item">
@@ -501,7 +522,13 @@ export function SiteNav() {
             </div>
           )}
 
-          <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation"><i /><i /></button>
+          <button
+            className="menu-button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label="Toggle navigation"
+            aria-expanded={menuOpen}
+            aria-controls="site-navigation"
+          ><i /><i /></button>
         </div>
       </nav>
     </header>

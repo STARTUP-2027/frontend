@@ -2692,6 +2692,9 @@ textarea {
     display: none;
     flex-direction: column;
     align-items: stretch;
+    max-height: calc(100dvh - 98px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     margin: 0;
     padding: 20px;
     border: 1px solid var(--border);
@@ -4811,6 +4814,9 @@ textarea {
     flex-direction: column;
     align-items: stretch;
     gap: 14px;
+    max-height: calc(100dvh - 100px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     margin: 0;
     padding: 22px;
     border: 1px solid var(--border);
@@ -5083,6 +5089,13 @@ textarea {
 
   .nav {
     padding-left: 14px;
+  }
+
+  .nav-links {
+    top: 60px;
+    left: 12px;
+    right: 12px;
+    max-height: calc(100dvh - 82px);
   }
 
   .theme-toggle span {
