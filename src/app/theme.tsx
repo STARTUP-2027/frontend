@@ -8,12 +8,16 @@ type ThemeContextValue = {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [dark, setDark] = useState<boolean>(() => {
+  const [dark, setDark] = useState<boolean>(false);
+
+  useEffect(() => {
     if (typeof window !== "undefined") {
-      return localStorage.getItem("astra-theme") === "dark";
+      const savedTheme = localStorage.getItem("astra-theme");
+      if (savedTheme === "dark") {
+        setDark(true);
+      }
     }
-    return false;
-  });
+  }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined") {

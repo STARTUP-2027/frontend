@@ -58,22 +58,23 @@ const DEFAULT_ADMIN: UserProfile = {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<UserProfile | null>(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("astra_learn_user");
-      if (saved) {
-        try {
-          return JSON.parse(saved);
-        } catch {
-          return null;
-        }
-      }
-    }
-    // Default to visitor on first load or can be null
-    return null;
-  });
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
+    setIsHydrated(true);
+    try {
+      const saved = localStorage.getItem("astra_learn_user");
+      if (saved) {
+        setUser(JSON.parse(saved));
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated) return;
     if (typeof window !== "undefined") {
       if (user) {
         localStorage.setItem("astra_learn_user", JSON.stringify(user));
@@ -81,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.removeItem("astra_learn_user");
       }
     }
-  }, [user]);
+  }, [user, isHydrated]);
 
   const login = (email: string, pass: string): { success: boolean; message?: string } => {
     const cleanEmail = email.trim().toLowerCase();
