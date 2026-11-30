@@ -787,10 +787,10 @@ export default function CoursesCatalogPage() {
           </aside>
 
           {/* ================= RIGHT MAIN CATALOG (FLIPKART STYLE SORT TABS + PRODUCT FEED) ================= */}
-          <section className="lg:col-span-9 lg:h-[calc(100dvh-20rem)] lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:pr-2 space-y-4">
+          <section className="lg:col-span-9 space-y-4">
 
             {/* Top Sort By Tabs Bar (Flipkart Style Horizontal Sort Header) */}
-            <div className="sticky top-0 z-10 p-3 sm:px-4 rounded-2xl bg-[var(--surface)] border border-[var(--border-soft)] shadow-md flex flex-wrap items-center justify-between gap-3">
+            <div className="p-3 sm:px-4 rounded-2xl bg-[var(--surface)] border border-[var(--border-soft)] shadow-md flex flex-wrap items-center justify-between gap-3">
 
               {/* Result Summary */}
               <div className="flex items-center gap-2 text-xs font-bold text-[var(--text)]">
