@@ -480,7 +480,7 @@ export default function DsaSheetPage() {
       <div className="subpage-noise" />
       <SiteNav />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-36 pb-36 space-y-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-36 pb-10 space-y-8">
         {/* ===================== HERO BANNER ===================== */}
         <section className="relative p-6 sm:p-8 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs overflow-hidden">
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">

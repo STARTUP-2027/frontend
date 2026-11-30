@@ -531,7 +531,7 @@ export function SiteFooter() {
   };
 
   return (
-    <footer className="mt-8 sm:mt-10 border-t border-[var(--border-soft)] bg-gradient-to-b from-[var(--surface)] to-[var(--bg)] text-[var(--text)] transition-colors relative overflow-hidden">
+    <footer className="mt-6 border-t border-[var(--border-soft)] bg-gradient-to-b from-[var(--surface)] to-[var(--bg)] text-[var(--text)] transition-colors relative overflow-hidden">
       {/* Subtle Glow backdrop effect */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-24 bg-gradient-to-b from-blue-500/5 to-transparent blur-3xl pointer-events-none" />
 

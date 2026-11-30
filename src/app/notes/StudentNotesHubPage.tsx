@@ -198,7 +198,7 @@ export default function StudentNotesHubPage() {
     <div className={`subpage app ${dark ? "dark" : ""} min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)] transition-colors duration-200`}>
       <SiteNav />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-32 space-y-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-10 space-y-6">
 
         {/* ========================================================================= */}
         {/* 1. HERO LEARNING HUB BANNER (MATCHING REFERENCE DESIGN WITH 3D ART & CTA)  */}

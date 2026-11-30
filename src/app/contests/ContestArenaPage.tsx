@@ -763,7 +763,7 @@ export default function ContestArenaPage() {
       <div className="subpage-noise" />
       <SiteNav />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-36 pb-36 space-y-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-36 pb-10 space-y-8">
 
         {/* HERO ARENA HEADER */}
         <div className="relative overflow-hidden p-6 sm:p-8 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs">
@@ -1083,7 +1083,7 @@ export default function ContestArenaPage() {
 
                                 <button
                                   onClick={() => handleOpenChallenge(ch)}
-                                  className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs whitespace-nowrap shrink-0 ${isSolved || ch.actionStyle === "secondary"
+                                  className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs whitespace-nowrap shrink-0 min-w-[136px] ${isSolved || ch.actionStyle === "secondary"
                                     ? "bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800"
                                     : "bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-500/25 active:scale-95"
                                     }`}
