@@ -356,11 +356,11 @@ export default function CoursesCatalogPage() {
         </div>
 
         {/* ================= STICKY SEARCH & CONTROLS BAR (STOPS JUST BELOW NAVBAR) ================= */}
-        <div className="sticky top-[86px] sm:top-[90px] z-30 py-3 px-4 sm:px-6 rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[var(--border)] shadow-sm transition-all flex flex-wrap items-center justify-between gap-3">
-          {/* Left: Active Results Count */}
+        <div className="sticky top-[76px] sm:top-[80px] z-30 py-3 px-4 sm:px-6 rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[var(--border)] shadow-sm transition-all flex flex-wrap items-center justify-between gap-3">
+          {/* Left: Active Results Count & Reset */}
           <div className="flex items-center gap-3">
             <span className="text-xs font-bold text-[var(--muted)]">
-              Showing <strong className="text-[var(--text)]">{filteredCourses.length}</strong> masterclasses
+              Showing <strong className="text-[var(--text)]">{totalCourses > 0 ? startIndex + 1 : 0}-{endIndex}</strong> of <strong className="text-[var(--text)]">{totalCourses}</strong>
             </span>
             {hasActiveFilters && (
               <button
@@ -372,10 +372,10 @@ export default function CoursesCatalogPage() {
             )}
           </div>
 
-          {/* Right: Integrated Controls (Search Pill + Category Dropdown + Grid/List) */}
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+          {/* Right: Integrated Controls (Search Pill + Category Dropdown + Sort Tabs + Grid/List) */}
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
             {/* Search Pill */}
-            <div className="relative flex-1 sm:w-64 sm:flex-initial">
+            <div className="relative flex-1 sm:w-56 sm:flex-initial">
               <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)] pointer-events-none">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <circle cx="11" cy="11" r="8" strokeWidth="2" />
@@ -405,7 +405,7 @@ export default function CoursesCatalogPage() {
               <button
                 type="button"
                 onClick={() => setShowCategoryDropdown(!showCategoryDropdown)}
-                className="px-4 py-2 rounded-full bg-[var(--surface-soft)] hover:bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold text-[var(--text)] flex items-center gap-2 transition-all shadow-2xs cursor-pointer whitespace-nowrap"
+                className="px-3.5 py-2 rounded-full bg-[var(--surface-soft)] hover:bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold text-[var(--text)] flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer whitespace-nowrap"
               >
                 <span>{activeCategoryLabel}</span>
                 <svg
@@ -455,6 +455,29 @@ export default function CoursesCatalogPage() {
               )}
             </div>
 
+            {/* Sort Tabs */}
+            <div className="hidden md:flex items-center bg-[var(--surface-soft)] border border-[var(--border)] rounded-full p-0.5 text-xs font-semibold">
+              {[
+                { id: "popular", label: "Popular" },
+                { id: "rating", label: "Rated" },
+                { id: "newest", label: "Newest" },
+              ].map((s) => {
+                const active = sortBy === s.id;
+                return (
+                  <button
+                    key={s.id}
+                    onClick={() => setSortBy(s.id as any)}
+                    className={`px-2.5 py-1 rounded-full text-xs transition-all whitespace-nowrap cursor-pointer ${active
+                      ? "bg-[var(--surface)] text-[var(--accent)] font-extrabold shadow-2xs"
+                      : "text-[var(--muted)] hover:text-[var(--text)]"
+                      }`}
+                  >
+                    {s.label}
+                  </button>
+                );
+              })}
+            </div>
+
             {/* Mobile Filter Toggle */}
             <button
               type="button"
@@ -497,7 +520,7 @@ export default function CoursesCatalogPage() {
 
           {/* ================= LEFT SIDEBAR FILTERS (FLIPKART STYLE) ================= */}
           <aside
-            className={`lg:col-span-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs overflow-hidden sticky top-[96px] z-20 max-h-[calc(100vh-7.5rem)] overflow-y-auto ${isMobileFilterOpen ? "block fixed inset-4 z-[60] overflow-y-auto bg-[var(--surface)]" : "hidden lg:block"
+            className={`lg:col-span-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs overflow-hidden sticky top-[148px] z-20 max-h-[calc(100vh-165px)] overflow-y-auto no-scrollbar ${isMobileFilterOpen ? "block fixed inset-4 z-[60] overflow-y-auto bg-[var(--surface)] no-scrollbar" : "hidden lg:block"
               }`}
           >
             {/* Sidebar Top Header */}
@@ -809,11 +832,11 @@ export default function CoursesCatalogPage() {
             )}
           </aside>
 
-          {/* ================= RIGHT MAIN CATALOG (FLIPKART STYLE SORT TABS + PRODUCT FEED) ================= */}
-          <section className="lg:col-span-9 space-y-4">
+          {/* ================= RIGHT MAIN CATALOG (FRAMED SCROLLABLE WORKSPACE) ================= */}
+          <section className="lg:col-span-9 space-y-4 lg:max-h-[calc(100vh-165px)] lg:overflow-y-auto lg:overscroll-contain pr-1 no-scrollbar">
 
-            {/* Top Sort By Tabs Bar (Flipkart Style Horizontal Sort Header) */}
-            <div ref={catalogTopRef} className="p-3 sm:px-4 rounded-2xl bg-[var(--surface)] border border-[var(--border-soft)] shadow-md flex flex-wrap items-center justify-between gap-3">
+            {/* Top Sort By Tabs Bar (Sticky Inside Scrollable Feed) */}
+            <div ref={catalogTopRef} className="sticky top-0 z-10 p-3 sm:px-4 rounded-2xl bg-[var(--surface)]/95 backdrop-blur-md border border-[var(--border-soft)] shadow-sm flex flex-wrap items-center justify-between gap-3">
 
               {/* Result Summary */}
               <div className="flex items-center gap-2 text-xs font-bold text-[var(--text)]">

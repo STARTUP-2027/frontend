@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import sheetsRawData from "../data/sheetsData.json";
 import { useTheme } from "../theme";
 import { SiteNav, SiteFooter } from "../../App";
@@ -475,53 +475,82 @@ export default function DsaSheetPage() {
       ? Math.round((currentSheetStats.solved / currentSheetStats.total) * 100)
       : 0;
 
+  // Topic Pagination
+  const [currentTopicPage, setCurrentTopicPage] = useState<number>(1);
+  const [topicsPerPage, setTopicsPerPage] = useState<number>(6);
+  const topicsTopRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setCurrentTopicPage(1);
+  }, [activeSheetSlug, difficultyFilter, onlyBookmarked, searchQuery, topicsPerPage]);
+
+  const totalTopics = filteredTopics.length;
+  const totalTopicPages = Math.max(1, Math.ceil(totalTopics / topicsPerPage));
+  const safeTopicPage = Math.min(Math.max(1, currentTopicPage), totalTopicPages);
+  const startTopicIndex = (safeTopicPage - 1) * topicsPerPage;
+  const endTopicIndex = Math.min(startTopicIndex + topicsPerPage, totalTopics);
+  const paginatedTopics = filteredTopics.slice(startTopicIndex, endTopicIndex);
+
+  const handleTopicPageChange = (p: number) => {
+    setCurrentTopicPage(p);
+    topicsTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <div className={`subpage app ${dark ? "dark" : ""} min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)] transition-colors duration-200`}>
       <div className="subpage-noise" />
       <SiteNav />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-36 pb-10 space-y-8">
-        {/* ===================== HERO BANNER ===================== */}
-        <section className="relative p-6 sm:p-8 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs overflow-hidden">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-10 space-y-6">
+        {/* ===================== HERO BANNER (ASTRA ACADEMY DESIGN) ===================== */}
+        <section className="relative p-6 sm:p-8 rounded-3xl bg-[var(--surface)] border border-[var(--border)] shadow-xs overflow-hidden">
+          {/* Subtle Radial Glow */}
+          <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 dark:bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
+
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold uppercase tracking-wider">
-                <FlameIcon size={14} /> Pattern-Based DSA Sheet
+              <div className="flex items-center gap-2">
+                <span className="text-purple-500 dark:text-purple-400 text-xs font-mono font-bold select-none tracking-tighter">
+                  \ | /
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-blue-600 dark:text-blue-400 text-xs font-extrabold shadow-2xs">
+                  <span>★</span> Pattern-Based DSA Architecture
+                </span>
               </div>
 
               <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight text-[var(--text)]">
-                Learn <span className="text-emerald-500 dark:text-emerald-400">patterns</span>, <br />
+                Learn <span className="gradient-text">patterns</span>, <br />
                 not just the solution.
               </h1>
 
-              <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
-                Master 380+ interview algorithms topic by topic. Pattern Wise guides your foundational reasoning, Last Minute 100 optimizes crunch time, and SBC targets top IT consulting benchmarks.
+              <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed max-w-xl">
+                Master 620+ algorithmic patterns topic by topic. Pattern Wise guides core architectural reasoning, Last Minute 100 targets rapid crunch time, and SBC benchmarks top global consulting assessments.
               </p>
             </div>
 
             {/* Metric Pills */}
             <div className="flex flex-wrap items-center gap-2.5 pb-1">
-              <div className="inline-flex items-center gap-2 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)] px-3.5 py-1.5 text-xs shadow-xs">
-                <BookOpenIcon size={15} className="text-emerald-500 dark:text-emerald-400" />
+              <div className="inline-flex items-center gap-2 rounded-2xl bg-[var(--surface-soft)] border border-[var(--border)] px-4 py-2 text-xs shadow-2xs">
+                <BookOpenIcon size={16} className="text-blue-600 dark:text-blue-400" />
                 <span className="font-extrabold text-[var(--text)]">{sheets.length}</span>
-                <span className="text-[var(--muted)]">Sheets</span>
+                <span className="text-[var(--muted)]">Curated Sheets</span>
               </div>
 
-              <div className="inline-flex items-center gap-2 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)] px-3.5 py-1.5 text-xs shadow-xs">
-                <LayersIcon size={15} className="text-blue-500 dark:text-blue-400" />
+              <div className="inline-flex items-center gap-2 rounded-2xl bg-[var(--surface-soft)] border border-[var(--border)] px-4 py-2 text-xs shadow-2xs">
+                <LayersIcon size={16} className="text-indigo-600 dark:text-indigo-400" />
                 <span className="font-extrabold text-[var(--text)]">50</span>
                 <span className="text-[var(--muted)]">Topics</span>
               </div>
 
-              <div className="inline-flex items-center gap-2 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)] px-3.5 py-1.5 text-xs shadow-xs">
-                <CodeIcon size={15} className="text-sky-500 dark:text-sky-400" />
+              <div className="inline-flex items-center gap-2 rounded-2xl bg-[var(--surface-soft)] border border-[var(--border)] px-4 py-2 text-xs shadow-2xs">
+                <CodeIcon size={16} className="text-purple-600 dark:text-purple-400" />
                 <span className="font-extrabold text-[var(--text)]">{stats.totalAll}</span>
                 <span className="text-[var(--muted)]">Problems</span>
               </div>
 
-              <div className="inline-flex items-center gap-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-3.5 py-1.5 text-xs shadow-xs">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="font-extrabold text-emerald-400">
+              <div className="inline-flex items-center gap-2 rounded-2xl bg-blue-500/10 border border-blue-500/25 px-4 py-2 text-xs shadow-2xs">
+                <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+                <span className="font-extrabold text-blue-600 dark:text-blue-400 font-mono">
                   {stats.solvedAll}/{stats.totalAll} Solved
                 </span>
               </div>
@@ -534,23 +563,23 @@ export default function DsaSheetPage() {
           {[
             {
               slug: "pattern-wise-sheet",
-              number: "1",
+              number: "01",
               name: "Pattern Wise Sheet",
               subtitle: "Topic by topic algorithmic patterns",
               defaultTotal: 385,
             },
             {
               slug: "last-minute-100",
-              number: "2",
+              number: "02",
               name: "Last Minute 100",
-              subtitle: "Essential 100 questions for upcoming interviews",
+              subtitle: "Essential 100 questions for interviews",
               defaultTotal: 106,
             },
             {
               slug: "sbc",
-              number: "3",
+              number: "03",
               name: "SBC Sheet",
-              subtitle: "TCS, Infosys, Wipro, Accenture & TechM targets",
+              subtitle: "TCS, Infosys, Wipro, Accenture targets",
               defaultTotal: 129,
             },
           ].map((card) => {
@@ -567,21 +596,21 @@ export default function DsaSheetPage() {
                 key={card.slug}
                 onClick={() => setActiveSheetSlug(card.slug)}
                 className={`cursor-pointer rounded-2xl p-5 transition-all flex flex-col justify-between border shadow-xs hover:shadow-md hover:-translate-y-0.5 ${active
-                    ? "bg-emerald-500/[0.07] border-emerald-500 ring-2 ring-emerald-500/20"
-                    : "bg-[var(--surface)] border-[var(--border)] hover:border-emerald-500/40"
+                    ? "bg-blue-600/[0.06] border-blue-600 ring-2 ring-blue-600/20"
+                    : "bg-[var(--surface)] border-[var(--border)] hover:border-blue-400/40"
                   }`}
               >
                 <div className="flex items-center gap-3.5 mb-3">
                   <div
-                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm font-extrabold transition-colors ${active
-                        ? "bg-emerald-600 text-white shadow-xs"
+                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-xs font-mono font-black transition-colors ${active
+                        ? "bg-blue-600 text-white shadow-xs"
                         : "bg-[var(--surface-soft)] text-[var(--muted)] border border-[var(--border)]"
                       }`}
                   >
                     {card.number}
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-sm sm:text-base font-bold text-[var(--text)] truncate">
+                    <h3 className="text-sm sm:text-base font-extrabold text-[var(--text)] truncate">
                       {card.name}
                     </h3>
                     <p className="text-[11px] text-[var(--muted)] truncate">{card.subtitle}</p>
@@ -593,11 +622,11 @@ export default function DsaSheetPage() {
                     <span>
                       {sheetStat.solved}/{sheetStat.total || card.defaultTotal} solved
                     </span>
-                    <span className={active ? "text-emerald-500 dark:text-emerald-400 font-extrabold" : ""}>{pct}%</span>
+                    <span className={active ? "text-blue-600 dark:text-blue-400 font-extrabold" : ""}>{pct}%</span>
                   </div>
                   <div className="h-1.5 w-full bg-[var(--surface-soft)] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-emerald-500 rounded-full transition-all duration-500"
+                      className="h-full bg-gradient-to-r from-blue-600 to-indigo-500 rounded-full transition-all duration-500"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -630,124 +659,146 @@ export default function DsaSheetPage() {
 
             <div className="h-2 w-full bg-[var(--surface-soft)] rounded-full overflow-hidden border border-[var(--border-soft)]">
               <div
-                className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-700"
+                className="h-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 rounded-full transition-all duration-700"
                 style={{ width: `${currentSheetPercent}%` }}
               />
             </div>
           </div>
 
-          {/* Filter Bar (Search, Difficulty Dropdown, Bookmarked Toggle) */}
-          <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[var(--border-soft)]">
-            {/* Search Input */}
-            <div className="relative flex-1 min-w-[220px]">
-              <SearchIcon size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search problem title, pattern, topic, or company (e.g. Google)..."
-                className="w-full rounded-2xl border border-[var(--border)] bg-[var(--surface-soft)] py-2.5 pl-10 pr-10 text-xs sm:text-sm text-[var(--text)] placeholder-[var(--muted)] focus:border-emerald-500 focus:outline-none transition-all"
-              />
-              {searchQuery && (
+          {/* Sticky Filter Bar (Search, Difficulty Dropdown, Bookmarked Toggle) */}
+          <div className="sticky top-[76px] sm:top-[80px] z-30 py-3.5 px-4 sm:px-6 rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[var(--border)] shadow-sm transition-all flex flex-wrap items-center justify-between gap-3">
+            {/* Left: Summary Count */}
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-bold text-[var(--muted)]">
+                Showing <strong className="text-[var(--text)]">{totalTopics > 0 ? startTopicIndex + 1 : 0}-{endTopicIndex}</strong> of <strong className="text-[var(--text)]">{totalTopics}</strong> topic modules
+              </span>
+              {(searchQuery || difficultyFilter !== "ALL" || onlyBookmarked) && (
                 <button
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--muted)] hover:text-[var(--text)]"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setDifficultyFilter("ALL");
+                    setOnlyBookmarked(false);
+                  }}
+                  className="text-xs text-blue-600 dark:text-blue-400 hover:underline font-bold cursor-pointer"
                 >
-                  ✕
+                  Reset Filters ✕
                 </button>
               )}
             </div>
 
-            {/* Difficulty Dropdown */}
-            <div className="relative">
+            {/* Right: Controls */}
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 flex-1 sm:flex-initial justify-end">
+              {/* Search Input */}
+              <div className="relative flex-1 sm:w-64 sm:flex-initial">
+                <SearchIcon size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search problems, patterns, companies..."
+                  className="w-full rounded-full border border-[var(--border)] bg-[var(--surface-soft)] py-2 pl-9 pr-8 text-xs sm:text-sm text-[var(--text)] placeholder-[var(--muted)] focus:border-blue-500 focus:outline-none transition-all font-medium shadow-2xs"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--muted)] hover:text-[var(--text)] p-0.5 cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+
+              {/* Difficulty Dropdown */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setShowDifficultyDropdown(!showDifficultyDropdown)}
+                  className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-soft)] px-3.5 py-2 text-xs font-bold text-[var(--text)] hover:border-blue-400 transition-all cursor-pointer select-none"
+                >
+                  <span>
+                    Diff:{" "}
+                    <strong className="text-blue-600 dark:text-blue-400">
+                      {difficultyFilter === "ALL" ? "All" : difficultyFilter}
+                    </strong>
+                  </span>
+                  {showDifficultyDropdown ? <ChevronUpIcon size={14} /> : <ChevronDownIcon size={14} />}
+                </button>
+
+                {showDifficultyDropdown && (
+                  <div className="absolute right-0 mt-2 z-40 w-52 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-2xl animate-fade-in space-y-1 text-xs">
+                    <button
+                      onClick={() => {
+                        setDifficultyFilter("ALL");
+                        setShowDifficultyDropdown(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-bold transition-colors cursor-pointer ${difficultyFilter === "ALL"
+                          ? "bg-blue-600/15 text-blue-600 dark:text-blue-400"
+                          : "text-[var(--muted)] hover:bg-[var(--surface-soft)] hover:text-[var(--text)]"
+                        }`}
+                    >
+                      <span>All Difficulties</span>
+                      <span className="font-mono text-[10px]">{diffCounts.total}</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setDifficultyFilter("EASY");
+                        setShowDifficultyDropdown(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-bold transition-colors cursor-pointer ${difficultyFilter === "EASY"
+                          ? "bg-emerald-500/15 text-emerald-500"
+                          : "text-emerald-500 hover:bg-[var(--surface-soft)]"
+                        }`}
+                    >
+                      <span>Easy</span>
+                      <span className="font-mono text-[10px] text-[var(--muted)]">{diffCounts.easy}</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setDifficultyFilter("MEDIUM");
+                        setShowDifficultyDropdown(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-bold transition-colors cursor-pointer ${difficultyFilter === "MEDIUM"
+                          ? "bg-amber-500/15 text-amber-500"
+                          : "text-amber-500 hover:bg-[var(--surface-soft)]"
+                        }`}
+                    >
+                      <span>Medium</span>
+                      <span className="font-mono text-[10px] text-[var(--muted)]">{diffCounts.medium}</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setDifficultyFilter("HARD");
+                        setShowDifficultyDropdown(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-bold transition-colors cursor-pointer ${difficultyFilter === "HARD"
+                          ? "bg-rose-500/15 text-rose-500"
+                          : "text-rose-500 hover:bg-[var(--surface-soft)]"
+                        }`}
+                    >
+                      <span>Hard</span>
+                      <span className="font-mono text-[10px] text-[var(--muted)]">{diffCounts.hard}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Bookmarked Filter Button */}
               <button
-                type="button"
-                onClick={() => setShowDifficultyDropdown(!showDifficultyDropdown)}
-                className="flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-soft)] px-4 py-2.5 text-xs sm:text-sm font-bold text-[var(--text)] hover:border-emerald-500 transition-all cursor-pointer select-none"
+                onClick={() => setOnlyBookmarked(!onlyBookmarked)}
+                className={`flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${onlyBookmarked
+                    ? "border-amber-400/50 bg-amber-400/15 text-amber-500 shadow-sm"
+                    : "border-[var(--border)] bg-[var(--surface-soft)] text-[var(--muted)] hover:text-[var(--text)]"
+                  }`}
               >
-                <span>
-                  Difficulty:{" "}
-                  <strong className="text-emerald-400">
-                    {difficultyFilter === "ALL" ? "All" : difficultyFilter}
-                  </strong>
-                </span>
-                {showDifficultyDropdown ? <ChevronUpIcon size={16} /> : <ChevronDownIcon size={16} />}
+                <BookmarkIcon size={14} fill={onlyBookmarked ? "currentColor" : "none"} />
+                <span>Bookmarked</span>
               </button>
-
-              {showDifficultyDropdown && (
-                <div className="absolute left-0 mt-2 z-40 w-52 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-2xl animate-fade-in space-y-1">
-                  <button
-                    onClick={() => {
-                      setDifficultyFilter("ALL");
-                      setShowDifficultyDropdown(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors ${difficultyFilter === "ALL"
-                        ? "bg-emerald-500/15 text-emerald-400"
-                        : "text-[var(--muted)] hover:bg-[var(--surface-soft)] hover:text-[var(--text)]"
-                      }`}
-                  >
-                    <span>All Difficulties</span>
-                    <span className="font-mono text-[10px]">{diffCounts.total}</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setDifficultyFilter("EASY");
-                      setShowDifficultyDropdown(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors ${difficultyFilter === "EASY"
-                        ? "bg-emerald-500/15 text-emerald-400"
-                        : "text-emerald-400 hover:bg-[var(--surface-soft)]"
-                      }`}
-                  >
-                    <span>Easy</span>
-                    <span className="font-mono text-[10px] text-[var(--muted)]">{diffCounts.easy}</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setDifficultyFilter("MEDIUM");
-                      setShowDifficultyDropdown(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors ${difficultyFilter === "MEDIUM"
-                        ? "bg-amber-500/15 text-amber-400"
-                        : "text-amber-400 hover:bg-[var(--surface-soft)]"
-                      }`}
-                  >
-                    <span>Medium</span>
-                    <span className="font-mono text-[10px] text-[var(--muted)]">{diffCounts.medium}</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setDifficultyFilter("HARD");
-                      setShowDifficultyDropdown(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors ${difficultyFilter === "HARD"
-                        ? "bg-rose-500/15 text-rose-400"
-                        : "text-rose-400 hover:bg-[var(--surface-soft)]"
-                      }`}
-                  >
-                    <span>Hard</span>
-                    <span className="font-mono text-[10px] text-[var(--muted)]">{diffCounts.hard}</span>
-                  </button>
-                </div>
-              )}
             </div>
-
-            {/* Bookmarked Filter Button */}
-            <button
-              onClick={() => setOnlyBookmarked(!onlyBookmarked)}
-              className={`flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${onlyBookmarked
-                  ? "border-amber-400/50 bg-amber-400/15 text-amber-400 shadow-sm"
-                  : "border-[var(--border)] bg-[var(--surface-soft)] text-[var(--muted)] hover:text-[var(--text)]"
-                }`}
-            >
-              <BookmarkIcon size={15} fill={onlyBookmarked ? "currentColor" : "none"} />
-              <span>Bookmarked</span>
-            </button>
           </div>
 
           {/* ===================== TOPICS LIST ===================== */}
-          <div className="space-y-6 pt-2">
-            {filteredTopics.length === 0 ? (
+          <div ref={topicsTopRef} className="space-y-6 pt-2">
+            {totalTopics === 0 ? (
               <div className="p-12 text-center rounded-2xl bg-[var(--surface-soft)]/50 border border-[var(--border)] space-y-3 shadow-xs">
                 <div className="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-400 text-2xl flex items-center justify-center mx-auto">
                   🔍
@@ -768,7 +819,7 @@ export default function DsaSheetPage() {
                 </button>
               </div>
             ) : (
-              filteredTopics.map((topic) => {
+              paginatedTopics.map((topic) => {
                 const isTopicOpen = searchQuery.trim() ? true : !!expandedTopics[topic.id];
 
                 return (
@@ -898,8 +949,8 @@ export default function DsaSheetPage() {
                                         <div
                                           key={prob.id}
                                           className={`rounded-2xl border transition-all p-3.5 ${isSolved
-                                              ? "bg-emerald-500/[0.03] border-emerald-500/25"
-                                              : "bg-[var(--surface)] border-[var(--border-soft)] hover:border-[var(--border)] hover:bg-[var(--surface-soft)]/40"
+                                              ? "bg-blue-600/[0.04] border-blue-500/25"
+                                              : "bg-[var(--surface)] border-[var(--border-soft)] hover:border-blue-400/40 hover:bg-[var(--surface-soft)]/40"
                                             }`}
                                         >
                                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -913,11 +964,11 @@ export default function DsaSheetPage() {
                                                 title={isSolved ? "Mark as unsolved" : "Mark as solved"}
                                               >
                                                 {isSolved ? (
-                                                  <div className="grid h-5 w-5 place-items-center rounded-full bg-emerald-500 text-black shadow-sm">
+                                                  <div className="grid h-5 w-5 place-items-center rounded-full bg-blue-600 text-white shadow-sm">
                                                     <CheckIcon size={12} strokeWidth={3} />
                                                   </div>
                                                 ) : (
-                                                  <div className="h-5 w-5 rounded-full border-2 border-[var(--muted)]/50 hover:border-emerald-400 transition-colors" />
+                                                  <div className="h-5 w-5 rounded-full border-2 border-[var(--muted)]/50 hover:border-blue-500 transition-colors" />
                                                 )}
                                               </button>
 
@@ -930,7 +981,7 @@ export default function DsaSheetPage() {
                                                 href={problemUrl}
                                                 target="_blank"
                                                 rel="noreferrer"
-                                                className={`text-xs sm:text-sm font-bold hover:text-emerald-400 transition-colors truncate max-w-xs sm:max-w-md ${isSolved
+                                                className={`text-xs sm:text-sm font-bold hover:text-blue-600 dark:hover:text-blue-400 transition-colors truncate max-w-xs sm:max-w-md ${isSolved
                                                     ? "line-through text-[var(--muted)]"
                                                     : "text-[var(--text)]"
                                                   }`}
@@ -1089,6 +1140,77 @@ export default function DsaSheetPage() {
                   </div>
                 );
               })
+            )}
+
+            {/* Pagination Controls for Topics */}
+            {totalTopicPages > 1 && (
+              <div className="pt-6 pb-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[var(--border-soft)]">
+                <div className="flex items-center gap-3 text-xs text-[var(--muted)]">
+                  <span>
+                    Showing <strong className="text-[var(--text)] font-bold">{totalTopics > 0 ? startTopicIndex + 1 : 0}-{endTopicIndex}</strong> of <strong className="text-[var(--text)] font-bold">{totalTopics}</strong> modules
+                  </span>
+                  <span className="text-[var(--border)]">•</span>
+                  <label className="flex items-center gap-1.5 font-medium">
+                    <span>Show:</span>
+                    <select
+                      value={topicsPerPage}
+                      onChange={(e) => {
+                        setTopicsPerPage(Number(e.target.value));
+                        setCurrentTopicPage(1);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-[var(--surface-soft)] border border-[var(--border)] text-xs text-[var(--text)] font-bold focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                    >
+                      <option value={6}>6 per page</option>
+                      <option value={10}>10 per page</option>
+                      <option value={15}>15 per page</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleTopicPageChange(safeTopicPage - 1)}
+                    disabled={safeTopicPage <= 1}
+                    className="px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-soft)] disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center gap-1 shadow-2xs cursor-pointer"
+                    aria-label="Previous Page"
+                  >
+                    <span>←</span>
+                    <span className="hidden sm:inline">Prev</span>
+                  </button>
+
+                  {Array.from({ length: totalTopicPages }, (_, i) => i + 1).map((pageNum) => {
+                    const isActive = pageNum === safeTopicPage;
+                    return (
+                      <button
+                        key={pageNum}
+                        type="button"
+                        onClick={() => handleTopicPageChange(pageNum)}
+                        className={`w-8 h-8 rounded-xl text-xs font-black transition-all flex items-center justify-center cursor-pointer ${
+                          isActive
+                            ? "bg-[var(--accent)] text-white shadow-sm shadow-blue-500/30 scale-105"
+                            : "bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] hover:bg-[var(--surface-soft)]"
+                        }`}
+                        aria-label={`Page ${pageNum}`}
+                        aria-current={isActive ? "page" : undefined}
+                      >
+                        {pageNum}
+                      </button>
+                    );
+                  })}
+
+                  <button
+                    type="button"
+                    onClick={() => handleTopicPageChange(safeTopicPage + 1)}
+                    disabled={safeTopicPage >= totalTopicPages}
+                    className="px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-soft)] disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center gap-1 shadow-2xs cursor-pointer"
+                    aria-label="Next Page"
+                  >
+                    <span className="hidden sm:inline">Next</span>
+                    <span>→</span>
+                  </button>
+                </div>
+              </div>
             )}
           </div>
         </section>
