@@ -3,12 +3,12 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "format": "oxfmt"
-  },
+"scripts": {
+  "dev": "next dev --port 3001",
+  "build": "next build",
+  "start": "next start --port 3001",
+  "format": "oxfmt"
+},
   "dependencies": {
     "next": "^15.1.7",
     "react": "^19.0.0",
