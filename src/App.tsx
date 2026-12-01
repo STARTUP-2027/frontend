@@ -310,7 +310,7 @@ export function SiteNav() {
   return (
     <header className="nav-wrap">
       <nav className="nav">
-        {/* <Link to="/" aria-label="Astra Academy home"><Logo /></Link> */}
+        <Link to="/" aria-label="Astra Academy home"><Logo /></Link>
 
         {/* Navigation Links */}
         <div className={`nav-links ${menuOpen ? "open" : ""}`}>
