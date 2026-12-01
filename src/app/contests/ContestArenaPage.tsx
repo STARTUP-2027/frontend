@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../theme";
@@ -743,6 +743,27 @@ export default function ContestArenaPage() {
     });
   }, [selectedCategory, selectedDifficulty, selectedType, selectedStatus, searchQuery, solvedChallengeIds]);
 
+  // Pagination State for Challenges
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [itemsPerPage, setItemsPerPage] = useState<number>(6);
+  const challengesTopRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategory, selectedDifficulty, selectedType, selectedStatus, searchQuery, itemsPerPage]);
+
+  const totalChallenges = filteredChallenges.length;
+  const totalPages = Math.max(1, Math.ceil(totalChallenges / itemsPerPage));
+  const safeCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
+  const startIndex = (safeCurrentPage - 1) * itemsPerPage;
+  const endIndex = Math.min(startIndex + itemsPerPage, totalChallenges);
+  const paginatedChallenges = filteredChallenges.slice(startIndex, endIndex);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    challengesTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const handleClearFilters = () => {
     setSelectedCategory("all");
     setSelectedDifficulty("all");
@@ -763,7 +784,7 @@ export default function ContestArenaPage() {
       <div className="subpage-noise" />
       <SiteNav />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-36 pb-36 space-y-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-36 pb-10 space-y-8">
 
         {/* HERO ARENA HEADER */}
         <div className="relative overflow-hidden p-6 sm:p-8 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs">
@@ -953,9 +974,9 @@ export default function ContestArenaPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
               {/* ================= CARDS FEED (8 COLS) ================= */}
-              <div className="lg:col-span-8 space-y-4">
+              <div ref={challengesTopRef} className="lg:col-span-8 space-y-4">
                 {
-                  filteredChallenges.length === 0 ? (
+                  totalChallenges === 0 ? (
                     <div className="p-12 text-center rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-4 shadow-xs">
                       <div className="w-16 h-16 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-3xl flex items-center justify-center mx-auto">
                         🔍
@@ -972,9 +993,10 @@ export default function ContestArenaPage() {
                       </button>
                     </div>
                   ) : (
-                    /* HIGH-IMPACT ARENA GRID: 2-column for spacious cards alongside 4-col leaderboard */
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 auto-rows-fr">
-                      {filteredChallenges.map((ch) => {
+                    <>
+                      {/* HIGH-IMPACT ARENA GRID: 2-column for spacious cards alongside 4-col leaderboard */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 auto-rows-fr">
+                      {paginatedChallenges.map((ch) => {
                         const isSolved = solvedChallengeIds.includes(ch.id);
                         const isBookmarked = bookmarkedIds.includes(ch.id);
 
@@ -1083,7 +1105,7 @@ export default function ContestArenaPage() {
 
                                 <button
                                   onClick={() => handleOpenChallenge(ch)}
-                                  className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs whitespace-nowrap shrink-0 ${isSolved || ch.actionStyle === "secondary"
+                                  className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs whitespace-nowrap shrink-0 min-w-[136px] ${isSolved || ch.actionStyle === "secondary"
                                     ? "bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800"
                                     : "bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-500/25 active:scale-95"
                                     }`}
@@ -1097,11 +1119,83 @@ export default function ContestArenaPage() {
                         );
                       })}
                     </div>
-                  )}
+
+                    {/* Pagination Bar for Arena */}
+                    {totalPages > 1 && (
+                      <div className="pt-5 pb-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[var(--border-soft)]">
+                        <div className="flex items-center gap-3 text-xs text-[var(--muted)]">
+                          <span>
+                            Showing <strong className="text-[var(--text)] font-bold">{totalChallenges > 0 ? startIndex + 1 : 0}-{endIndex}</strong> of <strong className="text-[var(--text)] font-bold">{totalChallenges}</strong>
+                          </span>
+                          <span className="text-[var(--border)]">•</span>
+                          <label className="flex items-center gap-1.5 font-medium">
+                            <span>Per page:</span>
+                            <select
+                              value={itemsPerPage}
+                              onChange={(e) => {
+                                setItemsPerPage(Number(e.target.value));
+                                setCurrentPage(1);
+                              }}
+                              className="px-2.5 py-1 rounded-lg bg-[var(--surface-soft)] border border-[var(--border)] text-xs text-[var(--text)] font-bold focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                            >
+                              <option value={6}>6 per page</option>
+                              <option value={8}>8 per page</option>
+                              <option value={12}>12 per page</option>
+                            </select>
+                          </label>
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handlePageChange(safeCurrentPage - 1)}
+                            disabled={safeCurrentPage <= 1}
+                            className="px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-soft)] disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center gap-1 shadow-2xs cursor-pointer"
+                            aria-label="Previous Page"
+                          >
+                            <span>←</span>
+                            <span className="hidden sm:inline">Prev</span>
+                          </button>
+
+                          {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => {
+                            const isActive = pageNum === safeCurrentPage;
+                            return (
+                              <button
+                                key={pageNum}
+                                type="button"
+                                onClick={() => handlePageChange(pageNum)}
+                                className={`w-8 h-8 rounded-xl text-xs font-black transition-all flex items-center justify-center cursor-pointer ${
+                                  isActive
+                                    ? "bg-[var(--accent)] text-white shadow-sm shadow-blue-500/30 scale-105"
+                                    : "bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] hover:bg-[var(--surface-soft)]"
+                                }`}
+                                aria-label={`Page ${pageNum}`}
+                                aria-current={isActive ? "page" : undefined}
+                              >
+                                {pageNum}
+                              </button>
+                            );
+                          })}
+
+                          <button
+                            type="button"
+                            onClick={() => handlePageChange(safeCurrentPage + 1)}
+                            disabled={safeCurrentPage >= totalPages}
+                            className="px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-soft)] disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center gap-1 shadow-2xs cursor-pointer"
+                            aria-label="Next Page"
+                          >
+                            <span className="hidden sm:inline">Next</span>
+                            <span>→</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
 
               {/* ================= ARENA LEADERBOARD (ENHANCED DESIGN & SPACING) ================= */}
-              <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-[240px] lg:max-h-[calc(100vh-16rem)] lg:overflow-y-auto">
+              <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-[160px] lg:max-h-[calc(100vh-180px)] lg:overflow-y-auto no-scrollbar">
                 <div className="p-5 sm:p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-4 shadow-sm">
                   {/* Header */}
                   <div className="flex items-center justify-between border-b border-[var(--border-soft)] pb-3">

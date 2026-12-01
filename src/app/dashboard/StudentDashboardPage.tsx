@@ -112,7 +112,7 @@ export default function StudentDashboardPage() {
       <SiteNav />
 
       {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-32 space-y-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-10 space-y-6">
 
         {/* ================= 1. WELCOME HEADER CARD WITH AVATAR & 4 STAT PILLS (IMAGE 3) ================= */}
         <section className="relative overflow-hidden rounded-3xl bg-[var(--surface)] border border-[var(--border)] shadow-xs p-6 sm:p-7">

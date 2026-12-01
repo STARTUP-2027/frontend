@@ -85,6 +85,11 @@ export default function CoursesCatalogPage() {
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const [previewCourse, setPreviewCourse] = useState<Course | null>(null);
 
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [itemsPerPage, setItemsPerPage] = useState<number>(6);
+  const catalogTopRef = useRef<HTMLDivElement>(null);
+
   // Category dropdown state
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
   const categoryDropdownRef = useRef<HTMLDivElement>(null);
@@ -281,6 +286,24 @@ export default function CoursesCatalogPage() {
     return list;
   }, [courses, filters, searchQuery, sortBy]);
 
+  // Reset to page 1 whenever filters, search, sorting, or itemsPerPage change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filters, searchQuery, sortBy, itemsPerPage]);
+
+  // Compute pagination parameters
+  const totalCourses = filteredCourses.length;
+  const totalPages = Math.max(1, Math.ceil(totalCourses / itemsPerPage));
+  const safeCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
+  const startIndex = (safeCurrentPage - 1) * itemsPerPage;
+  const endIndex = Math.min(startIndex + itemsPerPage, totalCourses);
+  const paginatedCourses = filteredCourses.slice(startIndex, endIndex);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    catalogTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   // Filter count helpers for categories
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -306,7 +329,7 @@ export default function CoursesCatalogPage() {
       <div className="subpage-noise" />
       <SiteNav />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-32 space-y-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-10 space-y-6">
 
         {/* ================= SLEEK & MODERN HERO TITLE ================= */}
         <div className="space-y-1.5 max-w-2xl pb-1">
@@ -333,11 +356,11 @@ export default function CoursesCatalogPage() {
         </div>
 
         {/* ================= STICKY SEARCH & CONTROLS BAR (STOPS JUST BELOW NAVBAR) ================= */}
-        <div className="sticky top-[86px] sm:top-[90px] z-30 py-3 px-4 sm:px-6 rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[var(--border)] shadow-sm transition-all flex flex-wrap items-center justify-between gap-3">
-          {/* Left: Active Results Count */}
+        <div className="sticky top-[76px] sm:top-[80px] z-30 py-3 px-4 sm:px-6 rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[var(--border)] shadow-sm transition-all flex flex-wrap items-center justify-between gap-3">
+          {/* Left: Active Results Count & Reset */}
           <div className="flex items-center gap-3">
             <span className="text-xs font-bold text-[var(--muted)]">
-              Showing <strong className="text-[var(--text)]">{filteredCourses.length}</strong> masterclasses
+              Showing <strong className="text-[var(--text)]">{totalCourses > 0 ? startIndex + 1 : 0}-{endIndex}</strong> of <strong className="text-[var(--text)]">{totalCourses}</strong>
             </span>
             {hasActiveFilters && (
               <button
@@ -349,10 +372,10 @@ export default function CoursesCatalogPage() {
             )}
           </div>
 
-          {/* Right: Integrated Controls (Search Pill + Category Dropdown + Grid/List) */}
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+          {/* Right: Integrated Controls (Search Pill + Category Dropdown + Sort Tabs + Grid/List) */}
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
             {/* Search Pill */}
-            <div className="relative flex-1 sm:w-64 sm:flex-initial">
+            <div className="relative flex-1 sm:w-56 sm:flex-initial">
               <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)] pointer-events-none">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <circle cx="11" cy="11" r="8" strokeWidth="2" />
@@ -382,7 +405,7 @@ export default function CoursesCatalogPage() {
               <button
                 type="button"
                 onClick={() => setShowCategoryDropdown(!showCategoryDropdown)}
-                className="px-4 py-2 rounded-full bg-[var(--surface-soft)] hover:bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold text-[var(--text)] flex items-center gap-2 transition-all shadow-2xs cursor-pointer whitespace-nowrap"
+                className="px-3.5 py-2 rounded-full bg-[var(--surface-soft)] hover:bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold text-[var(--text)] flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer whitespace-nowrap"
               >
                 <span>{activeCategoryLabel}</span>
                 <svg
@@ -432,6 +455,29 @@ export default function CoursesCatalogPage() {
               )}
             </div>
 
+            {/* Sort Tabs */}
+            <div className="hidden md:flex items-center bg-[var(--surface-soft)] border border-[var(--border)] rounded-full p-0.5 text-xs font-semibold">
+              {[
+                { id: "popular", label: "Popular" },
+                { id: "rating", label: "Rated" },
+                { id: "newest", label: "Newest" },
+              ].map((s) => {
+                const active = sortBy === s.id;
+                return (
+                  <button
+                    key={s.id}
+                    onClick={() => setSortBy(s.id as any)}
+                    className={`px-2.5 py-1 rounded-full text-xs transition-all whitespace-nowrap cursor-pointer ${active
+                      ? "bg-[var(--surface)] text-[var(--accent)] font-extrabold shadow-2xs"
+                      : "text-[var(--muted)] hover:text-[var(--text)]"
+                      }`}
+                  >
+                    {s.label}
+                  </button>
+                );
+              })}
+            </div>
+
             {/* Mobile Filter Toggle */}
             <button
               type="button"
@@ -474,7 +520,7 @@ export default function CoursesCatalogPage() {
 
           {/* ================= LEFT SIDEBAR FILTERS (FLIPKART STYLE) ================= */}
           <aside
-            className={`lg:col-span-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs overflow-hidden sticky top-[152px] z-20 max-h-[calc(100vh-10.5rem)] overflow-y-auto ${isMobileFilterOpen ? "block fixed inset-4 z-[60] overflow-y-auto bg-[var(--surface)]" : "hidden lg:block"
+            className={`lg:col-span-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs overflow-hidden sticky top-[148px] z-20 max-h-[calc(100vh-165px)] overflow-y-auto no-scrollbar ${isMobileFilterOpen ? "block fixed inset-4 z-[60] overflow-y-auto bg-[var(--surface)] no-scrollbar" : "hidden lg:block"
               }`}
           >
             {/* Sidebar Top Header */}
@@ -786,15 +832,17 @@ export default function CoursesCatalogPage() {
             )}
           </aside>
 
-          {/* ================= RIGHT MAIN CATALOG (FLIPKART STYLE SORT TABS + PRODUCT FEED) ================= */}
-          <section className="lg:col-span-9 space-y-4">
+          {/* ================= RIGHT MAIN CATALOG (FRAMED SCROLLABLE WORKSPACE) ================= */}
+          <section className="lg:col-span-9 space-y-4 lg:max-h-[calc(100vh-165px)] lg:overflow-y-auto lg:overscroll-contain pr-1 no-scrollbar">
 
-            {/* Top Sort By Tabs Bar (Flipkart Style Horizontal Sort Header) */}
-            <div className="p-3 sm:px-4 rounded-2xl bg-[var(--surface)] border border-[var(--border-soft)] shadow-md flex flex-wrap items-center justify-between gap-3">
+            {/* Top Sort By Tabs Bar (Sticky Inside Scrollable Feed) */}
+            <div ref={catalogTopRef} className="sticky top-0 z-10 p-3 sm:px-4 rounded-2xl bg-[var(--surface)]/95 backdrop-blur-md border border-[var(--border-soft)] shadow-sm flex flex-wrap items-center justify-between gap-3">
 
               {/* Result Summary */}
               <div className="flex items-center gap-2 text-xs font-bold text-[var(--text)]">
-                <span>Showing <strong className="text-[var(--accent)] font-bold">{filteredCourses.length}</strong> masterclasses</span>
+                <span>
+                  Showing <strong className="text-[var(--accent)] font-bold">{totalCourses > 0 ? startIndex + 1 : 0}-{endIndex}</strong> of <strong className="text-[var(--accent)] font-bold">{totalCourses}</strong> masterclasses
+                </span>
                 {searchQuery && (
                   <span className="text-[var(--muted)] font-normal">for "{searchQuery}"</span>
                 )}
@@ -828,7 +876,7 @@ export default function CoursesCatalogPage() {
             </div>
 
             {/* Empty State */}
-            {filteredCourses.length === 0 ? (
+            {totalCourses === 0 ? (
               <div className="p-12 text-center rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-4 shadow-xs">
                 <div className="w-16 h-16 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-3xl flex items-center justify-center mx-auto">
                   🔍
@@ -847,7 +895,7 @@ export default function CoursesCatalogPage() {
             ) : viewMode === "grid" ? (
               /* ================= GRID VIEW ================= */
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 auto-rows-fr">
-                {filteredCourses.map((c) => {
+                {paginatedCourses.map((c) => {
                   const enrolled = isEnrolled(c.id);
                   const progress = getCourseProgress(c.id);
 
@@ -872,7 +920,7 @@ export default function CoursesCatalogPage() {
             ) : (
               /* ================= LIST VIEW (MATCHING GRID DESIGN) ================= */
               <div className="space-y-4">
-                {filteredCourses.map((c) => {
+                {paginatedCourses.map((c) => {
                   const enrolled = isEnrolled(c.id);
                   const progress = getCourseProgress(c.id);
 
@@ -894,6 +942,83 @@ export default function CoursesCatalogPage() {
                     />
                   );
                 })}
+              </div>
+            )}
+
+            {/* ================= PAGINATION BAR ================= */}
+            {totalPages > 1 && (
+              <div className="pt-6 pb-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[var(--border-soft)]">
+                {/* Per-Page Selector & Range Info */}
+                <div className="flex items-center gap-3 text-xs text-[var(--muted)]">
+                  <span>
+                    Showing <strong className="text-[var(--text)] font-bold">{totalCourses > 0 ? startIndex + 1 : 0}-{endIndex}</strong> of <strong className="text-[var(--text)] font-bold">{totalCourses}</strong>
+                  </span>
+                  <span className="text-[var(--border)]">•</span>
+                  <label className="flex items-center gap-1.5 font-medium">
+                    <span>Show:</span>
+                    <select
+                      value={itemsPerPage}
+                      onChange={(e) => {
+                        setItemsPerPage(Number(e.target.value));
+                        setCurrentPage(1);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-[var(--surface-soft)] border border-[var(--border)] text-xs text-[var(--text)] font-bold focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                    >
+                      <option value={6}>6 per page</option>
+                      <option value={9}>9 per page</option>
+                      <option value={12}>12 per page</option>
+                      <option value={18}>18 per page</option>
+                    </select>
+                  </label>
+                </div>
+
+                {/* Numbered Page Buttons & Prev/Next */}
+                <div className="flex items-center gap-1.5">
+                  {/* Prev Button */}
+                  <button
+                    type="button"
+                    onClick={() => handlePageChange(safeCurrentPage - 1)}
+                    disabled={safeCurrentPage <= 1}
+                    className="px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-soft)] disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center gap-1 shadow-2xs cursor-pointer"
+                    aria-label="Previous Page"
+                  >
+                    <span>←</span>
+                    <span className="hidden sm:inline">Prev</span>
+                  </button>
+
+                  {/* Page Numbers */}
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => {
+                    const isActive = pageNum === safeCurrentPage;
+                    return (
+                      <button
+                        key={pageNum}
+                        type="button"
+                        onClick={() => handlePageChange(pageNum)}
+                        className={`w-8 h-8 rounded-xl text-xs font-black transition-all flex items-center justify-center cursor-pointer ${
+                          isActive
+                            ? "bg-[var(--accent)] text-white shadow-sm shadow-blue-500/30 scale-105"
+                            : "bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] hover:bg-[var(--surface-soft)]"
+                        }`}
+                        aria-label={`Page ${pageNum}`}
+                        aria-current={isActive ? "page" : undefined}
+                      >
+                        {pageNum}
+                      </button>
+                    );
+                  })}
+
+                  {/* Next Button */}
+                  <button
+                    type="button"
+                    onClick={() => handlePageChange(safeCurrentPage + 1)}
+                    disabled={safeCurrentPage >= totalPages}
+                    className="px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-soft)] disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center gap-1 shadow-2xs cursor-pointer"
+                    aria-label="Next Page"
+                  >
+                    <span className="hidden sm:inline">Next</span>
+                    <span>→</span>
+                  </button>
+                </div>
               </div>
             )}
           </section>

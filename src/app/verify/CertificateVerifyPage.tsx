@@ -53,7 +53,7 @@ export default function CertificateVerifyPage() {
     <div className={`subpage app ${dark ? "dark" : ""} min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)]`}>
       <SiteNav />
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-28 space-y-8">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-10 space-y-8">
         {/* Verification Status Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs">
           <div className="flex items-center gap-4">

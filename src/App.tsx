@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { useTheme } from "./app/theme";
 import { useAuth } from "./app/context/AuthContext";
@@ -298,6 +298,14 @@ export function SiteNav() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const effectiveIsLoggedIn = mounted && isLoggedIn;
+  const effectiveUser = mounted ? user : null;
 
   return (
     <header className="nav-wrap">
@@ -306,7 +314,7 @@ export function SiteNav() {
 
         {/* Navigation Links */}
         <div className={`nav-links ${menuOpen ? "open" : ""}`}>
-          {!isLoggedIn ? (
+          {!effectiveIsLoggedIn ? (
             <>
               <div className="nav-item">
                 <button className="nav-trigger">Course Domains <Icon name="chevron" size={14} /></button>
@@ -358,7 +366,7 @@ export function SiteNav() {
               </Link>
               <Link to="/pricing">Pricing</Link>
             </>
-          ) : user?.role === "admin" ? (
+          ) : effectiveUser?.role === "admin" ? (
             <>
               <Link to="/admin" className="font-bold text-[var(--accent)]">🛠️ Creator Studio</Link>
               <Link to="/dsa-sheet" className="flex items-center gap-1 font-semibold"><span>🧠</span> DSA Sheet</Link>
@@ -379,7 +387,7 @@ export function SiteNav() {
 
         {/* Navigation Actions */}
         <div className="nav-actions">
-          {!isLoggedIn ? (
+          {!effectiveIsLoggedIn ? (
             <>
               <button className="button button-sm" onClick={() => navigate("/signup")}>Enroll Free <Icon name="arrow" size={15} /></button>
             </>
@@ -390,10 +398,10 @@ export function SiteNav() {
                 className="flex items-center gap-2.5 p-1.5 pr-3 rounded-full bg-[var(--surface-soft)] border border-[var(--border-soft)] hover:border-[var(--accent)] transition-all"
               >
                 <span className="w-8 h-8 rounded-full bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center">
-                  {user?.avatar || "AM"}
+                  {effectiveUser?.avatar || "AM"}
                 </span>
                 <span className="text-xs font-bold hidden sm:inline-block truncate max-w-[120px]">
-                  {user?.name}
+                  {effectiveUser?.name}
                 </span>
                 <Icon name="chevron" size={13} />
               </button>
@@ -402,15 +410,15 @@ export function SiteNav() {
               {profileOpen && (
                 <div className="absolute right-0 mt-3 w-64 p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-2xl z-50 space-y-2 animate-fade-in text-xs">
                   <div className="p-2 border-b border-[var(--border-soft)]">
-                    <p className="font-extrabold truncate">{user?.name}</p>
-                    <p className="text-[10px] text-[var(--muted)] truncate">{user?.email}</p>
+                    <p className="font-extrabold truncate">{effectiveUser?.name}</p>
+                    <p className="text-[10px] text-[var(--muted)] truncate">{effectiveUser?.email}</p>
                     <span className="mt-1 inline-block text-[9px] font-bold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 uppercase">
-                      {user?.role === "admin" ? "Platform Admin / Creator" : "Pro Student"}
+                      {effectiveUser?.role === "admin" ? "Platform Admin / Creator" : "Pro Student"}
                     </span>
                   </div>
 
                   {/* Admin Specific Studio Options (Moved from horizontal bar) */}
-                  {user?.role === "admin" ? (
+                  {effectiveUser?.role === "admin" ? (
                     <div className="space-y-1">
                       <div className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">
                         Admin &amp; Curriculum Studio
@@ -471,7 +479,7 @@ export function SiteNav() {
                     </Link>
                   </div>
 
-                  {user?.role !== "admin" && (
+                  {effectiveUser?.role !== "admin" && (
                     <button
                       onClick={() => {
                         switchRole("admin");
@@ -523,7 +531,7 @@ export function SiteFooter() {
   };
 
   return (
-    <footer className="mt-8 sm:mt-10 border-t border-[var(--border-soft)] bg-gradient-to-b from-[var(--surface)] to-[var(--bg)] text-[var(--text)] transition-colors relative overflow-hidden">
+    <footer className="mt-6 border-t border-[var(--border-soft)] bg-gradient-to-b from-[var(--surface)] to-[var(--bg)] text-[var(--text)] transition-colors relative overflow-hidden">
       {/* Subtle Glow backdrop effect */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-24 bg-gradient-to-b from-blue-500/5 to-transparent blur-3xl pointer-events-none" />
 
