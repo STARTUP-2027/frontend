@@ -1752,30 +1752,45 @@ export default function AdminCourseStudio({
   const [showReviewPublishModal, setShowReviewPublishModal] = useState<boolean>(false);
   const [showFullStudentPreview, setShowFullStudentPreview] = useState<boolean>(false);
 
-  // Helper to mutate active lesson blocks
-  const updateActiveLessonBlocks = (updater: (prev: ContentBlock[]) => ContentBlock[]) => {
-    if (!courseDraft || !activeLesson) return;
-    setCourseDraft({
-      ...courseDraft,
-      modules: courseDraft.modules.map((m) => {
-        if (m.id !== (activeModule?.id || "")) return m;
-        return {
-          ...m,
-          lessons: m.lessons.map((l) => {
-            if (l.id !== (activeLesson?.id || "")) return l;
-            return {
-              ...l,
-              blocks: updater(l.blocks),
-            };
-          }),
-        };
-      }),
+  // Helper to mutate blocks for a specific module + lesson
+  const updateLessonBlocks = (
+    modId: string,
+    lessonId: string,
+    updater: (prev: ContentBlock[]) => ContentBlock[]
+  ) => {
+    if (!modId || !lessonId) return;
+    setCourseDraft((prevDraft) => {
+      if (!prevDraft) return prevDraft;
+      return {
+        ...prevDraft,
+        modules: prevDraft.modules.map((m) => {
+          if (m.id !== modId) return m;
+          return {
+            ...m,
+            lessons: m.lessons.map((l) => {
+              if (l.id !== lessonId) return l;
+              return {
+                ...l,
+                blocks: updater(l.blocks),
+              };
+            }),
+          };
+        }),
+      };
     });
   };
 
+  const updateActiveLessonBlocks = (updater: (prev: ContentBlock[]) => ContentBlock[]) => {
+    updateLessonBlocks(activeModule?.id || "", activeLesson?.id || "", updater);
+  };
+
   // Block management
-  const handleAddBlock = (type: ContentBlockType) => {
-    const newId = `blk-${Date.now().toString().slice(-4)}`;
+  const handleAddBlock = (type: ContentBlockType, modId?: string, lessonId?: string) => {
+    const targetModId = modId || activeModule?.id || "";
+    const targetLessonId = lessonId || activeLesson?.id || "";
+    if (!targetModId || !targetLessonId) return;
+
+    const newId = `blk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     let newBlock: ContentBlock;
 
     switch (type) {
@@ -1884,7 +1899,9 @@ export default function AdminCourseStudio({
         return;
     }
 
-    updateActiveLessonBlocks((prev) => [...prev, newBlock]);
+    setActiveModuleId(targetModId);
+    setActiveLessonId(targetLessonId);
+    updateLessonBlocks(targetModId, targetLessonId, (prev) => [...prev, newBlock]);
     showToast(`Added ${type} block to topic`);
   };
 
