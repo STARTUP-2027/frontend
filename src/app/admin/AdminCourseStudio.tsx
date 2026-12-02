@@ -1780,10 +1780,6 @@ export default function AdminCourseStudio({
     });
   };
 
-  const updateActiveLessonBlocks = (updater: (prev: ContentBlock[]) => ContentBlock[]) => {
-    updateLessonBlocks(activeModule?.id || "", activeLesson?.id || "", updater);
-  };
-
   // Block management
   const handleAddBlock = (type: ContentBlockType, modId?: string, lessonId?: string) => {
     const targetModId = modId || activeModule?.id || "";
@@ -1905,18 +1901,30 @@ export default function AdminCourseStudio({
     showToast(`Added ${type} block to topic`);
   };
 
-  const handleUpdateBlock = (blockId: string, partial: Partial<ContentBlock>) => {
-    updateActiveLessonBlocks((prev) =>
+  const handleUpdateBlock = (
+    blockId: string,
+    partial: Partial<ContentBlock>,
+    modId?: string,
+    lessonId?: string
+  ) => {
+    updateLessonBlocks(modId || activeModule?.id || "", lessonId || activeLesson?.id || "", (prev) =>
       prev.map((b) => (b.id === blockId ? { ...b, ...partial } : b))
     );
   };
 
-  const handleDeleteBlock = (blockId: string) => {
-    updateActiveLessonBlocks((prev) => prev.filter((b) => b.id !== blockId));
+  const handleDeleteBlock = (blockId: string, modId?: string, lessonId?: string) => {
+    updateLessonBlocks(modId || activeModule?.id || "", lessonId || activeLesson?.id || "", (prev) =>
+      prev.filter((b) => b.id !== blockId)
+    );
   };
 
-  const handleMoveBlock = (blockId: string, direction: "up" | "down") => {
-    updateActiveLessonBlocks((prev) => {
+  const handleMoveBlock = (
+    blockId: string,
+    direction: "up" | "down",
+    modId?: string,
+    lessonId?: string
+  ) => {
+    updateLessonBlocks(modId || activeModule?.id || "", lessonId || activeLesson?.id || "", (prev) => {
       const idx = prev.findIndex((b) => b.id === blockId);
       if (idx === -1) return prev;
       if (direction === "up" && idx === 0) return prev;
