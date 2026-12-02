@@ -482,6 +482,34 @@ textarea {
   gap: 8px;
 }
 
+.theme-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color .2s ease, border-color .2s ease, background-color .2s ease;
+}
+
+.theme-icon-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.theme-icon-btn svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
 .theme-toggle {
   display: inline-flex;
   align-items: center;
