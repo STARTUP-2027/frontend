@@ -1519,6 +1519,9 @@ export default function AdminCourseStudio({
   // Selected Module & Lesson in Editor
   const [activeModuleId, setActiveModuleId] = useState<string>("");
   const [activeLessonId, setActiveLessonId] = useState<string>("");
+  const [activeLessonByModule, setActiveLessonByModule] = useState<Record<string, string>>({});
+  const [collapsedModules, setCollapsedModules] = useState<Record<string, boolean>>({});
+  const moduleRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   // Helper to ensure active module and lesson exist
   const activeModule =
