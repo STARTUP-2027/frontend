@@ -1942,7 +1942,9 @@ export default function AdminCourseStudio({
   // Module and Lesson actions
   const handleAddModule = () => {
     if (!courseDraft) return;
-    const newModId = `mod-${Date.now().toString().slice(-4)}`;
+    const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const newModId = `mod-${suffix}`;
+    const newLesId = `les-${suffix}-1`;
     const newMod: StudioModule = {
       id: newModId,
       title: `Module ${courseDraft.modules.length + 1}: Practical Applications`,
@@ -1951,14 +1953,14 @@ export default function AdminCourseStudio({
       unlockMode: "immediate",
       lessons: [
         {
-          id: `les-${newModId}-1`,
+          id: newLesId,
           title: "Topic 1: Architectural Foundations",
           duration: "20 min",
           format: "hybrid",
           freePreview: true,
           blocks: [
             {
-              id: `blk-init-${newModId}`,
+              id: `blk-init-${suffix}`,
               type: "rich_text",
               title: "Module Objectives",
               content: "Describe what will be built and mastered in this module.",
@@ -1968,13 +1970,40 @@ export default function AdminCourseStudio({
       ],
     };
 
-    setCourseDraft({
-      ...courseDraft,
-      modules: [...courseDraft.modules, newMod],
-    });
+    setCourseDraft((prev) => (prev ? { ...prev, modules: [...prev.modules, newMod] } : prev));
     setActiveModuleId(newModId);
-    setActiveLessonId(newMod.lessons[0].id);
+    setActiveLessonId(newLesId);
+    setActiveLessonByModule((prev) => ({ ...prev, [newModId]: newLesId }));
+    setCollapsedModules((prev) => ({ ...prev, [newModId]: false }));
+    requestAnimationFrame(() => {
+      moduleRefs.current[newModId]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
     showToast("Added new module to curriculum");
+  };
+
+  const handleUpdateModule = (modId: string, partial: Partial<StudioModule>) => {
+    setCourseDraft((prev) =>
+      prev
+        ? {
+            ...prev,
+            modules: prev.modules.map((m) => (m.id === modId ? { ...m, ...partial } : m)),
+          }
+        : prev
+    );
+  };
+
+  const handleDeleteModule = (modId: string) => {
+    if (!courseDraft || courseDraft.modules.length <= 1) {
+      showToast("At least one module is required");
+      return;
+    }
+    const remaining = courseDraft.modules.filter((m) => m.id !== modId);
+    setCourseDraft({ ...courseDraft, modules: remaining });
+    if (activeModuleId === modId && remaining.length > 0) {
+      setActiveModuleId(remaining[0].id);
+      setActiveLessonId(remaining[0].lessons[0]?.id || "");
+    }
+    showToast("Removed module from curriculum");
   };
 
   const handleAddLesson = (modId: string) => {
@@ -1982,7 +2011,8 @@ export default function AdminCourseStudio({
     const targetMod = courseDraft.modules.find((m) => m.id === modId);
     if (!targetMod) return;
 
-    const newLesId = `les-${Date.now().toString().slice(-4)}`;
+    const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const newLesId = `les-${suffix}`;
     const newLesson: StudioLesson = {
       id: newLesId,
       title: `Topic ${targetMod.lessons.length + 1}: Hands-on Exercise`,
@@ -1991,7 +2021,7 @@ export default function AdminCourseStudio({
       freePreview: true,
       blocks: [
         {
-          id: `blk-init-${newLesId}`,
+          id: `blk-init-${suffix}`,
           type: "rich_text",
           title: "Topic Overview",
           content: "Add detailed instructions, code, diagrams, or video lectures below.",
@@ -1999,13 +2029,19 @@ export default function AdminCourseStudio({
       ],
     };
 
-    setCourseDraft({
-      ...courseDraft,
-      modules: courseDraft.modules.map((m) =>
-        m.id === modId ? { ...m, lessons: [...m.lessons, newLesson] } : m
-      ),
-    });
+    setCourseDraft((prev) =>
+      prev
+        ? {
+            ...prev,
+            modules: prev.modules.map((m) =>
+              m.id === modId ? { ...m, lessons: [...m.lessons, newLesson] } : m
+            ),
+          }
+        : prev
+    );
+    setActiveModuleId(modId);
     setActiveLessonId(newLesId);
+    setActiveLessonByModule((prev) => ({ ...prev, [modId]: newLesId }));
     showToast("Added topic to module");
   };
 
@@ -3776,6 +3812,14 @@ export default function AdminCourseStudio({
                   </div>
                 );
               })}
+
+              <button
+                type="button"
+                onClick={handleAddModule}
+                className="w-full py-3 rounded-2xl border-2 border-dashed border-[var(--border)] hover:border-[var(--accent)] text-xs font-bold text-[var(--accent)] bg-[var(--surface-soft)]/50 hover:bg-[var(--surface-soft)] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <span>+</span> Add New Module
+              </button>
             </div>
           </div>
         </div>
