@@ -834,7 +834,7 @@ export default function DsaSheetPage() {
                     >
                       <div className="flex items-center justify-between gap-4">
                         <div className="flex items-center gap-3 min-w-0">
-                          <span className="w-7 h-7 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xs font-black shrink-0">
+                          <span className="w-7 h-7 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-xs font-black shrink-0">
                             {isTopicOpen ? "−" : "+"}
                           </span>
                           <h3 className="text-base sm:text-xl font-black text-[var(--text)] truncate">
@@ -846,7 +846,7 @@ export default function DsaSheetPage() {
                           <span className="text-xs font-mono font-bold text-[var(--muted)]">
                             {topic.topicSolved}/{topic.topicTotal} solved
                           </span>
-                          <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 font-mono text-xs font-extrabold">
+                          <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-mono text-xs font-extrabold">
                             {topic.topicPercent}%
                           </span>
                         </div>
@@ -901,7 +901,7 @@ export default function DsaSheetPage() {
                                 </div>
 
                                 <div className="flex items-center gap-2 shrink-0">
-                                  <span className="px-2 py-0.5 rounded-full border border-emerald-500/40 text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10">
+                                  <span className="px-2 py-0.5 rounded-full border border-emerald-500/40 text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10">
                                     {patternSolved}/{patternTotal}
                                   </span>
                                 </div>
@@ -917,7 +917,7 @@ export default function DsaSheetPage() {
                                         <div className="flex items-start gap-2 text-[var(--text)] leading-relaxed">
                                           <span className="text-sm shrink-0">🎯</span>
                                           <span>
-                                            <strong className="text-emerald-400">Pattern Recognition:</strong>{" "}
+                                            <strong className="text-emerald-700 dark:text-emerald-400">Pattern Recognition:</strong>{" "}
                                             {pattern.identification}
                                           </span>
                                         </div>

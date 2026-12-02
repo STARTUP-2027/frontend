@@ -993,7 +993,7 @@ export default function StudentNotesHubPage() {
           <div className="max-w-xl w-full p-6 sm:p-8 rounded-3xl bg-[var(--surface)] border border-[var(--border)] shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-[var(--border-soft)] pb-4">
               <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center text-sm font-black">
+                <span className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center text-sm font-black">
                   ＋
                 </span>
                 <h3 className="text-base sm:text-lg font-black text-[var(--text)]">

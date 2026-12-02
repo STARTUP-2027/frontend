@@ -151,7 +151,7 @@ export default function CertificateVerifyPage() {
             {/* QR Code Graphic */}
             <div className="flex flex-col items-center text-center space-y-1">
               {/* Scalable SVG QR Code */}
-              <div className="p-2 bg-white rounded-xl shadow-lg">
+              <div className="p-2 bg-white rounded-xl shadow-lg ring-1 ring-amber-400/30">
                 <svg width="72" height="72" viewBox="0 0 100 100" fill="black">
                   <path d="M0 0h30v30H0zM40 0h20v10H40zM70 0h30v30H70zM10 10h10v10H10zM80 10h10v10H80zM0 40h10v20H0zM20 40h20v10H20zM50 40h10v10H50zM70 40h10v10H70zM90 40h10v30H90zM0 70h30v30H0zM10 80h10v10H10zM40 60h20v20H40zM70 60h10v10H70zM60 80h30v20H60z" />
                 </svg>

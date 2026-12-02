@@ -182,7 +182,7 @@ export default function AdminCreatorHub() {
                         <div className="flex items-center gap-2">
                           <h4 className="text-sm font-extrabold truncate">{c.title}</h4>
                           {c.featured && (
-                            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20">
+                            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                               Featured
                             </span>
                           )}
