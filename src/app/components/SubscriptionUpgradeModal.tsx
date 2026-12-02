@@ -97,7 +97,7 @@ export default function SubscriptionUpgradeModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md rounded-3xl bg-[var(--surface)] border border-slate-200 dark:border-slate-800 shadow-2xl p-6 text-[var(--text)] overflow-hidden animate-scale-in"
+        className="relative w-full max-w-md rounded-3xl bg-[var(--surface)] border border-slate-200 dark:border-slate-700/80 shadow-2xl p-6 text-[var(--text)] overflow-hidden animate-scale-in"
       >
         {/* Ambient Top Glow */}
         <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600" />
@@ -133,7 +133,7 @@ export default function SubscriptionUpgradeModal({
         <div className="my-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/60 space-y-2 text-xs">
           {displayPerks.map((perk, idx) => (
             <div key={idx} className="flex items-center gap-2">
-              <span className="text-emerald-500 font-bold shrink-0">{perk.icon || "✓"}</span>
+              <span className="text-emerald-600 dark:text-emerald-400 font-bold shrink-0">{perk.icon || "✓"}</span>
               <span className="text-slate-700 dark:text-slate-200">{perk.text}</span>
             </div>
           ))}

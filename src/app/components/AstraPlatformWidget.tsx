@@ -78,7 +78,7 @@ function playChime(type: "send" | "receive") {
 function RobotAvatar({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   const dim = size === "sm" ? "w-6 h-6" : size === "lg" ? "w-12 h-12" : "w-10 h-10";
   return (
-    <div className={`${dim} rounded-full bg-white shadow-sm flex items-center justify-center shrink-0 border border-blue-200/80 overflow-hidden`}>
+    <div className={`${dim} rounded-full bg-white dark:bg-slate-800 shadow-sm flex items-center justify-center shrink-0 border border-blue-200/80 dark:border-blue-700/60 overflow-hidden`}>
       <svg viewBox="0 0 64 64" className="w-full h-full" fill="none">
         {/* Background Soft Glow */}
         <circle cx="32" cy="32" r="30" fill="#eff6ff" />
