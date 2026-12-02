@@ -5,6 +5,7 @@ import { useParams, Link } from "react-router";
 import { useCourses } from "../context/CourseContext";
 import { useTheme } from "../theme";
 import { SiteNav, SiteFooter } from "../../App";
+import AstraLogoMark from "../components/AstraLogoMark";
 
 export default function CertificateVerifyPage() {
   const { credentialId: paramCredentialId } = useParams();
@@ -93,8 +94,8 @@ export default function CertificateVerifyPage() {
 
           {/* Top Logo & Watermark */}
           <div className="flex flex-col items-center gap-2">
-            <div className="w-16 h-16 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center justify-center text-3xl shadow-lg">
-              🏆
+            <div className="w-16 h-16 rounded-full bg-white/10 border border-amber-500/40 flex items-center justify-center shadow-lg">
+              <AstraLogoMark size={44} />
             </div>
             <span className="text-[11px] font-mono tracking-widest text-amber-400 font-bold uppercase mt-2">
               Astra Academy of Advanced Engineering
