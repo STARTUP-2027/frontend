@@ -301,7 +301,7 @@ const pricing = [
 export function Logo() {
   return (
     <div className="logo" aria-label="Astra Academy">
-      <AstraLogoMark size={32} />
+      <AstraLogoMark size={36} />
       <span>Astra Academy</span>
     </div>
   );
@@ -417,26 +417,15 @@ export function SiteNav() {
 
         {/* Navigation Actions */}
         <div className="nav-actions">
-          <div className="theme-toggle" role="group" aria-label="Color theme">
-            <button
-              type="button"
-              onClick={() => setDark(false)}
-              className={!dark ? "selected" : ""}
-              aria-label="Light mode"
-              title="Light mode"
-            >
-              <Icon name="sun" size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setDark(true)}
-              className={dark ? "selected" : ""}
-              aria-label="Dark mode"
-              title="Dark mode"
-            >
-              <Icon name="moon" size={16} />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setDark(!dark)}
+            className="theme-icon-btn"
+            aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+            title={dark ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            <Icon name={dark ? "sun" : "moon"} size={16} />
+          </button>
 
           {!effectiveIsLoggedIn ? (
             <>
@@ -568,7 +557,6 @@ export function SiteNav() {
 }
 
 export function SiteFooter() {
-  const { dark, setDark } = useTheme();
   const [subscribed, setSubscribed] = useState(false);
   const [email, setEmail] = useState("");
 
@@ -767,15 +755,6 @@ export function SiteFooter() {
               💬
             </a>
           </div>
-
-          {/* Theme Selector Pill */}
-          <button
-            onClick={() => setDark(!dark)}
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--surface-soft)] border border-[var(--border-soft)] hover:border-[var(--accent)] text-xs font-bold text-[var(--text)] transition-all"
-          >
-            <Icon name={dark ? "moon" : "sun"} size={13} />
-            <span>{dark ? "Dark Mode" : "Light Mode"}</span>
-          </button>
         </div>
       </div>
     </footer>
