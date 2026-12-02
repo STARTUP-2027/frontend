@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useCourses, type Course, type Module, type Lesson } from "../context/CourseContext";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../theme";
@@ -1519,12 +1519,32 @@ export default function AdminCourseStudio({
   // Selected Module & Lesson in Editor
   const [activeModuleId, setActiveModuleId] = useState<string>("");
   const [activeLessonId, setActiveLessonId] = useState<string>("");
+  const [activeLessonByModule, setActiveLessonByModule] = useState<Record<string, string>>({});
+  const [collapsedModules, setCollapsedModules] = useState<Record<string, boolean>>({});
+  const moduleRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   // Helper to ensure active module and lesson exist
   const activeModule =
     courseDraft?.modules.find((m) => m.id === activeModuleId) || courseDraft?.modules[0];
   const activeLesson =
     activeModule?.lessons.find((l) => l.id === activeLessonId) || activeModule?.lessons[0];
+
+  const syncModuleSelections = (draft: CourseDraft) => {
+    const lessonMap: Record<string, string> = {};
+    draft.modules.forEach((m) => {
+      if (m.lessons.length > 0) {
+        lessonMap[m.id] = m.lessons[0].id;
+      }
+    });
+    setActiveLessonByModule(lessonMap);
+    setCollapsedModules({});
+    if (draft.modules.length > 0) {
+      setActiveModuleId(draft.modules[0].id);
+      if (draft.modules[0].lessons.length > 0) {
+        setActiveLessonId(draft.modules[0].lessons[0].id);
+      }
+    }
+  };
 
   // Helper when a template is chosen: DUPLICATES the template!
   const handleSelectTemplate = (tpl: CourseTemplateBlueprint) => {
@@ -1535,12 +1555,7 @@ export default function AdminCourseStudio({
 
     setCourseDraft(duplicate);
     setActiveTemplateBadge(tpl.title);
-    if (duplicate.modules.length > 0) {
-      setActiveModuleId(duplicate.modules[0].id);
-      if (duplicate.modules[0].lessons.length > 0) {
-        setActiveLessonId(duplicate.modules[0].lessons[0].id);
-      }
-    }
+    syncModuleSelections(duplicate);
     setActiveView("editor");
   };
 
@@ -1550,8 +1565,7 @@ export default function AdminCourseStudio({
     scratch.id = `draft-${Date.now().toString().slice(-6)}`;
     setCourseDraft(scratch);
     setActiveTemplateBadge("Custom Blank Canvas");
-    setActiveModuleId(scratch.modules[0].id);
-    setActiveLessonId(scratch.modules[0].lessons[0].id);
+    syncModuleSelections(scratch);
     setActiveView("editor");
   };
 
@@ -1714,8 +1728,7 @@ export default function AdminCourseStudio({
 
       setCourseDraft(generatedDraft);
       setActiveTemplateBadge("AI Generated Curriculum");
-      setActiveModuleId(generatedDraft.modules[0].id);
-      setActiveLessonId(generatedDraft.modules[0].lessons[0].id);
+      syncModuleSelections(generatedDraft);
       setIsGeneratingAi(false);
       setShowAiModal(false);
       showToast("AI course curriculum generated successfully!");
@@ -1739,30 +1752,41 @@ export default function AdminCourseStudio({
   const [showReviewPublishModal, setShowReviewPublishModal] = useState<boolean>(false);
   const [showFullStudentPreview, setShowFullStudentPreview] = useState<boolean>(false);
 
-  // Helper to mutate active lesson blocks
-  const updateActiveLessonBlocks = (updater: (prev: ContentBlock[]) => ContentBlock[]) => {
-    if (!courseDraft || !activeLesson) return;
-    setCourseDraft({
-      ...courseDraft,
-      modules: courseDraft.modules.map((m) => {
-        if (m.id !== (activeModule?.id || "")) return m;
-        return {
-          ...m,
-          lessons: m.lessons.map((l) => {
-            if (l.id !== (activeLesson?.id || "")) return l;
-            return {
-              ...l,
-              blocks: updater(l.blocks),
-            };
-          }),
-        };
-      }),
+  // Helper to mutate blocks for a specific module + lesson
+  const updateLessonBlocks = (
+    modId: string,
+    lessonId: string,
+    updater: (prev: ContentBlock[]) => ContentBlock[]
+  ) => {
+    if (!modId || !lessonId) return;
+    setCourseDraft((prevDraft) => {
+      if (!prevDraft) return prevDraft;
+      return {
+        ...prevDraft,
+        modules: prevDraft.modules.map((m) => {
+          if (m.id !== modId) return m;
+          return {
+            ...m,
+            lessons: m.lessons.map((l) => {
+              if (l.id !== lessonId) return l;
+              return {
+                ...l,
+                blocks: updater(l.blocks),
+              };
+            }),
+          };
+        }),
+      };
     });
   };
 
   // Block management
-  const handleAddBlock = (type: ContentBlockType) => {
-    const newId = `blk-${Date.now().toString().slice(-4)}`;
+  const handleAddBlock = (type: ContentBlockType, modId?: string, lessonId?: string) => {
+    const targetModId = modId || activeModule?.id || "";
+    const targetLessonId = lessonId || activeLesson?.id || "";
+    if (!targetModId || !targetLessonId) return;
+
+    const newId = `blk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     let newBlock: ContentBlock;
 
     switch (type) {
@@ -1871,22 +1895,36 @@ export default function AdminCourseStudio({
         return;
     }
 
-    updateActiveLessonBlocks((prev) => [...prev, newBlock]);
+    setActiveModuleId(targetModId);
+    setActiveLessonId(targetLessonId);
+    updateLessonBlocks(targetModId, targetLessonId, (prev) => [...prev, newBlock]);
     showToast(`Added ${type} block to topic`);
   };
 
-  const handleUpdateBlock = (blockId: string, partial: Partial<ContentBlock>) => {
-    updateActiveLessonBlocks((prev) =>
+  const handleUpdateBlock = (
+    blockId: string,
+    partial: Partial<ContentBlock>,
+    modId?: string,
+    lessonId?: string
+  ) => {
+    updateLessonBlocks(modId || activeModule?.id || "", lessonId || activeLesson?.id || "", (prev) =>
       prev.map((b) => (b.id === blockId ? { ...b, ...partial } : b))
     );
   };
 
-  const handleDeleteBlock = (blockId: string) => {
-    updateActiveLessonBlocks((prev) => prev.filter((b) => b.id !== blockId));
+  const handleDeleteBlock = (blockId: string, modId?: string, lessonId?: string) => {
+    updateLessonBlocks(modId || activeModule?.id || "", lessonId || activeLesson?.id || "", (prev) =>
+      prev.filter((b) => b.id !== blockId)
+    );
   };
 
-  const handleMoveBlock = (blockId: string, direction: "up" | "down") => {
-    updateActiveLessonBlocks((prev) => {
+  const handleMoveBlock = (
+    blockId: string,
+    direction: "up" | "down",
+    modId?: string,
+    lessonId?: string
+  ) => {
+    updateLessonBlocks(modId || activeModule?.id || "", lessonId || activeLesson?.id || "", (prev) => {
       const idx = prev.findIndex((b) => b.id === blockId);
       if (idx === -1) return prev;
       if (direction === "up" && idx === 0) return prev;
@@ -1904,7 +1942,9 @@ export default function AdminCourseStudio({
   // Module and Lesson actions
   const handleAddModule = () => {
     if (!courseDraft) return;
-    const newModId = `mod-${Date.now().toString().slice(-4)}`;
+    const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const newModId = `mod-${suffix}`;
+    const newLesId = `les-${suffix}-1`;
     const newMod: StudioModule = {
       id: newModId,
       title: `Module ${courseDraft.modules.length + 1}: Practical Applications`,
@@ -1913,14 +1953,14 @@ export default function AdminCourseStudio({
       unlockMode: "immediate",
       lessons: [
         {
-          id: `les-${newModId}-1`,
+          id: newLesId,
           title: "Topic 1: Architectural Foundations",
           duration: "20 min",
           format: "hybrid",
           freePreview: true,
           blocks: [
             {
-              id: `blk-init-${newModId}`,
+              id: `blk-init-${suffix}`,
               type: "rich_text",
               title: "Module Objectives",
               content: "Describe what will be built and mastered in this module.",
@@ -1930,13 +1970,40 @@ export default function AdminCourseStudio({
       ],
     };
 
-    setCourseDraft({
-      ...courseDraft,
-      modules: [...courseDraft.modules, newMod],
-    });
+    setCourseDraft((prev) => (prev ? { ...prev, modules: [...prev.modules, newMod] } : prev));
     setActiveModuleId(newModId);
-    setActiveLessonId(newMod.lessons[0].id);
+    setActiveLessonId(newLesId);
+    setActiveLessonByModule((prev) => ({ ...prev, [newModId]: newLesId }));
+    setCollapsedModules((prev) => ({ ...prev, [newModId]: false }));
+    requestAnimationFrame(() => {
+      moduleRefs.current[newModId]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
     showToast("Added new module to curriculum");
+  };
+
+  const handleUpdateModule = (modId: string, partial: Partial<StudioModule>) => {
+    setCourseDraft((prev) =>
+      prev
+        ? {
+            ...prev,
+            modules: prev.modules.map((m) => (m.id === modId ? { ...m, ...partial } : m)),
+          }
+        : prev
+    );
+  };
+
+  const handleDeleteModule = (modId: string) => {
+    if (!courseDraft || courseDraft.modules.length <= 1) {
+      showToast("At least one module is required");
+      return;
+    }
+    const remaining = courseDraft.modules.filter((m) => m.id !== modId);
+    setCourseDraft({ ...courseDraft, modules: remaining });
+    if (activeModuleId === modId && remaining.length > 0) {
+      setActiveModuleId(remaining[0].id);
+      setActiveLessonId(remaining[0].lessons[0]?.id || "");
+    }
+    showToast("Removed module from curriculum");
   };
 
   const handleAddLesson = (modId: string) => {
@@ -1944,7 +2011,8 @@ export default function AdminCourseStudio({
     const targetMod = courseDraft.modules.find((m) => m.id === modId);
     if (!targetMod) return;
 
-    const newLesId = `les-${Date.now().toString().slice(-4)}`;
+    const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const newLesId = `les-${suffix}`;
     const newLesson: StudioLesson = {
       id: newLesId,
       title: `Topic ${targetMod.lessons.length + 1}: Hands-on Exercise`,
@@ -1953,7 +2021,7 @@ export default function AdminCourseStudio({
       freePreview: true,
       blocks: [
         {
-          id: `blk-init-${newLesId}`,
+          id: `blk-init-${suffix}`,
           type: "rich_text",
           title: "Topic Overview",
           content: "Add detailed instructions, code, diagrams, or video lectures below.",
@@ -1961,13 +2029,19 @@ export default function AdminCourseStudio({
       ],
     };
 
-    setCourseDraft({
-      ...courseDraft,
-      modules: courseDraft.modules.map((m) =>
-        m.id === modId ? { ...m, lessons: [...m.lessons, newLesson] } : m
-      ),
-    });
+    setCourseDraft((prev) =>
+      prev
+        ? {
+            ...prev,
+            modules: prev.modules.map((m) =>
+              m.id === modId ? { ...m, lessons: [...m.lessons, newLesson] } : m
+            ),
+          }
+        : prev
+    );
+    setActiveModuleId(modId);
     setActiveLessonId(newLesId);
+    setActiveLessonByModule((prev) => ({ ...prev, [modId]: newLesId }));
     showToast("Added topic to module");
   };
 
@@ -2966,7 +3040,8 @@ export default function AdminCourseStudio({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
-                  2. Curriculum Hierarchy & Modular Block Assembly
+                  2. Curriculum Hierarchy & Modular Block Assembly ({courseDraft.modules.length}{" "}
+                  {courseDraft.modules.length === 1 ? "Module" : "Modules"})
                 </h3>
                 <p className="text-xs text-[var(--muted)] mt-0.5">
                   Organize units into modules and topics. Each topic can freely mix text, flowcharts, code, videos, and quizzes.
@@ -2976,542 +3051,775 @@ export default function AdminCourseStudio({
               <button
                 type="button"
                 onClick={handleAddModule}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--accent)] text-white hover:opacity-90 transition-all flex items-center gap-1.5 self-start sm:self-auto shadow-xs"
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--accent)] text-white hover:opacity-90 transition-all flex items-center gap-1.5 self-start sm:self-auto shadow-xs cursor-pointer"
               >
                 <span>+</span> Add New Module
               </button>
             </div>
 
-            {/* Module & Topic Selectors (Full Width, non-cramped) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-2xl bg-[var(--surface-soft)] border border-[var(--border)]">
-              <div className="space-y-1 min-w-0">
-                <label className="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider block">
-                  Active Module ({courseDraft.modules.length})
-                </label>
-                <select
-                  value={activeModule?.id || ""}
-                  onChange={(e) => {
-                    const mod = courseDraft.modules.find((m) => m.id === e.target.value);
-                    setActiveModuleId(e.target.value);
-                    if (mod && mod.lessons.length > 0) {
-                      setActiveLessonId(mod.lessons[0].id);
-                    }
-                  }}
-                  className="w-full p-2.5 text-xs rounded-xl bg-[var(--surface)] border border-[var(--border)] font-bold text-[var(--foreground)]"
-                >
-                  {courseDraft.modules.map((m, idx) => (
-                    <option key={m.id} value={m.id}>
-                      Module {idx + 1}: {m.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            {/* Stacked Module Cards (each "+ Add New Module" click appends a full module builder card below) */}
+            <div className="space-y-6">
+              {courseDraft.modules.map((mod, modIdx) => {
+                const modActiveLessonId = activeLessonByModule[mod.id] || mod.lessons[0]?.id || "";
+                const modActiveLesson =
+                  mod.lessons.find((l) => l.id === modActiveLessonId) || mod.lessons[0];
+                const isCollapsed = !!collapsedModules[mod.id];
 
-              <div className="space-y-1 min-w-0">
-                <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">
-                    Active Topic / Lesson ({activeModule?.lessons.length || 0})
-                  </label>
-                  {activeModule && (
-                    <button
-                      type="button"
-                      onClick={() => handleAddLesson(activeModule.id)}
-                      className="text-[11px] text-[var(--accent)] font-bold hover:underline"
-                    >
-                      + Add Topic
-                    </button>
-                  )}
-                </div>
-                <select
-                  value={activeLesson?.id || ""}
-                  onChange={(e) => setActiveLessonId(e.target.value)}
-                  className="w-full p-2.5 text-xs rounded-xl bg-[var(--surface)] border border-[var(--border)] font-bold text-[var(--foreground)]"
-                >
-                  {activeModule?.lessons.map((les, idx) => (
-                    <option key={les.id} value={les.id}>
-                      {idx + 1}. {les.title} ({les.blocks.length} blocks)
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Active Topic Config Header */}
-            {activeLesson && (
-              <div className="p-4 rounded-2xl bg-[var(--surface-soft)] border border-[var(--border)] space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="sm:col-span-2 space-y-1 min-w-0">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">
-                      Topic Title
-                    </label>
-                    <input
-                      type="text"
-                      value={activeLesson.title}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setCourseDraft({
-                          ...courseDraft,
-                          modules: courseDraft.modules.map((m) =>
-                            m.id !== activeModule?.id
-                              ? m
-                              : {
-                                  ...m,
-                                  lessons: m.lessons.map((l) =>
-                                    l.id !== activeLesson.id ? l : { ...l, title: val }
-                                  ),
-                                }
-                          ),
-                        });
-                      }}
-                      className="w-full p-2.5 text-xs rounded-xl bg-[var(--surface)] border border-[var(--border)] font-bold text-[var(--foreground)]"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">
-                      Duration &amp; Access
-                    </label>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="text"
-                        value={activeLesson.duration}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setCourseDraft({
-                            ...courseDraft,
-                            modules: courseDraft.modules.map((m) =>
-                              m.id !== activeModule?.id
-                                ? m
-                                : {
-                                    ...m,
-                                    lessons: m.lessons.map((l) =>
-                                      l.id !== activeLesson.id ? l : { ...l, duration: val }
-                                    ),
-                                  }
-                            ),
-                          });
-                        }}
-                        className="w-full p-2 text-xs rounded-xl bg-[var(--surface)] border border-[var(--border)] text-center font-bold"
-                      />
-                      <label className="flex items-center gap-1 text-[11px] font-semibold cursor-pointer shrink-0">
-                        <input
-                          type="checkbox"
-                          checked={activeLesson.freePreview ?? true}
-                          onChange={(e) => {
-                            const checked = e.target.checked;
-                            setCourseDraft({
-                              ...courseDraft,
-                              modules: courseDraft.modules.map((m) =>
-                                m.id !== activeModule?.id
-                                ? m
-                                : {
-                                    ...m,
-                                    lessons: m.lessons.map((l) =>
-                                      l.id !== activeLesson.id ? l : { ...l, freePreview: checked }
-                                    ),
-                                  }
-                              ),
-                            });
-                          }}
-                          className="rounded text-[var(--accent)]"
-                        />
-                        <span>Free Preview</span>
-                      </label>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Block Adder Toolbar */}
-            <div className="space-y-2">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
-                Insert Content Block into Active Topic:
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 text-xs">
-                {[
-                  { type: "rich_text" as ContentBlockType, icon: "📄", label: "Text / Article" },
-                  { type: "diagram" as ContentBlockType, icon: "📊", label: "Flowchart / SVG" },
-                  { type: "code" as ContentBlockType, icon: "💻", label: "Code Snippet" },
-                  { type: "video" as ContentBlockType, icon: "🎥", label: "Video Lecture" },
-                  { type: "image" as ContentBlockType, icon: "🖼️", label: "Inline Image" },
-                  { type: "callout" as ContentBlockType, icon: "💡", label: "Callout / Tip" },
-                  { type: "quiz" as ContentBlockType, icon: "❓", label: "Quiz Question" },
-                  { type: "checklist" as ContentBlockType, icon: "📋", label: "Action Checklist" },
-                  { type: "resources" as ContentBlockType, icon: "📦", label: "File Downloads" },
-                ].map((btn) => (
-                  <button
-                    key={btn.type}
-                    type="button"
-                    onClick={() => handleAddBlock(btn.type)}
-                    className="p-3 rounded-2xl bg-[var(--surface-soft)] border border-[var(--border)] hover:border-[var(--accent)] hover:bg-[var(--surface)] text-[var(--foreground)] font-semibold transition-all flex items-center gap-2 group text-left shadow-2xs"
-                  >
-                    <span className="text-base group-hover:scale-115 transition-transform">{btn.icon}</span>
-                    <span className="truncate">{btn.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Block Sequence List */}
-            <div className="space-y-4 pt-2">
-              <div className="flex items-center justify-between text-xs text-[var(--muted)] font-semibold border-b border-[var(--border)] pb-2">
-                <span>Assembled Content Blocks ({activeLesson?.blocks.length || 0})</span>
-                <span>Drag or move up/down to arrange the student reading flow</span>
-              </div>
-
-              {activeLesson?.blocks.length === 0 ? (
-                <div className="p-10 text-center rounded-2xl border-2 border-dashed border-[var(--border)] text-[var(--muted)] text-xs">
-                  This topic is completely blank. Click any block above to insert text, diagrams, code, or quizzes.
-                </div>
-              ) : (
-                activeLesson?.blocks.map((block, index) => (
+                return (
                   <div
-                    key={block.id}
-                    className="p-4 md:p-5 rounded-2xl bg-[var(--surface-soft)] border border-[var(--border)] space-y-3 shadow-xs group"
+                    key={mod.id}
+                    ref={(el) => {
+                      moduleRefs.current[mod.id] = el;
+                    }}
+                    className={`p-4 md:p-5 rounded-2xl border space-y-5 transition-all ${
+                      activeModule?.id === mod.id
+                        ? "bg-[var(--surface)] border-[var(--accent)]/40 shadow-xs"
+                        : "bg-[var(--surface)] border-[var(--border)]"
+                    }`}
                   >
-                    {/* Header with Title and Reorder Controls */}
-                    <div className="flex items-center justify-between pb-2 border-b border-[var(--border-soft)] text-xs">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-5 h-5 rounded-md bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center font-mono text-[10px] text-[var(--muted)] shrink-0">
-                          {index + 1}
+                    {/* Module Header & Title Editor */}
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+                      <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                        <span className="px-2.5 py-1 rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] text-[11px] font-extrabold uppercase tracking-wider shrink-0">
+                          Module {modIdx + 1}
                         </span>
-                        <span className="font-bold text-[var(--foreground)] capitalize flex items-center gap-1.5 truncate">
-                          {block.type === "video" && "🎥 Video Lecture Walkthrough"}
-                          {block.type === "rich_text" && "📄 Rich Text / Article"}
-                          {block.type === "image" && "🖼️ Inline Image & Caption"}
-                          {block.type === "diagram" && "📊 Architecture Diagram & Flowchart"}
-                          {block.type === "code" && "💻 Interactive Code Snippet"}
-                          {block.type === "callout" && "💡 Callout Highlight"}
-                          {block.type === "quiz" && "❓ Checkpoint Knowledge Check"}
-                          {block.type === "checklist" && "📋 Action Checklist"}
-                          {block.type === "resources" && "📦 Downloadable Files"}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleMoveBlock(block.id, "up")}
-                          disabled={index === 0}
-                          className="p-1 rounded text-xs text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30"
-                          title="Move Up"
-                        >
-                          ▲
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleMoveBlock(block.id, "down")}
-                          disabled={index === activeLesson.blocks.length - 1}
-                          className="p-1 rounded text-xs text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30"
-                          title="Move Down"
-                        >
-                          ▼
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteBlock(block.id)}
-                          className="p-1 rounded text-xs text-rose-500 hover:text-rose-700"
-                          title="Delete Block"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Block-specific Editors */}
-                    {/* 1. Video Block */}
-                    {block.type === "video" && (
-                      <div className="space-y-3 text-xs">
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                          <div className="sm:col-span-2 space-y-1">
-                            <label className="block text-[11px] font-semibold text-[var(--muted)]">
-                              Video Embed URL (YouTube, Vimeo, MP4 stream)
-                            </label>
-                            <input
-                              type="text"
-                              value={block.videoUrl || ""}
-                              onChange={(e) => handleUpdateBlock(block.id, { videoUrl: e.target.value })}
-                              placeholder="https://www.youtube-nocookie.com/embed/..."
-                              className="w-full p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] font-mono text-xs"
-                            />
-                          </div>
-                          <div className="space-y-1">
-                            <label className="block text-[11px] font-semibold text-[var(--muted)]">
-                              Duration
-                            </label>
-                            <input
-                              type="text"
-                              value={block.videoDuration || ""}
-                              onChange={(e) => handleUpdateBlock(block.id, { videoDuration: e.target.value })}
-                              placeholder="e.g. 15:30"
-                              className="w-full p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs"
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* 2. Rich Text Block */}
-                    {block.type === "rich_text" && (
-                      <div className="space-y-2 text-xs">
-                        <label className="block text-[11px] font-semibold text-[var(--muted)]">
-                          Article Content & Explanations (Supports Markdown paragraphs & bullet lists)
-                        </label>
-                        <textarea
-                          value={block.content || ""}
-                          onChange={(e) => handleUpdateBlock(block.id, { content: e.target.value })}
-                          rows={4}
-                          placeholder="Type comprehensive explanations, theoretical principles, step-by-step algorithms..."
-                          className="w-full p-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] resize-y leading-relaxed font-sans"
-                        />
-                      </div>
-                    )}
-
-                    {/* 3. Inline Image Block */}
-                    {block.type === "image" && (
-                      <div className="space-y-3 text-xs">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div className="space-y-1">
-                            <label className="block text-[11px] font-semibold text-[var(--muted)]">Image URL</label>
-                            <input
-                              type="text"
-                              value={block.imageUrl || ""}
-                              onChange={(e) => handleUpdateBlock(block.id, { imageUrl: e.target.value })}
-                              placeholder="https://images.unsplash.com/..."
-                              className="w-full p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]"
-                            />
-                          </div>
-                          <div className="space-y-1">
-                            <label className="block text-[11px] font-semibold text-[var(--muted)]">Caption / Alt Text</label>
-                            <input
-                              type="text"
-                              value={block.imageCaption || ""}
-                              onChange={(e) => handleUpdateBlock(block.id, { imageCaption: e.target.value })}
-                              placeholder="Figure 1.1: Architecture diagram"
-                              className="w-full p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]"
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* 4. Diagram Block */}
-                    {block.type === "diagram" && (
-                      <div className="space-y-3 text-xs">
-                        <div className="flex items-center justify-between">
-                          <label className="text-[11px] font-semibold text-[var(--muted)]">
-                            Flowchart Connections ([Node A] -&gt; [Node B])
-                          </label>
-                          <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleUpdateBlock(block.id, {
-                                  diagramCode:
-                                    "[Client] -> [API Gateway]\n[API Gateway] -> [Microservices]\n[Microservices] -> [Database]",
-                                })
-                              }
-                              className="text-[10px] text-cyan-500 font-bold hover:underline"
-                            >
-                              Preset 1
-                            </button>
-                            <span>•</span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleUpdateBlock(block.id, {
-                                  diagramCode:
-                                    "[Stream Input] -> [Kafka Topic]\n[Kafka Topic] -> [Worker Workers]\n[Worker Workers] -> [Analytics Sink]",
-                                })
-                              }
-                              className="text-[10px] text-cyan-500 font-bold hover:underline"
-                            >
-                              Preset 2
-                            </button>
-                          </div>
-                        </div>
-
-                        <textarea
-                          value={block.diagramCode || ""}
-                          onChange={(e) => handleUpdateBlock(block.id, { diagramCode: e.target.value })}
-                          rows={3}
-                          placeholder="[Node A] -> [Node B]&#10;[Node B] -> [Node C]"
-                          className="w-full p-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] font-mono text-xs text-cyan-600 dark:text-cyan-400 focus:outline-none focus:border-[var(--accent)]"
-                        />
-
-                        {/* Live SVG Visual Preview in editor */}
-                        <div>{renderFlowchartVisual(block.diagramCode)}</div>
-                      </div>
-                    )}
-
-                    {/* 5. Code Block */}
-                    {block.type === "code" && (
-                      <div className="space-y-3 text-xs">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <span className="text-[11px] font-semibold text-[var(--muted)]">Language:</span>
-                            <select
-                              value={block.codeLanguage || "typescript"}
-                              onChange={(e) => handleUpdateBlock(block.id, { codeLanguage: e.target.value })}
-                              className="p-1 rounded bg-[var(--surface)] border border-[var(--border)] text-xs font-mono font-bold"
-                            >
-                              <option value="typescript">TypeScript</option>
-                              <option value="python">Python</option>
-                              <option value="go">Go</option>
-                              <option value="rust">Rust</option>
-                              <option value="cpp">C++</option>
-                              <option value="sql">SQL</option>
-                              <option value="bash">Bash</option>
-                            </select>
-                          </div>
-                        </div>
-
-                        <textarea
-                          value={block.codeSnippet || ""}
-                          onChange={(e) => handleUpdateBlock(block.id, { codeSnippet: e.target.value })}
-                          rows={4}
-                          placeholder="// Write sample starter code here..."
-                          className="w-full p-3 rounded-xl bg-slate-950 text-emerald-400 border border-slate-800 font-mono text-xs focus:outline-none focus:border-[var(--accent)]"
-                        />
-                      </div>
-                    )}
-
-                    {/* 6. Callout Block */}
-                    {block.type === "callout" && (
-                      <div className="space-y-3 text-xs">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[11px] font-semibold text-[var(--muted)]">Tone:</span>
-                          {(["tip", "warning", "info", "success", "protip"] as const).map((tone) => (
-                            <button
-                              key={tone}
-                              type="button"
-                              onClick={() => handleUpdateBlock(block.id, { calloutTone: tone })}
-                              className={`px-2.5 py-1 rounded-lg text-xs capitalize font-bold border transition-all ${
-                                block.calloutTone === tone
-                                  ? "bg-[var(--accent)] text-white border-transparent"
-                                  : "bg-[var(--surface)] text-[var(--muted)] border-[var(--border)]"
-                              }`}
-                            >
-                              {tone}
-                            </button>
-                          ))}
-                        </div>
                         <input
                           type="text"
-                          value={block.calloutMessage || ""}
-                          onChange={(e) => handleUpdateBlock(block.id, { calloutMessage: e.target.value })}
-                          placeholder="Highlight critical takeaway or gotcha..."
-                          className="w-full p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs"
+                          value={mod.title}
+                          onFocus={() => {
+                            setActiveModuleId(mod.id);
+                            if (modActiveLesson) setActiveLessonId(modActiveLesson.id);
+                          }}
+                          onChange={(e) => handleUpdateModule(mod.id, { title: e.target.value })}
+                          placeholder={`Module ${modIdx + 1} Title`}
+                          className="flex-1 min-w-0 p-2 text-xs font-bold rounded-xl bg-[var(--surface-soft)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
                         />
                       </div>
-                    )}
 
-                    {/* 7. Quiz Block */}
-                    {block.type === "quiz" && (
-                      <div className="space-y-3 text-xs">
-                        <div className="space-y-1">
-                          <label className="block text-[11px] font-semibold text-[var(--muted)]">Question</label>
-                          <input
-                            type="text"
-                            value={block.quizQuestion || ""}
-                            onChange={(e) => handleUpdateBlock(block.id, { quizQuestion: e.target.value })}
-                            placeholder="e.g. Which layer manages TCP connection pooling?"
-                            className="w-full p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] font-bold text-xs"
-                          />
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="block text-[11px] font-semibold text-[var(--muted)]">
-                            Choices (Select correct answer radio)
-                          </label>
-                          {(block.quizOptions || ["", "", "", ""]).map((opt, optIdx) => (
-                            <div key={optIdx} className="flex items-center gap-2">
-                              <input
-                                type="radio"
-                                name={`qz-ans-${block.id}`}
-                                checked={(block.quizCorrectIndex ?? 0) === optIdx}
-                                onChange={() => handleUpdateBlock(block.id, { quizCorrectIndex: optIdx })}
-                                className="w-4 h-4 text-[var(--accent)] cursor-pointer"
-                              />
-                              <input
-                                type="text"
-                                value={opt}
-                                onChange={(e) => {
-                                  const copy = [...(block.quizOptions || ["", "", "", ""])];
-                                  copy[optIdx] = e.target.value;
-                                  handleUpdateBlock(block.id, { quizOptions: copy });
-                                }}
-                                placeholder={`Option ${optIdx + 1}`}
-                                className="flex-1 p-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs"
-                              />
-                            </div>
-                          ))}
-                        </div>
-
-                        <div className="space-y-1">
-                          <label className="block text-[11px] font-semibold text-[var(--muted)]">
-                            Explanation for Students
-                          </label>
-                          <input
-                            type="text"
-                            value={block.quizExplanation || ""}
-                            onChange={(e) => handleUpdateBlock(block.id, { quizExplanation: e.target.value })}
-                            placeholder="Why this answer is correct..."
-                            className="w-full p-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs"
-                          />
-                        </div>
-                      </div>
-                    )}
-
-                    {/* 8. Checklist Block */}
-                    {block.type === "checklist" && (
-                      <div className="space-y-2 text-xs">
-                        <label className="block text-[11px] font-semibold text-[var(--muted)]">Action Checklist Items</label>
-                        <div className="space-y-2">
-                          {(block.checklistItems || []).map((item, cIdx) => (
-                            <div key={item.id} className="flex items-center gap-2">
-                              <input
-                                type="text"
-                                value={item.text}
-                                onChange={(e) => {
-                                  const copy = [...(block.checklistItems || [])];
-                                  copy[cIdx] = { ...copy[cIdx], text: e.target.value };
-                                  handleUpdateBlock(block.id, { checklistItems: copy });
-                                }}
-                                className="flex-1 p-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const copy = (block.checklistItems || []).filter((_, idx) => idx !== cIdx);
-                                  handleUpdateBlock(block.id, { checklistItems: copy });
-                                }}
-                                className="text-xs text-rose-500 hover:text-rose-700 px-1"
-                              >
-                                ✕
-                              </button>
-                            </div>
-                          ))}
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-[11px] font-semibold text-[var(--muted)] px-2 py-1 rounded-lg bg-[var(--surface-soft)] border border-[var(--border)]">
+                          {mod.lessons.length} {mod.lessons.length === 1 ? "Topic" : "Topics"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCollapsedModules((prev) => ({
+                              ...prev,
+                              [mod.id]: !prev[mod.id],
+                            }))
+                          }
+                          className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[var(--surface-soft)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--accent)] cursor-pointer"
+                        >
+                          {isCollapsed ? "Expand" : "Collapse"}
+                        </button>
+                        {courseDraft.modules.length > 1 && (
                           <button
                             type="button"
-                            onClick={() => {
-                              const copy = [
-                                ...(block.checklistItems || []),
-                                { id: `chk-${Date.now()}`, text: "New action item...", done: false },
-                              ];
-                              handleUpdateBlock(block.id, { checklistItems: copy });
-                            }}
-                            className="text-[11px] text-[var(--accent)] font-bold hover:underline"
+                            onClick={() => handleDeleteModule(mod.id)}
+                            className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-500 bg-rose-500/5 border border-rose-500/20 hover:bg-rose-500/10 cursor-pointer"
+                            title="Delete Module"
                           >
-                            + Add Item
+                            Delete
                           </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {!isCollapsed && (
+                      <div className="space-y-5">
+                        {/* Topic Selector inside this Module */}
+                        <div className="p-4 rounded-2xl bg-[var(--surface-soft)] border border-[var(--border)] space-y-1">
+                          <div className="flex items-center justify-between">
+                            <label className="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">
+                              Active Topic / Lesson ({mod.lessons.length})
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => handleAddLesson(mod.id)}
+                              className="text-[11px] text-[var(--accent)] font-bold hover:underline cursor-pointer"
+                            >
+                              + Add Topic
+                            </button>
+                          </div>
+                          <select
+                            value={modActiveLesson?.id || ""}
+                            onChange={(e) => {
+                              const lesId = e.target.value;
+                              setActiveModuleId(mod.id);
+                              setActiveLessonId(lesId);
+                              setActiveLessonByModule((prev) => ({ ...prev, [mod.id]: lesId }));
+                            }}
+                            className="w-full p-2.5 text-xs rounded-xl bg-[var(--surface)] border border-[var(--border)] font-bold text-[var(--foreground)]"
+                          >
+                            {mod.lessons.map((les, idx) => (
+                              <option key={les.id} value={les.id}>
+                                {idx + 1}. {les.title} ({les.blocks.length} blocks)
+                              </option>
+                            ))}
+                          </select>
                         </div>
+
+                        {/* Active Topic Config Header */}
+                        {modActiveLesson && (
+                          <div className="p-4 rounded-2xl bg-[var(--surface-soft)] border border-[var(--border)] space-y-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                              <div className="sm:col-span-2 space-y-1 min-w-0">
+                                <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">
+                                  Topic Title
+                                </label>
+                                <input
+                                  type="text"
+                                  value={modActiveLesson.title}
+                                  onFocus={() => {
+                                    setActiveModuleId(mod.id);
+                                    setActiveLessonId(modActiveLesson.id);
+                                  }}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setCourseDraft((prevDraft) =>
+                                      prevDraft
+                                        ? {
+                                            ...prevDraft,
+                                            modules: prevDraft.modules.map((m) =>
+                                              m.id !== mod.id
+                                                ? m
+                                                : {
+                                                    ...m,
+                                                    lessons: m.lessons.map((l) =>
+                                                      l.id !== modActiveLesson.id
+                                                        ? l
+                                                        : { ...l, title: val }
+                                                    ),
+                                                  }
+                                            ),
+                                          }
+                                        : prevDraft
+                                    );
+                                  }}
+                                  className="w-full p-2.5 text-xs rounded-xl bg-[var(--surface)] border border-[var(--border)] font-bold text-[var(--foreground)]"
+                                />
+                              </div>
+
+                              <div className="space-y-1">
+                                <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">
+                                  Duration &amp; Access
+                                </label>
+                                <div className="flex items-center gap-2">
+                                  <input
+                                    type="text"
+                                    value={modActiveLesson.duration}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setCourseDraft((prevDraft) =>
+                                        prevDraft
+                                          ? {
+                                              ...prevDraft,
+                                              modules: prevDraft.modules.map((m) =>
+                                                m.id !== mod.id
+                                                  ? m
+                                                  : {
+                                                      ...m,
+                                                      lessons: m.lessons.map((l) =>
+                                                        l.id !== modActiveLesson.id
+                                                          ? l
+                                                          : { ...l, duration: val }
+                                                      ),
+                                                    }
+                                              ),
+                                            }
+                                          : prevDraft
+                                      );
+                                    }}
+                                    className="w-full p-2 text-xs rounded-xl bg-[var(--surface)] border border-[var(--border)] text-center font-bold"
+                                  />
+                                  <label className="flex items-center gap-1 text-[11px] font-semibold cursor-pointer shrink-0">
+                                    <input
+                                      type="checkbox"
+                                      checked={modActiveLesson.freePreview ?? true}
+                                      onChange={(e) => {
+                                        const checked = e.target.checked;
+                                        setCourseDraft((prevDraft) =>
+                                          prevDraft
+                                            ? {
+                                                ...prevDraft,
+                                                modules: prevDraft.modules.map((m) =>
+                                                  m.id !== mod.id
+                                                    ? m
+                                                    : {
+                                                        ...m,
+                                                        lessons: m.lessons.map((l) =>
+                                                          l.id !== modActiveLesson.id
+                                                            ? l
+                                                            : { ...l, freePreview: checked }
+                                                        ),
+                                                      }
+                                                ),
+                                              }
+                                            : prevDraft
+                                        );
+                                      }}
+                                      className="rounded text-[var(--accent)]"
+                                    />
+                                    <span>Free Preview</span>
+                                  </label>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Block Adder Toolbar */}
+                        {modActiveLesson && (
+                          <div className="space-y-2">
+                            <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
+                              Insert Content Block into Active Topic:
+                            </div>
+                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 text-xs">
+                              {[
+                                { type: "rich_text" as ContentBlockType, icon: "📄", label: "Text / Article" },
+                                { type: "diagram" as ContentBlockType, icon: "📊", label: "Flowchart / SVG" },
+                                { type: "code" as ContentBlockType, icon: "💻", label: "Code Snippet" },
+                                { type: "video" as ContentBlockType, icon: "🎥", label: "Video Lecture" },
+                                { type: "image" as ContentBlockType, icon: "🖼️", label: "Inline Image" },
+                                { type: "callout" as ContentBlockType, icon: "💡", label: "Callout / Tip" },
+                                { type: "quiz" as ContentBlockType, icon: "❓", label: "Quiz Question" },
+                                { type: "checklist" as ContentBlockType, icon: "📋", label: "Action Checklist" },
+                                { type: "resources" as ContentBlockType, icon: "📦", label: "File Downloads" },
+                              ].map((btn) => (
+                                <button
+                                  key={btn.type}
+                                  type="button"
+                                  onClick={() => handleAddBlock(btn.type, mod.id, modActiveLesson.id)}
+                                  className="p-3 rounded-2xl bg-[var(--surface-soft)] border border-[var(--border)] hover:border-[var(--accent)] hover:bg-[var(--surface)] text-[var(--foreground)] font-semibold transition-all flex items-center gap-2 group text-left shadow-2xs cursor-pointer"
+                                >
+                                  <span className="text-base group-hover:scale-115 transition-transform">
+                                    {btn.icon}
+                                  </span>
+                                  <span className="truncate">{btn.label}</span>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Block Sequence List */}
+                        {modActiveLesson && (
+                          <div className="space-y-4 pt-2">
+                            <div className="flex items-center justify-between text-xs text-[var(--muted)] font-semibold border-b border-[var(--border)] pb-2">
+                              <span>Assembled Content Blocks ({modActiveLesson.blocks.length})</span>
+                              <span>Drag or move up/down to arrange the student reading flow</span>
+                            </div>
+
+                            {modActiveLesson.blocks.length === 0 ? (
+                              <div className="p-10 text-center rounded-2xl border-2 border-dashed border-[var(--border)] text-[var(--muted)] text-xs">
+                                This topic is completely blank. Click any block above to insert text, diagrams, code, or quizzes.
+                              </div>
+                            ) : (
+                              modActiveLesson.blocks.map((block, index) => (
+                                <div
+                                  key={block.id}
+                                  className="p-4 md:p-5 rounded-2xl bg-[var(--surface-soft)] border border-[var(--border)] space-y-3 shadow-xs group"
+                                >
+                                  {/* Header with Title and Reorder Controls */}
+                                  <div className="flex items-center justify-between pb-2 border-b border-[var(--border-soft)] text-xs">
+                                    <div className="flex items-center gap-2.5 min-w-0">
+                                      <span className="w-5 h-5 rounded-md bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center font-mono text-[10px] text-[var(--muted)] shrink-0">
+                                        {index + 1}
+                                      </span>
+                                      <span className="font-bold text-[var(--foreground)] capitalize flex items-center gap-1.5 truncate">
+                                        {block.type === "video" && "🎥 Video Lecture Walkthrough"}
+                                        {block.type === "rich_text" && "📄 Rich Text / Article"}
+                                        {block.type === "image" && "🖼️ Inline Image & Caption"}
+                                        {block.type === "diagram" && "📊 Architecture Diagram & Flowchart"}
+                                        {block.type === "code" && "💻 Interactive Code Snippet"}
+                                        {block.type === "callout" && "💡 Callout Highlight"}
+                                        {block.type === "quiz" && "❓ Checkpoint Knowledge Check"}
+                                        {block.type === "checklist" && "📋 Action Checklist"}
+                                        {block.type === "resources" && "📦 Downloadable Files"}
+                                      </span>
+                                    </div>
+
+                                    <div className="flex items-center gap-1 shrink-0">
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleMoveBlock(block.id, "up", mod.id, modActiveLesson.id)
+                                        }
+                                        disabled={index === 0}
+                                        className="p-1 rounded text-xs text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30"
+                                        title="Move Up"
+                                      >
+                                        ▲
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleMoveBlock(block.id, "down", mod.id, modActiveLesson.id)
+                                        }
+                                        disabled={index === modActiveLesson.blocks.length - 1}
+                                        className="p-1 rounded text-xs text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30"
+                                        title="Move Down"
+                                      >
+                                        ▼
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleDeleteBlock(block.id, mod.id, modActiveLesson.id)
+                                        }
+                                        className="p-1 rounded text-xs text-rose-500 hover:text-rose-700"
+                                        title="Delete Block"
+                                      >
+                                        ✕
+                                      </button>
+                                    </div>
+                                  </div>
+
+                                  {/* Block-specific Editors */}
+                                  {/* 1. Video Block */}
+                                  {block.type === "video" && (
+                                    <div className="space-y-3 text-xs">
+                                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                        <div className="sm:col-span-2 space-y-1">
+                                          <label className="block text-[11px] font-semibold text-[var(--muted)]">
+                                            Video Embed URL (YouTube, Vimeo, MP4 stream)
+                                          </label>
+                                          <input
+                                            type="text"
+                                            value={block.videoUrl || ""}
+                                            onChange={(e) =>
+                                              handleUpdateBlock(
+                                                block.id,
+                                                { videoUrl: e.target.value },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              )
+                                            }
+                                            placeholder="https://www.youtube-nocookie.com/embed/..."
+                                            className="w-full p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] font-mono text-xs"
+                                          />
+                                        </div>
+                                        <div className="space-y-1">
+                                          <label className="block text-[11px] font-semibold text-[var(--muted)]">
+                                            Duration
+                                          </label>
+                                          <input
+                                            type="text"
+                                            value={block.videoDuration || ""}
+                                            onChange={(e) =>
+                                              handleUpdateBlock(
+                                                block.id,
+                                                { videoDuration: e.target.value },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              )
+                                            }
+                                            placeholder="e.g. 15:30"
+                                            className="w-full p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs"
+                                          />
+                                        </div>
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* 2. Rich Text Block */}
+                                  {block.type === "rich_text" && (
+                                    <div className="space-y-2 text-xs">
+                                      <label className="block text-[11px] font-semibold text-[var(--muted)]">
+                                        Article Content & Explanations (Supports Markdown paragraphs & bullet lists)
+                                      </label>
+                                      <textarea
+                                        value={block.content || ""}
+                                        onChange={(e) =>
+                                          handleUpdateBlock(
+                                            block.id,
+                                            { content: e.target.value },
+                                            mod.id,
+                                            modActiveLesson.id
+                                          )
+                                        }
+                                        rows={4}
+                                        placeholder="Type comprehensive explanations, theoretical principles, step-by-step algorithms..."
+                                        className="w-full p-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] resize-y leading-relaxed font-sans"
+                                      />
+                                    </div>
+                                  )}
+
+                                  {/* 3. Inline Image Block */}
+                                  {block.type === "image" && (
+                                    <div className="space-y-3 text-xs">
+                                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div className="space-y-1">
+                                          <label className="block text-[11px] font-semibold text-[var(--muted)]">
+                                            Image URL
+                                          </label>
+                                          <input
+                                            type="text"
+                                            value={block.imageUrl || ""}
+                                            onChange={(e) =>
+                                              handleUpdateBlock(
+                                                block.id,
+                                                { imageUrl: e.target.value },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              )
+                                            }
+                                            placeholder="https://images.unsplash.com/..."
+                                            className="w-full p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]"
+                                          />
+                                        </div>
+                                        <div className="space-y-1">
+                                          <label className="block text-[11px] font-semibold text-[var(--muted)]">
+                                            Caption / Alt Text
+                                          </label>
+                                          <input
+                                            type="text"
+                                            value={block.imageCaption || ""}
+                                            onChange={(e) =>
+                                              handleUpdateBlock(
+                                                block.id,
+                                                { imageCaption: e.target.value },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              )
+                                            }
+                                            placeholder="Figure 1.1: Architecture diagram"
+                                            className="w-full p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]"
+                                          />
+                                        </div>
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* 4. Diagram Block */}
+                                  {block.type === "diagram" && (
+                                    <div className="space-y-3 text-xs">
+                                      <div className="flex items-center justify-between">
+                                        <label className="text-[11px] font-semibold text-[var(--muted)]">
+                                          Flowchart Connections ([Node A] -&gt; [Node B])
+                                        </label>
+                                        <div className="flex items-center gap-2">
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              handleUpdateBlock(
+                                                block.id,
+                                                {
+                                                  diagramCode:
+                                                    "[Client] -> [API Gateway]\n[API Gateway] -> [Microservices]\n[Microservices] -> [Database]",
+                                                },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              )
+                                            }
+                                            className="text-[10px] text-cyan-500 font-bold hover:underline"
+                                          >
+                                            Preset 1
+                                          </button>
+                                          <span>•</span>
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              handleUpdateBlock(
+                                                block.id,
+                                                {
+                                                  diagramCode:
+                                                    "[Stream Input] -> [Kafka Topic]\n[Kafka Topic] -> [Worker Workers]\n[Worker Workers] -> [Analytics Sink]",
+                                                },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              )
+                                            }
+                                            className="text-[10px] text-cyan-500 font-bold hover:underline"
+                                          >
+                                            Preset 2
+                                          </button>
+                                        </div>
+                                      </div>
+
+                                      <textarea
+                                        value={block.diagramCode || ""}
+                                        onChange={(e) =>
+                                          handleUpdateBlock(
+                                            block.id,
+                                            { diagramCode: e.target.value },
+                                            mod.id,
+                                            modActiveLesson.id
+                                          )
+                                        }
+                                        rows={3}
+                                        placeholder="[Node A] -> [Node B]&#10;[Node B] -> [Node C]"
+                                        className="w-full p-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] font-mono text-xs text-cyan-600 dark:text-cyan-400 focus:outline-none focus:border-[var(--accent)]"
+                                      />
+
+                                      {/* Live SVG Visual Preview in editor */}
+                                      <div>{renderFlowchartVisual(block.diagramCode)}</div>
+                                    </div>
+                                  )}
+
+                                  {/* 5. Code Block */}
+                                  {block.type === "code" && (
+                                    <div className="space-y-3 text-xs">
+                                      <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-2">
+                                          <span className="text-[11px] font-semibold text-[var(--muted)]">
+                                            Language:
+                                          </span>
+                                          <select
+                                            value={block.codeLanguage || "typescript"}
+                                            onChange={(e) =>
+                                              handleUpdateBlock(
+                                                block.id,
+                                                { codeLanguage: e.target.value },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              )
+                                            }
+                                            className="p-1 rounded bg-[var(--surface)] border border-[var(--border)] text-xs font-mono font-bold"
+                                          >
+                                            <option value="typescript">TypeScript</option>
+                                            <option value="python">Python</option>
+                                            <option value="go">Go</option>
+                                            <option value="rust">Rust</option>
+                                            <option value="cpp">C++</option>
+                                            <option value="sql">SQL</option>
+                                            <option value="bash">Bash</option>
+                                          </select>
+                                        </div>
+                                      </div>
+
+                                      <textarea
+                                        value={block.codeSnippet || ""}
+                                        onChange={(e) =>
+                                          handleUpdateBlock(
+                                            block.id,
+                                            { codeSnippet: e.target.value },
+                                            mod.id,
+                                            modActiveLesson.id
+                                          )
+                                        }
+                                        rows={4}
+                                        placeholder="// Write sample starter code here..."
+                                        className="w-full p-3 rounded-xl bg-slate-950 text-emerald-400 border border-slate-800 font-mono text-xs focus:outline-none focus:border-[var(--accent)]"
+                                      />
+                                    </div>
+                                  )}
+
+                                  {/* 6. Callout Block */}
+                                  {block.type === "callout" && (
+                                    <div className="space-y-3 text-xs">
+                                      <div className="flex items-center gap-2 flex-wrap">
+                                        <span className="text-[11px] font-semibold text-[var(--muted)]">Tone:</span>
+                                        {(["tip", "warning", "info", "success", "protip"] as const).map((tone) => (
+                                          <button
+                                            key={tone}
+                                            type="button"
+                                            onClick={() =>
+                                              handleUpdateBlock(
+                                                block.id,
+                                                { calloutTone: tone },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              )
+                                            }
+                                            className={`px-2.5 py-1 rounded-lg text-xs capitalize font-bold border transition-all ${
+                                              block.calloutTone === tone
+                                                ? "bg-[var(--accent)] text-white border-transparent"
+                                                : "bg-[var(--surface)] text-[var(--muted)] border-[var(--border)]"
+                                            }`}
+                                          >
+                                            {tone}
+                                          </button>
+                                        ))}
+                                      </div>
+                                      <input
+                                        type="text"
+                                        value={block.calloutMessage || ""}
+                                        onChange={(e) =>
+                                          handleUpdateBlock(
+                                            block.id,
+                                            { calloutMessage: e.target.value },
+                                            mod.id,
+                                            modActiveLesson.id
+                                          )
+                                        }
+                                        placeholder="Highlight critical takeaway or gotcha..."
+                                        className="w-full p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs"
+                                      />
+                                    </div>
+                                  )}
+
+                                  {/* 7. Quiz Block */}
+                                  {block.type === "quiz" && (
+                                    <div className="space-y-3 text-xs">
+                                      <div className="space-y-1">
+                                        <label className="block text-[11px] font-semibold text-[var(--muted)]">
+                                          Question
+                                        </label>
+                                        <input
+                                          type="text"
+                                          value={block.quizQuestion || ""}
+                                          onChange={(e) =>
+                                            handleUpdateBlock(
+                                              block.id,
+                                              { quizQuestion: e.target.value },
+                                              mod.id,
+                                              modActiveLesson.id
+                                            )
+                                          }
+                                          placeholder="e.g. Which layer manages TCP connection pooling?"
+                                          className="w-full p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] font-bold text-xs"
+                                        />
+                                      </div>
+
+                                      <div className="space-y-1.5">
+                                        <label className="block text-[11px] font-semibold text-[var(--muted)]">
+                                          Choices (Select correct answer radio)
+                                        </label>
+                                        {(block.quizOptions || ["", "", "", ""]).map((opt, optIdx) => (
+                                          <div key={optIdx} className="flex items-center gap-2">
+                                            <input
+                                              type="radio"
+                                              name={`qz-ans-${block.id}`}
+                                              checked={(block.quizCorrectIndex ?? 0) === optIdx}
+                                              onChange={() =>
+                                                handleUpdateBlock(
+                                                  block.id,
+                                                  { quizCorrectIndex: optIdx },
+                                                  mod.id,
+                                                  modActiveLesson.id
+                                                )
+                                              }
+                                              className="w-4 h-4 text-[var(--accent)] cursor-pointer"
+                                            />
+                                            <input
+                                              type="text"
+                                              value={opt}
+                                              onChange={(e) => {
+                                                const copy = [...(block.quizOptions || ["", "", "", ""])];
+                                                copy[optIdx] = e.target.value;
+                                                handleUpdateBlock(
+                                                  block.id,
+                                                  { quizOptions: copy },
+                                                  mod.id,
+                                                  modActiveLesson.id
+                                                );
+                                              }}
+                                              placeholder={`Option ${optIdx + 1}`}
+                                              className="flex-1 p-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs"
+                                            />
+                                          </div>
+                                        ))}
+                                      </div>
+
+                                      <div className="space-y-1">
+                                        <label className="block text-[11px] font-semibold text-[var(--muted)]">
+                                          Explanation for Students
+                                        </label>
+                                        <input
+                                          type="text"
+                                          value={block.quizExplanation || ""}
+                                          onChange={(e) =>
+                                            handleUpdateBlock(
+                                              block.id,
+                                              { quizExplanation: e.target.value },
+                                              mod.id,
+                                              modActiveLesson.id
+                                            )
+                                          }
+                                          placeholder="Why this answer is correct..."
+                                          className="w-full p-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs"
+                                        />
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* 8. Checklist Block */}
+                                  {block.type === "checklist" && (
+                                    <div className="space-y-2 text-xs">
+                                      <label className="block text-[11px] font-semibold text-[var(--muted)]">
+                                        Action Checklist Items
+                                      </label>
+                                      <div className="space-y-2">
+                                        {(block.checklistItems || []).map((item, cIdx) => (
+                                          <div key={item.id} className="flex items-center gap-2">
+                                            <input
+                                              type="text"
+                                              value={item.text}
+                                              onChange={(e) => {
+                                                const copy = [...(block.checklistItems || [])];
+                                                copy[cIdx] = { ...copy[cIdx], text: e.target.value };
+                                                handleUpdateBlock(
+                                                  block.id,
+                                                  { checklistItems: copy },
+                                                  mod.id,
+                                                  modActiveLesson.id
+                                                );
+                                              }}
+                                              className="flex-1 p-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs"
+                                            />
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                const copy = (block.checklistItems || []).filter(
+                                                  (_, idx) => idx !== cIdx
+                                                );
+                                                handleUpdateBlock(
+                                                  block.id,
+                                                  { checklistItems: copy },
+                                                  mod.id,
+                                                  modActiveLesson.id
+                                                );
+                                              }}
+                                              className="text-xs text-rose-500 hover:text-rose-700 px-1"
+                                            >
+                                              ✕
+                                            </button>
+                                          </div>
+                                        ))}
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            const copy = [
+                                              ...(block.checklistItems || []),
+                                              {
+                                                id: `chk-${Date.now()}`,
+                                                text: "New action item...",
+                                                done: false,
+                                              },
+                                            ];
+                                            handleUpdateBlock(
+                                              block.id,
+                                              { checklistItems: copy },
+                                              mod.id,
+                                              modActiveLesson.id
+                                            );
+                                          }}
+                                          className="text-[11px] text-[var(--accent)] font-bold hover:underline"
+                                        >
+                                          + Add Item
+                                        </button>
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              ))
+                            )}
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
-                ))
-              )}
+                );
+              })}
+
+              <button
+                type="button"
+                onClick={handleAddModule}
+                className="w-full py-3 rounded-2xl border-2 border-dashed border-[var(--border)] hover:border-[var(--accent)] text-xs font-bold text-[var(--accent)] bg-[var(--surface-soft)]/50 hover:bg-[var(--surface-soft)] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <span>+</span> Add New Module
+              </button>
             </div>
           </div>
         </div>

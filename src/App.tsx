@@ -11,49 +11,64 @@ import HeroInteractiveGraph from "./app/components/HeroInteractiveGraph";
 import AlumniMarquee from "./app/components/AlumniMarquee";
 import CourseCard from "./app/courses/CourseCard";
 import CoursePreviewModal from "./app/courses/CoursePreviewModal";
+import AstraLogoMark from "./app/components/AstraLogoMark";
 
 type IconName =
   | "arrow"
+  | "award"
   | "bolt"
+  | "book"
   | "chart"
   | "check"
   | "chevron"
   | "clock"
   | "code"
+  | "file"
   | "globe"
+  | "graduation"
   | "grid"
   | "layers"
   | "lock"
   | "moon"
+  | "pencil"
   | "play"
   | "plus"
   | "sparkles"
   | "sun"
-  | "users";
+  | "trophy"
+  | "users"
+  | "wrench";
 
 const iconPaths: Record<IconName, ReactNode> = {
   arrow: <><path d="M5 12h14M13 6l6 6-6 6" /></>,
+  award: <><circle cx="12" cy="8" r="5" /><path d="M9 12.8 7.5 21l4.5-2.5L16.5 21 15 12.8" /></>,
   bolt: <path d="m13 2-8 11h7l-1 9 8-12h-7l1-8Z" />,
+  book: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" /></>,
   chart: <><path d="M4 19V9m6 10V5m6 14v-7m4 7H2" /></>,
   check: <path d="m5 12 4 4L19 6" />,
   chevron: <path d="m8 10 4 4 4-4" />,
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   code: <><path d="m8 9-3 3 3 3m8-6 3 3-3 3m-3-8-2 10" /></>,
+  file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6M8 13h8M8 17h5" /></>,
   globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" /></>,
+  graduation: <><path d="m2 10 10-5 10 5-10 5-10-5Z" /><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" /></>,
   grid: <><rect x="3" y="3" width="7" height="7" rx="2" /><rect x="14" y="3" width="7" height="7" rx="2" /><rect x="3" y="14" width="7" height="7" rx="2" /><rect x="14" y="14" width="7" height="7" rx="2" /></>,
   layers: <><path d="m12 3-9 5 9 5 9-5-9-5Z" /><path d="m3 12 9 5 9-5M3 16l9 5 9-5" /></>,
   lock: <><rect x="4" y="10" width="16" height="11" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>,
   moon: <path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z" />,
+  pencil: <><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></>,
   play: <path d="m9 7 8 5-8 5V7Z" />,
   plus: <path d="M12 5v14M5 12h14" />,
   sparkles: <><path d="m12 3 1.3 3.7L17 8l-3.7 1.3L12 13l-1.3-3.7L7 8l3.7-1.3L12 3Z" /><path d="m19 14 .7 2.3L22 17l-2.3.7L19 20l-.7-2.3L16 17l2.3-.7L19 14ZM5 14l.7 1.3L7 16l-1.3.7L5 18l-.7-1.3L3 16l1.3-.7L5 14Z" /></>,
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
+  trophy: <><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M6 4h12v6a6 6 0 0 1-12 0V4Z" /><path d="M12 16v4M8 20h8" /></>,
   users: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" /></>,
+  wrench: <path d="M14.7 6.3a4.5 4.5 0 0 0-6 6l-5.4 5.4a1.5 1.5 0 0 0 2.1 2.1l5.4-5.4a4.5 4.5 0 0 0 6-6l-2.3 2.3-2.1-2.1 2.3-2.3Z" />,
 };
 
-export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
+export function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 block" aria-hidden="true">
       {iconPaths[name]}
     </svg>
   );
@@ -286,7 +301,7 @@ const pricing = [
 export function Logo() {
   return (
     <div className="logo" aria-label="Astra Academy">
-      <span className="logo-mark"><span /></span>
+      <AstraLogoMark size={36} />
       <span>Astra Academy</span>
     </div>
   );
@@ -295,6 +310,7 @@ export function Logo() {
 export function SiteNav() {
   const { user, isLoggedIn, logout, switchRole } = useAuth();
   const { courses } = useCourses();
+  const { dark, setDark } = useTheme();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -321,15 +337,15 @@ export function SiteNav() {
                 <div className="mega-menu">
                   <div className="mega-main">
                     <span className="mega-label">Explore Domains</span>
-                    <Link to="/courses?category=ai"><i><Icon name="sparkles" /></i><span><b>AI & Machine Learning</b><small>Autonomous Agents, RAG & LLMs</small></span></Link>
-                    <Link to="/courses?category=fullstack"><i><Icon name="code" /></i><span><b>Full-Stack & Systems</b><small>React 19, Next.js & Distributed DBs</small></span></Link>
-                    <Link to="/courses?category=security"><i><Icon name="lock" /></i><span><b>Cybersecurity & Zero Trust</b><small>Offensive Security & Rust Systems</small></span></Link>
-                    <Link to="/courses?category=devops"><i><Icon name="grid" /></i><span><b>DevOps & Cloud</b><small>Kubernetes, Docker & GitOps</small></span></Link>
+                    <Link to="/courses?category=ai"><i><Icon name="sparkles" size={16} /></i><span><b>AI & Machine Learning</b><small>Autonomous Agents, RAG & LLMs</small></span></Link>
+                    <Link to="/courses?category=fullstack"><i><Icon name="code" size={16} /></i><span><b>Full-Stack & Systems</b><small>React 19, Next.js & Distributed DBs</small></span></Link>
+                    <Link to="/courses?category=security"><i><Icon name="lock" size={16} /></i><span><b>Cybersecurity & Zero Trust</b><small>Offensive Security & Rust Systems</small></span></Link>
+                    <Link to="/courses?category=devops"><i><Icon name="grid" size={16} /></i><span><b>DevOps & Cloud</b><small>Kubernetes, Docker & GitOps</small></span></Link>
                   </div>
                   <div className="mega-aside">
                     <span className="mega-label">Featured Masterclass</span>
                     <div className="mega-feature">
-                      <span><Icon name="sparkles" /></span>
+                      <span><Icon name="sparkles" size={16} /></span>
                       <b>AI Agents & Multi-Agent Graphs 2026</b>
                       <p>Master LangGraph, vector search, and tool execution.</p>
                       <Link to="/courses?category=ai">Explore Catalog <Icon name="arrow" size={14} /></Link>
@@ -343,10 +359,10 @@ export function SiteNav() {
                 <div className="mega-menu solutions-menu">
                   <div className="mega-main">
                     <span className="mega-label">Hands-on Practice</span>
-                    <Link to="/dsa-sheet"><i><Icon name="layers" /></i><span><b>DSA Problem Sheets</b><small>Pattern-wise, Last Minute 100 & SBC Sheet</small></span></Link>
-                    <Link to="/contests"><i><Icon name="bolt" /></i><span><b>Contest Arena & Daily Quizzes</b><small>Timed challenges & 1v1 Battle Mode</small></span></Link>
-                    <Link to="/verify"><i><Icon name="check" /></i><span><b>Credential Verification</b><small>Public verified certificates & LinkedIn badge</small></span></Link>
-                    <Link to="/courses"><i><Icon name="chart" /></i><span><b>Full Catalog</b><small>All 50+ interactive courses</small></span></Link>
+                    <Link to="/dsa-sheet"><i><Icon name="layers" size={16} /></i><span><b>DSA Problem Sheets</b><small>Pattern-wise, Last Minute 100 & SBC Sheet</small></span></Link>
+                    <Link to="/contests"><i><Icon name="bolt" size={16} /></i><span><b>Contest Arena & Daily Quizzes</b><small>Timed challenges & 1v1 Battle Mode</small></span></Link>
+                    <Link to="/verify"><i><Icon name="check" size={16} /></i><span><b>Credential Verification</b><small>Public verified certificates & LinkedIn badge</small></span></Link>
+                    <Link to="/courses"><i><Icon name="chart" size={16} /></i><span><b>Full Catalog</b><small>All 50+ interactive courses</small></span></Link>
                   </div>
                   <div className="mega-links">
                     <span className="mega-label">Highlights</span>
@@ -358,28 +374,42 @@ export function SiteNav() {
               </div>
 
               <Link to="/courses">Courses</Link>
-              <Link to="/dsa-sheet" className="flex items-center gap-1 font-semibold text-[var(--accent)]">
-                <span>🧠</span> DSA Sheet
+              <Link to="/dsa-sheet" className="flex items-center gap-1.5 font-semibold text-[var(--accent)]">
+                <Icon name="layers" size={16} /> DSA Sheet
               </Link>
-              <Link to="/contests" className="flex items-center gap-1">
-                <span>⚡</span> Arena
+              <Link to="/contests" className="flex items-center gap-1.5">
+                <Icon name="bolt" size={16} /> Arena
               </Link>
               <Link to="/pricing">Pricing</Link>
             </>
           ) : effectiveUser?.role === "admin" ? (
             <>
-              <Link to="/admin" className="font-bold text-[var(--accent)]">🛠️ Creator Studio</Link>
-              <Link to="/dsa-sheet" className="flex items-center gap-1 font-semibold"><span>🧠</span> DSA Sheet</Link>
-              <Link to="/contests">⚡ Arena</Link>
+              <Link to="/admin" className="flex items-center gap-1.5 font-bold text-[var(--accent)]">
+                <Icon name="wrench" size={16} /> Creator Studio
+              </Link>
+              <Link to="/dsa-sheet" className="flex items-center gap-1.5 font-semibold">
+                <Icon name="layers" size={16} /> DSA Sheet
+              </Link>
+              <Link to="/contests" className="flex items-center gap-1.5">
+                <Icon name="bolt" size={16} /> Arena
+              </Link>
               <Link to="/courses">Catalog</Link>
               <Link to="/dashboard">Student View</Link>
             </>
           ) : (
             <>
-              <Link to="/dashboard" className="font-bold text-[var(--accent)]">🎓 My Learning</Link>
-              <Link to="/dsa-sheet" className="flex items-center gap-1 font-semibold text-[var(--accent)]"><span>🧠</span> DSA Sheet</Link>
-              <Link to="/contests">⚡ Arena</Link>
-              <Link to="/notes">📑 Notes</Link>
+              <Link to="/dashboard" className="flex items-center gap-1.5 font-bold text-[var(--accent)]">
+                <Icon name="graduation" size={16} /> My Learning
+              </Link>
+              <Link to="/dsa-sheet" className="flex items-center gap-1.5 font-semibold text-[var(--accent)]">
+                <Icon name="layers" size={16} /> DSA Sheet
+              </Link>
+              <Link to="/contests" className="flex items-center gap-1.5">
+                <Icon name="bolt" size={16} /> Arena
+              </Link>
+              <Link to="/notes" className="flex items-center gap-1.5">
+                <Icon name="file" size={16} /> Notes
+              </Link>
               <Link to="/courses">Catalog</Link>
             </>
           )}
@@ -387,6 +417,16 @@ export function SiteNav() {
 
         {/* Navigation Actions */}
         <div className="nav-actions">
+          <button
+            type="button"
+            onClick={() => setDark(!dark)}
+            className="theme-icon-btn"
+            aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+            title={dark ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            <Icon name={dark ? "sun" : "moon"} size={16} />
+          </button>
+
           {!effectiveIsLoggedIn ? (
             <>
               <button className="button button-sm" onClick={() => navigate("/signup")}>Enroll Free <Icon name="arrow" size={15} /></button>
@@ -403,7 +443,7 @@ export function SiteNav() {
                 <span className="text-xs font-bold hidden sm:inline-block truncate max-w-[120px]">
                   {effectiveUser?.name}
                 </span>
-                <Icon name="chevron" size={13} />
+                <Icon name="chevron" size={14} />
               </button>
 
               {/* Profile Dropdown */}
@@ -428,35 +468,35 @@ export function SiteNav() {
                         onClick={() => setProfileOpen(false)}
                         className="flex items-center gap-2 p-2 rounded-xl hover:bg-[var(--surface-soft)] font-semibold text-[var(--foreground)] transition-colors"
                       >
-                        <span>✏️</span> Dynamic Course Studio
+                        <Icon name="pencil" size={16} /> Dynamic Course Studio
                       </Link>
                       <Link
                         to="/admin?tab=courses"
                         onClick={() => setProfileOpen(false)}
                         className="flex items-center gap-2 p-2 rounded-xl hover:bg-[var(--surface-soft)] font-semibold text-[var(--foreground)] transition-colors"
                       >
-                        <span>📚</span> Manage Catalog ({courses.length})
+                        <Icon name="book" size={16} /> Manage Catalog ({courses.length})
                       </Link>
                       <Link
                         to="/admin?tab=students"
                         onClick={() => setProfileOpen(false)}
                         className="flex items-center gap-2 p-2 rounded-xl hover:bg-[var(--surface-soft)] font-semibold text-[var(--foreground)] transition-colors"
                       >
-                        <span>👥</span> Manage All Students
+                        <Icon name="users" size={16} /> Manage All Students
                       </Link>
                       <Link
                         to="/admin?tab=analytics"
                         onClick={() => setProfileOpen(false)}
                         className="flex items-center gap-2 p-2 rounded-xl hover:bg-[var(--surface-soft)] font-semibold text-[var(--foreground)] transition-colors"
                       >
-                        <span>📊</span> Customizable Analytics Dashboard
+                        <Icon name="chart" size={16} /> Customizable Analytics Dashboard
                       </Link>
                       <Link
                         to="/admin?tab=hackathons"
                         onClick={() => setProfileOpen(false)}
                         className="flex items-center gap-2 p-2 rounded-xl hover:bg-[var(--surface-soft)] font-semibold text-[var(--foreground)] transition-colors"
                       >
-                        <span>🏆</span> Hackathons &amp; Arenas
+                        <Icon name="trophy" size={16} /> Hackathons &amp; Arenas
                       </Link>
                     </div>
                   ) : null}
@@ -468,14 +508,14 @@ export function SiteNav() {
                       onClick={() => setProfileOpen(false)}
                       className="flex items-center gap-2 p-2 rounded-xl hover:bg-[var(--surface-soft)] font-semibold text-[var(--foreground)]"
                     >
-                      <span>📑</span> Saved Notes &amp; Flashcards
+                      <Icon name="file" size={16} /> Saved Notes &amp; Flashcards
                     </Link>
                     <Link
                       to="/verify"
                       onClick={() => setProfileOpen(false)}
                       className="flex items-center gap-2 p-2 rounded-xl hover:bg-[var(--surface-soft)] font-semibold text-[var(--foreground)]"
                     >
-                      <span>📜</span> Verified Credentials
+                      <Icon name="award" size={16} /> Verified Credentials
                     </Link>
                   </div>
 
@@ -488,7 +528,7 @@ export function SiteNav() {
                       }}
                       className="w-full text-left flex items-center gap-2 p-2 rounded-xl hover:bg-[var(--surface-soft)] text-blue-600 dark:text-blue-400 font-semibold"
                     >
-                      <span>👑</span> Switch to Admin Creator View
+                      <Icon name="wrench" size={16} /> Switch to Admin Creator View
                     </button>
                   )}
 
@@ -517,7 +557,6 @@ export function SiteNav() {
 }
 
 export function SiteFooter() {
-  const { dark, setDark } = useTheme();
   const [subscribed, setSubscribed] = useState(false);
   const [email, setEmail] = useState("");
 
@@ -716,15 +755,6 @@ export function SiteFooter() {
               💬
             </a>
           </div>
-
-          {/* Theme Selector Pill */}
-          <button
-            onClick={() => setDark(!dark)}
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--surface-soft)] border border-[var(--border-soft)] hover:border-[var(--accent)] text-xs font-bold text-[var(--text)] transition-all"
-          >
-            <Icon name={dark ? "moon" : "sun"} size={13} />
-            <span>{dark ? "Dark Mode" : "Light Mode"}</span>
-          </button>
         </div>
       </div>
     </footer>

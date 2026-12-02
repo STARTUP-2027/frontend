@@ -8,7 +8,9 @@ export const metadata: Metadata = {
   description:
     "Dynamic multi-modal course authoring, 620+ pattern DSA sheets, autonomous agent pipelines, and contest arenas.",
   icons: {
-    icon: "/favicon.ico",
+    icon: "/favicon.svg",
+    shortcut: "/favicon.svg",
+    apple: "/favicon.svg",
   },
 };
 

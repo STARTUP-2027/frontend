@@ -896,9 +896,12 @@ export default function AstraPlatformWidget() {
                 <button
                   onClick={() => setIsOpen(false)}
                   title="Close"
-                  className="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center text-xs transition-colors cursor-pointer"
+                  aria-label="Close"
+                  className="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer"
                 >
-                  ✕
+                  <svg className="w-4 h-4 stroke-current fill-none" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 6l12 12M18 6L6 18" />
+                  </svg>
                 </button>
               </div>
             </div>
@@ -1068,9 +1071,9 @@ export default function AstraPlatformWidget() {
                     <button
                       key={opt.id}
                       onClick={() => handleSendMessage(opt.prompt)}
-                      className="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 shadow-2xs hover:shadow-xs transition-all flex items-center gap-1 cursor-pointer shrink-0"
+                      className="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 shadow-2xs hover:shadow-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
                     >
-                      <span className="text-xs">{opt.icon}</span>
+                      <span className="w-4 h-4 inline-flex items-center justify-center shrink-0 text-xs leading-none">{opt.icon}</span>
                       <span>{opt.label}</span>
                     </button>
                   ))}
@@ -1082,9 +1085,9 @@ export default function AstraPlatformWidget() {
                     <button
                       key={opt.id}
                       onClick={() => handleSendMessage(opt.prompt)}
-                      className="px-3.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 shadow-2xs hover:shadow-xs transition-all flex items-center gap-1 cursor-pointer shrink-0"
+                      className="px-3.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 shadow-2xs hover:shadow-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
                     >
-                      <span className="text-xs">{opt.icon}</span>
+                      <span className="w-4 h-4 inline-flex items-center justify-center shrink-0 text-xs leading-none">{opt.icon}</span>
                       <span>{opt.label}</span>
                     </button>
                   ))}
@@ -1148,7 +1151,7 @@ export default function AstraPlatformWidget() {
                 className="w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-xs active:scale-95 cursor-pointer shrink-0"
                 title="Send Message"
               >
-                <svg className="w-3.5 h-3.5 fill-none stroke-current stroke-2.5" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 fill-none stroke-current stroke-2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>
               </button>
@@ -1156,7 +1159,7 @@ export default function AstraPlatformWidget() {
 
             {/* Exact Footer Note matching screenshot */}
             <div className="flex items-center justify-center gap-1 pt-2 text-[10px] text-slate-400 font-medium">
-              <svg className="w-3 h-3 text-blue-500 fill-current" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-blue-500 fill-current shrink-0" viewBox="0 0 24 24">
                 <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z" />
               </svg>
               <span>Your data is safe with us</span>
