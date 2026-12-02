@@ -5,11 +5,12 @@ import { Link, useNavigate } from "react-router";
 import { SiteFooter, SiteNav } from "../App";
 import { useTheme } from "./theme";
 import { useAuth } from "./context/AuthContext";
+import AstraLogoMark from "./components/AstraLogoMark";
 
 function Mark() {
   return (
     <Link to="/" className="page-logo">
-      <span className="page-logo-mark"><i /></span>
+      <AstraLogoMark size={32} />
       <b>Astra Academy</b>
     </Link>
   );
