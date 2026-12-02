@@ -341,6 +341,10 @@ export function SiteNav() {
                     <Link to="/courses?category=fullstack"><i><Icon name="code" size={16} /></i><span><b>Full-Stack & Systems</b><small>React 19, Next.js & Distributed DBs</small></span></Link>
                     <Link to="/courses?category=security"><i><Icon name="lock" size={16} /></i><span><b>Cybersecurity & Zero Trust</b><small>Offensive Security & Rust Systems</small></span></Link>
                     <Link to="/courses?category=devops"><i><Icon name="grid" size={16} /></i><span><b>DevOps & Cloud</b><small>Kubernetes, Docker & GitOps</small></span></Link>
+                    <Link to="/courses" className="mega-main-footer">
+                      <span>Browse all 50+ engineering masterclasses</span>
+                      <Icon name="arrow" size={14} />
+                    </Link>
                   </div>
                   <div className="mega-aside">
                     <span className="mega-label">Featured Masterclass</span>
@@ -352,7 +356,7 @@ export function SiteNav() {
                       <b>AI Agents &amp; Multi-Agent Graphs</b>
                       <p>Master LangGraph, vector search, and production tool execution.</p>
                       <div className="mega-feature-meta">
-                        <span>14 Hours</span>
+                        <span>14h</span>
                         <span>24 Lessons</span>
                         <span>Certificate</span>
                       </div>
@@ -371,6 +375,10 @@ export function SiteNav() {
                     <Link to="/contests"><i><Icon name="bolt" size={16} /></i><span><b>Contest Arena & Daily Quizzes</b><small>Timed challenges & 1v1 Battle Mode</small></span></Link>
                     <Link to="/verify"><i><Icon name="check" size={16} /></i><span><b>Credential Verification</b><small>Public verified certificates & LinkedIn badge</small></span></Link>
                     <Link to="/courses"><i><Icon name="chart" size={16} /></i><span><b>Full Catalog</b><small>All 50+ interactive courses</small></span></Link>
+                    <Link to="/notes" className="mega-main-footer">
+                      <span>Open Saved Notes &amp; Flashcards</span>
+                      <Icon name="arrow" size={14} />
+                    </Link>
                   </div>
                   <div className="mega-links">
                     <span className="mega-label">Highlights</span>
