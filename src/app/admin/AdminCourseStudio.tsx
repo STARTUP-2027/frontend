@@ -2518,7 +2518,7 @@ export default function AdminCourseStudio({
                   {/* Body Content */}
                   <div className="p-4 space-y-1.5 flex-1 flex flex-col justify-between">
                     <div>
-                      <h4 className="text-base font-bold text-[var(--foreground)] group-hover:text-blue-600 transition-colors">
+                      <h4 className="text-base font-bold text-[var(--foreground)] group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                         {tpl.title}
                       </h4>
                       <p className="text-xs text-[var(--muted)] leading-relaxed line-clamp-2 mt-1">

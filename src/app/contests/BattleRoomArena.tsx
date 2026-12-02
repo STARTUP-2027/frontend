@@ -983,7 +983,7 @@ export default function BattleRoomArena({ initialRoomCode, onExit }: BattleRoomP
                   </div>
                   <div className="w-full h-2 rounded-full bg-[var(--surface-soft)] overflow-hidden">
                     <div
-                      className="h-full bg-slate-500 transition-all duration-500"
+                      className="h-full bg-slate-500 dark:bg-slate-400 transition-all duration-500"
                       style={{ width: `${(opponentTestsPassed / activeProblem.testCases.length) * 100}%` }}
                     />
                   </div>

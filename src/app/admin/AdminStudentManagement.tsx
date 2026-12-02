@@ -763,8 +763,8 @@ export default function AdminStudentManagement() {
                       onClick={() => handleToggleStudentStatus(selectedStudent.id)}
                       className={`w-full text-xs font-bold p-2 rounded-lg border transition-all text-center ${
                         selectedStudent.status === "active"
-                          ? "bg-rose-500/10 text-rose-600 border-rose-500/30 hover:bg-rose-500/20"
-                          : "bg-emerald-500/10 text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/20"
+                          ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/20"
+                          : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20"
                       }`}
                     >
                       {selectedStudent.status === "active" ? "Suspend Account" : "Re-activate Account"}
