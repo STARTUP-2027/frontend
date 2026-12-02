@@ -1942,7 +1942,9 @@ export default function AdminCourseStudio({
   // Module and Lesson actions
   const handleAddModule = () => {
     if (!courseDraft) return;
-    const newModId = `mod-${Date.now().toString().slice(-4)}`;
+    const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const newModId = `mod-${suffix}`;
+    const newLesId = `les-${suffix}-1`;
     const newMod: StudioModule = {
       id: newModId,
       title: `Module ${courseDraft.modules.length + 1}: Practical Applications`,
@@ -1951,14 +1953,14 @@ export default function AdminCourseStudio({
       unlockMode: "immediate",
       lessons: [
         {
-          id: `les-${newModId}-1`,
+          id: newLesId,
           title: "Topic 1: Architectural Foundations",
           duration: "20 min",
           format: "hybrid",
           freePreview: true,
           blocks: [
             {
-              id: `blk-init-${newModId}`,
+              id: `blk-init-${suffix}`,
               type: "rich_text",
               title: "Module Objectives",
               content: "Describe what will be built and mastered in this module.",
@@ -1968,12 +1970,14 @@ export default function AdminCourseStudio({
       ],
     };
 
-    setCourseDraft({
-      ...courseDraft,
-      modules: [...courseDraft.modules, newMod],
-    });
+    setCourseDraft((prev) => (prev ? { ...prev, modules: [...prev.modules, newMod] } : prev));
     setActiveModuleId(newModId);
-    setActiveLessonId(newMod.lessons[0].id);
+    setActiveLessonId(newLesId);
+    setActiveLessonByModule((prev) => ({ ...prev, [newModId]: newLesId }));
+    setCollapsedModules((prev) => ({ ...prev, [newModId]: false }));
+    requestAnimationFrame(() => {
+      moduleRefs.current[newModId]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
     showToast("Added new module to curriculum");
   };
 
