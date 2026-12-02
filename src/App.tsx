@@ -127,7 +127,7 @@ const domainShowcaseData: Record<
         title: "1. Vector Embedding Pipelines & Dense Search",
         duration: "4.5 Hours",
         tag: "Included",
-        tagClass: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
+        tagClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
       },
       {
         title: "2. Multi-Agent Swarms with LangGraph & Tool Calling",
@@ -145,7 +145,7 @@ const domainShowcaseData: Record<
         title: "4. Capstone: Autonomous Code Synthesis Engine",
         duration: "8.0 Hours",
         tag: "Verified Certificate",
-        tagClass: "bg-amber-500/10 text-amber-400 border-amber-500/30",
+        tagClass: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30",
       },
     ],
   },
@@ -172,7 +172,7 @@ const domainShowcaseData: Record<
         title: "1. Modern React 19 Architecture & RSC Internals",
         duration: "5.0 Hours",
         tag: "Included",
-        tagClass: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
+        tagClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
       },
       {
         title: "2. Edge Streaming & Real-time WebSocket Hubs",
@@ -190,7 +190,7 @@ const domainShowcaseData: Record<
         title: "4. Capstone: Real-time Multi-tenant SaaS Engine",
         duration: "9.0 Hours",
         tag: "Verified Certificate",
-        tagClass: "bg-amber-500/10 text-amber-400 border-amber-500/30",
+        tagClass: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30",
       },
     ],
   },
@@ -217,7 +217,7 @@ const domainShowcaseData: Record<
         title: "1. Rust Systems Programming & Memory Safety",
         duration: "6.0 Hours",
         tag: "Included",
-        tagClass: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
+        tagClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
       },
       {
         title: "2. Zero-Trust Identity & mTLS Authentication",
@@ -235,7 +235,7 @@ const domainShowcaseData: Record<
         title: "4. Capstone: Production Zero-Trust Security Gateway",
         duration: "7.5 Hours",
         tag: "Verified Certificate",
-        tagClass: "bg-amber-500/10 text-amber-400 border-amber-500/30",
+        tagClass: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30",
       },
     ],
   },
@@ -262,7 +262,7 @@ const domainShowcaseData: Record<
         title: "1. Containerization & Multi-Stage Docker Builds",
         duration: "4.0 Hours",
         tag: "Included",
-        tagClass: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
+        tagClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
       },
       {
         title: "2. Kubernetes Cluster Orchestration & Ingress Routing",
@@ -280,7 +280,7 @@ const domainShowcaseData: Record<
         title: "4. Capstone: High-Availability Cloud Infrastructure",
         duration: "8.5 Hours",
         tag: "Verified Certificate",
-        tagClass: "bg-amber-500/10 text-amber-400 border-amber-500/30",
+        tagClass: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30",
       },
     ],
   },
@@ -345,9 +345,17 @@ export function SiteNav() {
                   <div className="mega-aside">
                     <span className="mega-label">Featured Masterclass</span>
                     <div className="mega-feature">
-                      <span><Icon name="sparkles" size={16} /></span>
-                      <b>AI Agents & Multi-Agent Graphs 2026</b>
-                      <p>Master LangGraph, vector search, and tool execution.</p>
+                      <div className="mega-feature-head">
+                        <span className="mega-feature-icon"><Icon name="sparkles" size={18} /></span>
+                        <span className="mega-feature-badge">2026 Track</span>
+                      </div>
+                      <b>AI Agents &amp; Multi-Agent Graphs</b>
+                      <p>Master LangGraph, vector search, and production tool execution.</p>
+                      <div className="mega-feature-meta">
+                        <span>14 Hours</span>
+                        <span>24 Lessons</span>
+                        <span>Certificate</span>
+                      </div>
                       <Link to="/courses?category=ai">Explore Catalog <Icon name="arrow" size={14} /></Link>
                     </div>
                   </div>
@@ -586,8 +594,8 @@ export function SiteFooter() {
 
             {/* Live Operational Status Indicator */}
             <div className="flex flex-wrap items-center gap-3 pt-2 text-[11px] font-semibold text-[var(--muted)]">
-              <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse" />
+              <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 inline-block animate-pulse" />
                 All Systems Operational
               </span>
               <span>•</span>
@@ -650,7 +658,7 @@ export function SiteFooter() {
 
           {/* Column 2: Interactive Hubs */}
           <div className="space-y-3">
-            <h5 className="font-extrabold uppercase tracking-wider text-amber-400 text-[11px]">
+            <h5 className="font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 text-[11px]">
               Interactive Hubs
             </h5>
             <ul className="space-y-2 text-[var(--muted)]">
@@ -692,7 +700,7 @@ export function SiteFooter() {
 
           {/* Column 5: Trust & Compliance */}
           <div className="space-y-3">
-            <h5 className="font-extrabold uppercase tracking-wider text-emerald-400 text-[11px]">
+            <h5 className="font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 text-[11px]">
               Trust & Enterprise
             </h5>
             <div className="space-y-2 text-[10px] text-[var(--muted)]">
