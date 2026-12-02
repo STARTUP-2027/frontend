@@ -578,7 +578,7 @@ export default function CoursesCatalogPage() {
                 {filters.priceRange !== "all" && (
                   <span
                     onClick={() => setFilters((p) => ({ ...p, priceRange: "all" }))}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 cursor-pointer transition-all"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 cursor-pointer transition-all"
                   >
                     {PRICE_OPTIONS.find((p) => p.id === filters.priceRange)?.label} ✕
                   </span>
@@ -586,7 +586,7 @@ export default function CoursesCatalogPage() {
                 {filters.minRating > 0 && (
                   <span
                     onClick={() => setFilters((p) => ({ ...p, minRating: 0 }))}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 cursor-pointer transition-all"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 cursor-pointer transition-all"
                   >
                     {filters.minRating}★ & above ✕
                   </span>
@@ -595,7 +595,7 @@ export default function CoursesCatalogPage() {
                   <span
                     key={s}
                     onClick={() => handleToggleSkill(s)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 cursor-pointer transition-all"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 cursor-pointer transition-all"
                   >
                     {s} ✕
                   </span>
@@ -668,7 +668,7 @@ export default function CoursesCatalogPage() {
                           }
                           className="text-[var(--accent)] focus:ring-[var(--accent)] cursor-pointer"
                         />
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 font-extrabold text-[11px] border border-emerald-500/30">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-extrabold text-[11px] border border-emerald-500/30">
                           {r.value} ★
                         </span>
                         <span className="text-xs text-[var(--muted)]">& above</span>
