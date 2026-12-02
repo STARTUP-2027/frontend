@@ -1981,6 +1981,31 @@ export default function AdminCourseStudio({
     showToast("Added new module to curriculum");
   };
 
+  const handleUpdateModule = (modId: string, partial: Partial<StudioModule>) => {
+    setCourseDraft((prev) =>
+      prev
+        ? {
+            ...prev,
+            modules: prev.modules.map((m) => (m.id === modId ? { ...m, ...partial } : m)),
+          }
+        : prev
+    );
+  };
+
+  const handleDeleteModule = (modId: string) => {
+    if (!courseDraft || courseDraft.modules.length <= 1) {
+      showToast("At least one module is required");
+      return;
+    }
+    const remaining = courseDraft.modules.filter((m) => m.id !== modId);
+    setCourseDraft({ ...courseDraft, modules: remaining });
+    if (activeModuleId === modId && remaining.length > 0) {
+      setActiveModuleId(remaining[0].id);
+      setActiveLessonId(remaining[0].lessons[0]?.id || "");
+    }
+    showToast("Removed module from curriculum");
+  };
+
   const handleAddLesson = (modId: string) => {
     if (!courseDraft) return;
     const targetMod = courseDraft.modules.find((m) => m.id === modId);
