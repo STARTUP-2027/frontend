@@ -10,7 +10,7 @@ import AstraLogoMark from "./components/AstraLogoMark";
 function Mark() {
   return (
     <Link to="/" className="page-logo">
-      <AstraLogoMark size={32} />
+      <AstraLogoMark size={36} />
       <b>Astra Academy</b>
     </Link>
   );
