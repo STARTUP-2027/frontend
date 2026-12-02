@@ -69,18 +69,19 @@ body::-webkit-scrollbar {
 :root.dark,
 .dark,
 .app.dark {
-  --bg: #0b0f19;
-  --surface: #111827;
+  color-scheme: dark;
+  --bg: #070b14;
+  --surface: #0f172a;
   --surface-soft: #1e293b;
   --text: #f8fafc;
   --muted: #94a3b8;
   --accent: #3b82f6;
   --accent-bright: #60a5fa;
-  --accent-soft: rgba(59, 130, 246, 0.15);
-  --border: #1f2937;
-  --border-soft: #283548;
-  --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-  --nav-bg: rgba(17, 24, 39, 0.92);
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --border: #1e293b;
+  --border-soft: rgba(148, 163, 184, 0.16);
+  --shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
+  --nav-bg: rgba(15, 23, 42, 0.88);
 }
 
 * {
@@ -94,7 +95,20 @@ html {
 body {
   margin: 0;
   min-width: 320px;
+  color: var(--text);
   background: var(--bg);
+}
+
+.dark select,
+.dark option,
+.dark input,
+.dark textarea {
+  color-scheme: dark;
+}
+
+.dark select option {
+  background-color: #0f172a;
+  color: #f8fafc;
 }
 
 button,
@@ -125,18 +139,18 @@ a {
 }
 
 .app.dark {
-  --bg: #0b0f19;
-  --surface: #111827;
+  --bg: #070b14;
+  --surface: #0f172a;
   --surface-soft: #1e293b;
   --text: #f8fafc;
   --muted: #94a3b8;
   --accent: #3b82f6;
   --accent-bright: #60a5fa;
-  --accent-soft: rgba(59, 130, 246, .12);
-  --border: #334155;
-  --border-soft: rgba(255, 255, 255, 0.08);
-  --shadow: 0 10px 40px rgba(0, 0, 0, .45);
-  --nav-bg: rgba(17, 24, 39, 0.88);
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --border: #1e293b;
+  --border-soft: rgba(148, 163, 184, 0.16);
+  --shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
+  --nav-bg: rgba(15, 23, 42, 0.88);
 }
 
 .noise {
