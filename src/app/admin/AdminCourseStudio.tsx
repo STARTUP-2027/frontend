@@ -1529,6 +1529,23 @@ export default function AdminCourseStudio({
   const activeLesson =
     activeModule?.lessons.find((l) => l.id === activeLessonId) || activeModule?.lessons[0];
 
+  const syncModuleSelections = (draft: CourseDraft) => {
+    const lessonMap: Record<string, string> = {};
+    draft.modules.forEach((m) => {
+      if (m.lessons.length > 0) {
+        lessonMap[m.id] = m.lessons[0].id;
+      }
+    });
+    setActiveLessonByModule(lessonMap);
+    setCollapsedModules({});
+    if (draft.modules.length > 0) {
+      setActiveModuleId(draft.modules[0].id);
+      if (draft.modules[0].lessons.length > 0) {
+        setActiveLessonId(draft.modules[0].lessons[0].id);
+      }
+    }
+  };
+
   // Helper when a template is chosen: DUPLICATES the template!
   const handleSelectTemplate = (tpl: CourseTemplateBlueprint) => {
     // Deep duplicate so the original template is never modified
@@ -1538,12 +1555,7 @@ export default function AdminCourseStudio({
 
     setCourseDraft(duplicate);
     setActiveTemplateBadge(tpl.title);
-    if (duplicate.modules.length > 0) {
-      setActiveModuleId(duplicate.modules[0].id);
-      if (duplicate.modules[0].lessons.length > 0) {
-        setActiveLessonId(duplicate.modules[0].lessons[0].id);
-      }
-    }
+    syncModuleSelections(duplicate);
     setActiveView("editor");
   };
 
@@ -1553,8 +1565,7 @@ export default function AdminCourseStudio({
     scratch.id = `draft-${Date.now().toString().slice(-6)}`;
     setCourseDraft(scratch);
     setActiveTemplateBadge("Custom Blank Canvas");
-    setActiveModuleId(scratch.modules[0].id);
-    setActiveLessonId(scratch.modules[0].lessons[0].id);
+    syncModuleSelections(scratch);
     setActiveView("editor");
   };
 
@@ -1717,8 +1728,7 @@ export default function AdminCourseStudio({
 
       setCourseDraft(generatedDraft);
       setActiveTemplateBadge("AI Generated Curriculum");
-      setActiveModuleId(generatedDraft.modules[0].id);
-      setActiveLessonId(generatedDraft.modules[0].lessons[0].id);
+      syncModuleSelections(generatedDraft);
       setIsGeneratingAi(false);
       setShowAiModal(false);
       showToast("AI course curriculum generated successfully!");
