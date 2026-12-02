@@ -2011,7 +2011,8 @@ export default function AdminCourseStudio({
     const targetMod = courseDraft.modules.find((m) => m.id === modId);
     if (!targetMod) return;
 
-    const newLesId = `les-${Date.now().toString().slice(-4)}`;
+    const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const newLesId = `les-${suffix}`;
     const newLesson: StudioLesson = {
       id: newLesId,
       title: `Topic ${targetMod.lessons.length + 1}: Hands-on Exercise`,
@@ -2020,7 +2021,7 @@ export default function AdminCourseStudio({
       freePreview: true,
       blocks: [
         {
-          id: `blk-init-${newLesId}`,
+          id: `blk-init-${suffix}`,
           type: "rich_text",
           title: "Topic Overview",
           content: "Add detailed instructions, code, diagrams, or video lectures below.",
@@ -2028,13 +2029,19 @@ export default function AdminCourseStudio({
       ],
     };
 
-    setCourseDraft({
-      ...courseDraft,
-      modules: courseDraft.modules.map((m) =>
-        m.id === modId ? { ...m, lessons: [...m.lessons, newLesson] } : m
-      ),
-    });
+    setCourseDraft((prev) =>
+      prev
+        ? {
+            ...prev,
+            modules: prev.modules.map((m) =>
+              m.id === modId ? { ...m, lessons: [...m.lessons, newLesson] } : m
+            ),
+          }
+        : prev
+    );
+    setActiveModuleId(modId);
     setActiveLessonId(newLesId);
+    setActiveLessonByModule((prev) => ({ ...prev, [modId]: newLesId }));
     showToast("Added topic to module");
   };
 
