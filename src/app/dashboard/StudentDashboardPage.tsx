@@ -99,9 +99,9 @@ export default function StudentDashboardPage() {
   });
 
   const getHeatmapColor = (level: number) => {
-    if (level === 0) return dark ? "bg-slate-800" : "bg-slate-100";
-    if (level === 1) return "bg-blue-200 dark:bg-blue-950";
-    if (level === 2) return "bg-blue-300 dark:bg-blue-800";
+    if (level === 0) return dark ? "bg-slate-800/80 border border-slate-700/40" : "bg-slate-100";
+    if (level === 1) return "bg-blue-200 dark:bg-blue-950/90";
+    if (level === 2) return "bg-blue-300 dark:bg-blue-800/90";
     if (level === 3) return "bg-blue-500 dark:bg-blue-600";
     return "bg-blue-600 dark:bg-blue-500";
   };
