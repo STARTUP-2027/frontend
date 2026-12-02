@@ -875,11 +875,11 @@ export default function AdminHackathonStudio() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <h4 className="text-sm font-bold text-[var(--foreground)]">{qz.title}</h4>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-500">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                       {qz.isPublished ? "Active on Arena" : "Draft"}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-[var(--muted)]">
                     {qz.category} • {qz.difficulty} • {qz.questions.length} Questions • {qz.timeLimitMinutes} Mins
                   </p>
                 </div>
