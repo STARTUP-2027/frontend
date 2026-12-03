@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../theme";
+import { astraApi } from "../../lib/api";
 import { SiteNav, SiteFooter, Icon } from "../../App";
 import BattleRoomArena from "./BattleRoomArena";
 
@@ -532,7 +533,7 @@ function ArenaThumbnailGraphic({ type }: { type?: string }) {
 
 export default function ContestArenaPage() {
   const { dark } = useTheme();
-  const { user, updateUserStats } = useAuth();
+  const { user, isLoggedIn, updateUserStats } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -549,7 +550,59 @@ export default function ContestArenaPage() {
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>("all");
   const [selectedType, setSelectedType] = useState<string>("all");
   const [selectedStatus, setSelectedStatus] = useState<string>("all"); // "all", "solved", "unsolved"
-  const [solvedChallengeIds, setSolvedChallengeIds] = useState<string[]>(["ch-1"]);
+  const [solvedChallengeIds, setSolvedChallengeIds] = useState<string[]>([]);
+  const [arenaChallenges, setArenaChallenges] = useState<Challenge[]>([]);
+  const [leaderboardUsers, setLeaderboardUsers] = useState<any[]>([]);
+
+  useEffect(() => {
+    astraApi
+      .getContests({ page: 1, limit: 50 })
+      .then((res) => {
+        if (Array.isArray(res?.data)) {
+          setArenaChallenges(
+            res.data.map((ch: any) => ({
+              ...ch,
+              xp: ch.points || ch.xp || 150,
+              points: ch.points || ch.xp || 150,
+              type: ch.type === "coding" ? "code" : ch.type || "quiz",
+              typeLabel: ch.type === "benchmark" ? "Benchmark" : ch.type === "coding" ? "Code Challenge" : "Quiz",
+              tags: Array.isArray(ch.tags) ? ch.tags : [],
+              options: Array.isArray(ch.options) ? ch.options : [],
+            }))
+          );
+        }
+      })
+      .catch(console.error);
+
+    astraApi
+      .getLeaderboard()
+      .then((res) => {
+        if (Array.isArray(res?.data)) {
+          setLeaderboardUsers(
+            res.data.map((u: any, idx: number) => ({
+              rank: idx + 1,
+              name: u.name,
+              role: u.title || "Engineer",
+              avatar: u.avatar || "AA",
+              xp: u.xp || 0,
+              streak: u.streak || 0,
+              badge: idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "⚡",
+            }))
+          );
+        }
+      })
+      .catch(console.error);
+
+    if (isLoggedIn) {
+      astraApi
+        .getArenaUserState()
+        .then((res) => {
+          if (res?.solvedChallengeIds) setSolvedChallengeIds(res.solvedChallengeIds);
+          if (res?.bookmarkedIds) setBookmarkedIds(res.bookmarkedIds);
+        })
+        .catch(() => {});
+    }
+  }, [isLoggedIn]);
 
   // Active Challenge Modal / Execution state
   const [activeModalChallenge, setActiveModalChallenge] = useState<Challenge | null>(null);
@@ -578,27 +631,30 @@ export default function ContestArenaPage() {
     setBookmarkedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
+    if (isLoggedIn) {
+      astraApi.toggleArenaBookmark(id).catch(console.error);
+    }
   };
 
   // Leaderboard timeframe state
   const [leaderboardTimeframe, setLeaderboardTimeframe] = useState<"Weekly" | "Monthly" | "All Time">("Weekly");
   const displayedLeaderboard = useMemo(() => {
     if (leaderboardTimeframe === "Monthly") {
-      return LEADERBOARD_USERS.map((u) => ({
+      return leaderboardUsers.map((u) => ({
         ...u,
         xp: Math.round(u.xp * 3.4),
         streak: Math.round(u.streak * 1.6),
       }));
     }
     if (leaderboardTimeframe === "All Time") {
-      return LEADERBOARD_USERS.map((u) => ({
+      return leaderboardUsers.map((u) => ({
         ...u,
         xp: Math.round(u.xp * 9.2),
         streak: Math.round(u.streak * 2.4),
       }));
     }
-    return LEADERBOARD_USERS;
-  }, [leaderboardTimeframe]);
+    return leaderboardUsers;
+  }, [leaderboardTimeframe, leaderboardUsers]);
 
   // Open Challenge Solver Modal
   const handleOpenChallenge = (ch: Challenge) => {
@@ -716,7 +772,7 @@ export default function ContestArenaPage() {
 
   // Filtered Challenges
   const filteredChallenges = useMemo(() => {
-    return ALL_CHALLENGES.filter((ch) => {
+    return arenaChallenges.filter((ch) => {
       // Category
       if (selectedCategory !== "all" && ch.category !== selectedCategory) return false;
       // Difficulty
@@ -741,7 +797,7 @@ export default function ContestArenaPage() {
 
       return true;
     });
-  }, [selectedCategory, selectedDifficulty, selectedType, selectedStatus, searchQuery, solvedChallengeIds]);
+  }, [arenaChallenges, selectedCategory, selectedDifficulty, selectedType, selectedStatus, searchQuery, solvedChallengeIds]);
 
   // Pagination State for Challenges
   const [currentPage, setCurrentPage] = useState<number>(1);

@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router";
 import { useTheme } from "./app/theme";
 import { useAuth } from "./app/context/AuthContext";
 import { useCourses, type Course } from "./app/context/CourseContext";
+import { astraApi } from "./lib/api";
 import StudentDashboardPage from "./app/dashboard/StudentDashboardPage";
 import AdminCreatorHub from "./app/admin/AdminCreatorHub";
 import HeroInteractiveGraph from "./app/components/HeroInteractiveGraph";
@@ -469,7 +470,9 @@ export function SiteNav() {
                     <p className="font-extrabold truncate">{effectiveUser?.name}</p>
                     <p className="text-[10px] text-[var(--muted)] truncate">{effectiveUser?.email}</p>
                     <span className="mt-1 inline-block text-[9px] font-bold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 uppercase">
-                      {effectiveUser?.role === "admin" ? "Platform Admin / Creator" : "Pro Student"}
+                      {effectiveUser?.role === "admin"
+                        ? "Platform Admin / Creator"
+                        : `${(effectiveUser?.subscriptionTier || "free").toUpperCase()} PLAN`}
                     </span>
                   </div>
 
@@ -576,9 +579,14 @@ export function SiteFooter() {
   const [subscribed, setSubscribed] = useState(false);
   const [email, setEmail] = useState("");
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
     if (email.trim()) {
+      try {
+        await astraApi.subscribeNewsletter(email.trim());
+      } catch {
+        // ignore if duplicate/invalid
+      }
       setSubscribed(true);
       setTimeout(() => setSubscribed(false), 4000);
       setEmail("");

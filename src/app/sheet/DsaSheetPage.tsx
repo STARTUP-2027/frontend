@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import sheetsRawData from "../data/sheetsData.json";
 import { useTheme } from "../theme";
+import { useAuth } from "../context/AuthContext";
 import { SiteNav, SiteFooter } from "../../App";
 import { astraApi } from "../../lib/api";
 import SubscriptionUpgradeModal from "../components/SubscriptionUpgradeModal";
@@ -217,22 +217,34 @@ function NotesModal({
 /* ===================== MAIN DSA SHEET PAGE ===================== */
 export default function DsaSheetPage() {
   const { dark } = useTheme();
-  const fallbackSheets: Sheet[] = (sheetsRawData as any).sheets || [];
-  const [sheets, setSheets] = useState<Sheet[]>(fallbackSheets);
+  const { isLoggedIn } = useAuth();
+  const [sheets, setSheets] = useState<Sheet[]>([]);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
 
   // Active sheet selection: 'pattern-wise-sheet' | 'last-minute-100' | 'sbc'
-  const [activeSheetSlug, setActiveSheetSlug] = useState<string>(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("rb_active_sheet") || "pattern-wise-sheet";
-    }
-    return "pattern-wise-sheet";
-  });
+  const [activeSheetSlug, setActiveSheetSlug] = useState<string>("pattern-wise-sheet");
 
-  // Dynamic fetch of current sheet from Node.js backend
+  // Solved, Bookmark, and Notes maps synced from PostgreSQL
+  const [solvedMap, setSolvedMap] = useState<Record<string, boolean>>({});
+  const [bookmarkMap, setBookmarkMap] = useState<Record<string, boolean>>({});
+  const [notesMap, setNotesMap] = useState<Record<string, string>>({});
+
+  // Load sheets index from PostgreSQL
   useEffect(() => {
     astraApi
-      .getDsaSheetBySlug(activeSheetSlug)
+      .getDsaSheetsIndex()
+      .then((res) => {
+        if (Array.isArray(res?.sheets) && res.sheets.length > 0) {
+          setSheets((prev) => (prev.length > 0 ? prev : res.sheets));
+        }
+      })
+      .catch(console.error);
+  }, []);
+
+  // Dynamic fetch of current sheet from PostgreSQL
+  useEffect(() => {
+    astraApi
+      .getDsaSheetBySlug(activeSheetSlug, 1, 50)
       .then((res) => {
         if (res?.sheet) {
           setSheets((prev) => {
@@ -246,40 +258,34 @@ export default function DsaSheetPage() {
           });
         }
       })
-      .catch(() => {
-        // graceful offline fallback
-      });
-  }, [activeSheetSlug]);
+      .catch(console.error);
+  }, [activeSheetSlug, isLoggedIn]);
 
-  // Solved state: Map of problemId -> boolean
-  const [solvedMap, setSolvedMap] = useState<Record<string, boolean>>(() => {
-    try {
-      const stored = localStorage.getItem("rb_solved_map");
-      return stored ? JSON.parse(stored) : {};
-    } catch {
-      return {};
+  // Load user's solved, bookmarked, and personal notes from PostgreSQL
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setSolvedMap({});
+      setBookmarkMap({});
+      setNotesMap({});
+      return;
     }
-  });
-
-  // Bookmarks: Map of problemId -> boolean
-  const [bookmarkMap, setBookmarkMap] = useState<Record<string, boolean>>(() => {
-    try {
-      const stored = localStorage.getItem("rb_bookmark_map");
-      return stored ? JSON.parse(stored) : {};
-    } catch {
-      return {};
-    }
-  });
-
-  // Notes: Map of problemId -> string
-  const [notesMap, setNotesMap] = useState<Record<string, string>>(() => {
-    try {
-      const stored = localStorage.getItem("rb_notes_map");
-      return stored ? JSON.parse(stored) : {};
-    } catch {
-      return {};
-    }
-  });
+    astraApi
+      .getDsaProgress(activeSheetSlug)
+      .then((res) => {
+        const sMap: Record<string, boolean> = {};
+        const bMap: Record<string, boolean> = {};
+        const nMap: Record<string, string> = {};
+        (res?.data || []).forEach((row) => {
+          if (row.isSolved) sMap[row.problemId] = true;
+          if (row.isBookmarked) bMap[row.problemId] = true;
+          if (row.personalNote) nMap[row.problemId] = row.personalNote;
+        });
+        setSolvedMap(sMap);
+        setBookmarkMap(bMap);
+        setNotesMap(nMap);
+      })
+      .catch(() => {});
+  }, [activeSheetSlug, isLoggedIn]);
 
   // UI state
   const [searchQuery, setSearchQuery] = useState("");
@@ -291,23 +297,6 @@ export default function DsaSheetPage() {
   const [expandedHints, setExpandedHints] = useState<Record<string, boolean>>({});
   const [activeVideo, setActiveVideo] = useState<{ url: string; title: string } | null>(null);
   const [activeNoteProblem, setActiveNoteProblem] = useState<Problem | null>(null);
-
-  // Persistence
-  useEffect(() => {
-    localStorage.setItem("rb_active_sheet", activeSheetSlug);
-  }, [activeSheetSlug]);
-
-  useEffect(() => {
-    localStorage.setItem("rb_solved_map", JSON.stringify(solvedMap));
-  }, [solvedMap]);
-
-  useEffect(() => {
-    localStorage.setItem("rb_bookmark_map", JSON.stringify(bookmarkMap));
-  }, [bookmarkMap]);
-
-  useEffect(() => {
-    localStorage.setItem("rb_notes_map", JSON.stringify(notesMap));
-  }, [notesMap]);
 
   // Current active sheet object
   const currentSheet: Sheet = useMemo(() => {
@@ -349,26 +338,32 @@ export default function DsaSheetPage() {
 
   const toggleSolved = async (id: string) => {
     const willBeSolved = !solvedMap[id];
-    if (willBeSolved) {
+    if (willBeSolved && isLoggedIn) {
       try {
-        const res = await astraApi.recordProblemSolved(id);
-        if (res && (res as any).success === false) {
+        await astraApi.recordProblemSolved(id);
+      } catch (err: any) {
+        if (err?.status === 403 || err?.data?.reason === "limit_reached") {
           setShowUpgradeModal(true);
           return;
         }
-      } catch {
-        // safe local fallback
       }
     }
     setSolvedMap((prev) => ({ ...prev, [id]: willBeSolved }));
   };
 
   const toggleBookmark = (id: string) => {
-    setBookmarkMap((prev) => ({ ...prev, [id]: !prev[id] }));
+    const next = !bookmarkMap[id];
+    setBookmarkMap((prev) => ({ ...prev, [id]: next }));
+    if (isLoggedIn) {
+      astraApi.toggleDsaBookmark(id, next).catch(console.error);
+    }
   };
 
   const handleSaveNote = (id: string, text: string) => {
     setNotesMap((prev) => ({ ...prev, [id]: text }));
+    if (isLoggedIn) {
+      astraApi.saveDsaNote(id, text).catch(console.error);
+    }
   };
 
   const toggleTopicExpand = (topicId: string) => {

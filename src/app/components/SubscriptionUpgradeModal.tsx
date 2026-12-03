@@ -18,7 +18,7 @@ export default function SubscriptionUpgradeModal({
   courseTitle,
   onTrialActivated,
 }: SubscriptionUpgradeModalProps) {
-  const { switchRole } = useAuth();
+  const { isLoggedIn } = useAuth();
   const navigate = useNavigate();
 
   // Dynamic API configuration state
@@ -70,18 +70,22 @@ export default function SubscriptionUpgradeModal({
   ];
 
   const handleStartTrial = async () => {
+    if (!isLoggedIn) {
+      onClose();
+      navigate("/signin");
+      return;
+    }
     setIsLoading(true);
     try {
-      await astraApi.upgradeSubscription({ startTrial: true });
-    } catch {
-      // ignore
+      const res = await astraApi.createCheckoutSession({ planId: "pro", interval: "monthly" });
+      if (res?.url) {
+        window.location.href = res.url;
+        return;
+      }
+    } catch (err) {
+      console.error("Stripe checkout failed:", err);
     } finally {
       setIsLoading(false);
-      switchRole("student");
-      if (onTrialActivated) {
-        onTrialActivated();
-      }
-      onClose();
     }
   };
 

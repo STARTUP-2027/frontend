@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router";
 import { useCourses } from "../context/CourseContext";
 import { useTheme } from "../theme";
+import { astraApi } from "../../lib/api";
 import { SiteNav, SiteFooter } from "../../App";
 import AstraLogoMark from "../components/AstraLogoMark";
 
@@ -12,21 +13,44 @@ export default function CertificateVerifyPage() {
   const { dark } = useTheme();
   const { certificates, courses } = useCourses();
 
-  const [searchId, setSearchId] = useState(paramCredentialId || "");
+  const [searchId, setSearchId] = useState(
+    typeof paramCredentialId === "string" ? paramCredentialId : "ASTRA-CERT-8849-2026"
+  );
+  const [verifiedCert, setVerifiedCert] = useState<any | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  // Find certificate matching param or default to first
+  useEffect(() => {
+    const idToLookup = (searchId || (typeof paramCredentialId === "string" ? paramCredentialId : "") || "ASTRA-CERT-8849-2026").trim();
+    if (!idToLookup) return;
+    astraApi
+      .verifyCertificate(idToLookup)
+      .then((res) => {
+        if (res?.data) {
+          setVerifiedCert({
+            ...res.data,
+            issueDate: res.data.issueDate
+              ? new Date(res.data.issueDate).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
+              : "",
+          });
+        }
+      })
+      .catch(() => {
+        setVerifiedCert(null);
+      });
+  }, [searchId, paramCredentialId]);
+
   const activeCert =
-    certificates.find((c) => c.credentialId.toLowerCase() === (searchId || paramCredentialId || "").toLowerCase()) ||
+    verifiedCert ||
+    certificates.find((c) => c.credentialId.toLowerCase() === (searchId || "").toLowerCase()) ||
     certificates[0] || {
-      id: "cert-default",
-      courseId: "ai-agents-masterclass",
-      courseTitle: "Autonomous AI Agents & LLM Systems",
-      studentName: "Alex Morgan",
-      issueDate: "October 06, 2026",
-      credentialId: "ASTRA-CERT-8849-2026",
-      skills: ["LangGraph", "Vector RAG", "OpenAI / Anthropic APIs", "Agentic Tool Calling", "Evaluation & Tracing"],
-      instructorName: "Dr. Aris Vance",
+      id: "cert-lookup",
+      courseId: "",
+      courseTitle: "Enter a valid Credential ID to verify",
+      studentName: "—",
+      issueDate: "—",
+      credentialId: searchId || "ASTRA-CERT-8849-2026",
+      skills: [],
+      instructorName: "Astra Academy",
     };
 
   const matchedCourse = courses.find((c) => c.id === activeCert.courseId);

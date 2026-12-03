@@ -4,94 +4,73 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router";
 import { Icon, Logo, SiteFooter, SiteNav } from "../App";
 import { useTheme } from "./theme";
+import { useAuth } from "./context/AuthContext";
 import { astraApi } from "../lib/api";
 
 export default function PricingPage() {
   const { dark } = useTheme();
+  const { isLoggedIn } = useAuth();
   const navigate = useNavigate();
   const [annual, setAnnual] = useState(true);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
 
   const [pricingPlans, setPricingPlans] = useState<Array<{
+    id: "starter" | "pro" | "enterprise";
     name: string;
     icon: any;
     copy: string;
     monthly: number;
+    annualMonthly?: number;
     customText?: string;
     features: string[];
     cta: string;
     popular: boolean;
-  }>>([
-    {
-      name: "Starter Pass",
-      icon: "bolt",
-      copy: "For self-paced developers starting their tech and AI journey.",
-      monthly: 19,
-      features: [
-        "Access to 10 foundational courses",
-        "Curated Pattern-Wise DSA Sheets (380+ problems)",
-        "Community Discord access",
-        "Course completion certificates",
-        "Standard support",
-      ],
-      cta: "Start 3-Day Free Trial",
-      popular: false,
-    },
-    {
-      name: "Pro All-Access",
-      icon: "sparkles",
-      copy: "For ambitious engineers advancing to Senior, Staff, and AI roles.",
-      monthly: 49,
-      features: [
-        "Unlimited access to all 50+ masterclasses",
-        "Advanced Agentic AI & Rust projects",
-        "Verified industry certificates (LinkedIn shareable)",
-        "Direct mentor feedback & code reviews",
-        "Private GitHub starter repositories",
-        "Interactive AI debugging assistant in classroom",
-      ],
-      cta: "Get Pro All-Access",
-      popular: true,
-    },
-    {
-      name: "Team & Enterprise",
-      icon: "globe",
-      copy: "For engineering orgs and companies scaling technical excellence.",
-      monthly: 99,
-      customText: "Custom",
-      features: [
-        "Everything in Pro All-Access",
-        "Custom internal Course Creator Studio",
-        "Team skill analytics & progress reports",
-        "SSO & corporate invoicing",
-        "Dedicated curriculum advisor & custom tracks",
-        "Private workshops & live Q&A sessions",
-      ],
-      cta: "Talk to sales",
-      popular: false,
-    },
-  ]);
+  }>>([]);
 
   useEffect(() => {
     astraApi.getSubscriptionPlans().then((res) => {
       if (res?.data && res.data.length > 0) {
         setPricingPlans(
-          res.data.map((p) => ({
-            name: p.name,
-            icon: p.id === "pro" ? "sparkles" : p.id === "enterprise" ? "globe" : "bolt",
-            copy: p.tagline,
-            monthly: p.monthlyPrice,
-            customText: p.id === "enterprise" ? "Custom" : undefined,
-            features: p.features,
-            cta: p.ctaText,
-            popular: Boolean(p.isPopular),
-          }))
+          res.data
+            .filter((p) => p.id !== "free")
+            .map((p) => ({
+              id: p.id,
+              name: p.name,
+              icon: p.id === "pro" ? "sparkles" : p.id === "enterprise" ? "globe" : "bolt",
+              copy: p.tagline,
+              monthly: p.monthlyPrice,
+              annualMonthly: p.annualMonthlyPrice,
+              customText: p.id === "enterprise" ? "Custom" : undefined,
+              features: p.features || [],
+              cta: p.ctaText,
+              popular: Boolean(p.isPopular),
+            }))
         );
       }
-    }).catch(() => {
-      // safe fallback
-    });
+    }).catch(console.error);
   }, []);
+
+  const handlePlanCheckout = async (planId: "starter" | "pro" | "enterprise") => {
+    if (!isLoggedIn) {
+      navigate("/signup");
+      return;
+    }
+    setCheckoutLoading(planId);
+    try {
+      const res = await astraApi.createCheckoutSession({
+        planId,
+        interval: annual ? "annual" : "monthly",
+      });
+      if (res?.url) {
+        window.location.href = res.url;
+      }
+    } catch (err) {
+      console.error("Stripe checkout failed:", err);
+    } finally {
+      setCheckoutLoading(null);
+    }
+  };
 
   const faqs = [
     {
@@ -211,14 +190,13 @@ export default function PricingPage() {
                             ? "bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/80 font-extrabold"
                             : "bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-white"
                       }`}
-                      onClick={() => navigate("/signup")}
+                      disabled={checkoutLoading === plan.id}
+                      onClick={() => handlePlanCheckout(plan.id)}
                     >
                       <span>
-                        {plan.name === "Team & Enterprise"
-                          ? "Enroll Engineering Team"
-                          : plan.popular
-                            ? "Get Pro All-Access"
-                            : "Start Free Trial"}
+                        {checkoutLoading === plan.id
+                          ? "Redirecting to Stripe..."
+                          : plan.cta}
                       </span>
                       <Icon name="arrow" />
                     </button>

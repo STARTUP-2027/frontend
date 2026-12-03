@@ -1,61 +1,21 @@
 import { useRef, useState } from "react";
-import { useCourses, type Course, type Module, type Lesson } from "../context/CourseContext";
+import {
+  useCourses,
+  type Course,
+  type Module,
+  type Lesson,
+  type ContentBlock,
+  type ContentBlockType,
+  type InlineDownloadLink,
+} from "../context/CourseContext";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../theme";
 import { astraApi } from "../../lib/api";
+import VisualFlowchartBuilder from "../../components/VisualFlowchartBuilder";
+import { PREDEFINED_TEMPLATES } from "./courseTemplates";
+import DynamicBlockRenderer from "../../components/DynamicBlockRenderer";
 
-export type ContentBlockType =
-  | "video"
-  | "rich_text"
-  | "image"
-  | "diagram"
-  | "code"
-  | "callout"
-  | "quiz"
-  | "checklist"
-  | "animation"
-  | "resources";
-
-export interface ContentBlock {
-  id: string;
-  type: ContentBlockType;
-  title?: string;
-  // video
-  videoUrl?: string;
-  videoDuration?: string;
-  videoProvider?: "youtube" | "vimeo" | "mp4" | "stream";
-  timestamps?: Array<{ time: string; label: string }>;
-  transcript?: string;
-  // rich_text
-  content?: string;
-  // image
-  imageUrl?: string;
-  imageCaption?: string;
-  imageLayout?: "full" | "contained" | "side";
-  // diagram
-  diagramType?: "flowchart" | "architecture" | "sequence" | "state" | "pipeline";
-  diagramCode?: string;
-  // code
-  codeLanguage?: string;
-  codeSnippet?: string;
-  codeOutput?: string;
-  // callout
-  calloutTone?: "tip" | "warning" | "info" | "success" | "protip";
-  calloutMessage?: string;
-  // quiz
-  quizQuestion?: string;
-  quizOptions?: string[];
-  quizCorrectIndex?: number;
-  quizExplanation?: string;
-  quizPoints?: number;
-  // checklist
-  checklistItems?: Array<{ id: string; text: string; done?: boolean }>;
-  // animation / embed
-  embedUrl?: string;
-  animationType?: "lottie" | "codepen" | "figma" | "interactive";
-  // resources
-  resourceFiles?: Array<{ name: string; url: string; size: string; type: string }>;
-}
+export type { ContentBlock, ContentBlockType };
 
 export interface StudioLesson {
   id: string;
@@ -114,963 +74,6 @@ export interface CourseTemplateBlueprint {
   draft: CourseDraft;
 }
 
-const PREDEFINED_TEMPLATES: CourseTemplateBlueprint[] = [
-  {
-    id: "tpl-programming",
-    title: "Programming Course",
-    tagline: "Learn the fundamentals of programming with hands-on examples.",
-    category: "Programming",
-    badge: "Beginner",
-    formatTag: "Hands-on Code & Logic",
-    icon: "💻",
-    description: "Learn the fundamentals of programming with hands-on examples.",
-    recommendedFor: "Beginners entering computer science and software development.",
-    duration: "2h",
-    lessonsCount: 12,
-    thumbnailType: "programming",
-    draft: {
-      id: "draft-prog",
-      title: "Programming Fundamentals & Clean Code",
-      tagline: "Learn the fundamentals of programming with hands-on examples.",
-      description: "Master fundamental programming logic, variables, control flow, functions, and algorithmic data structures with live code environments.",
-      category: "fullstack",
-      level: "Beginner",
-      duration: "2h",
-      accessTier: "free",
-      language: "English (US)",
-      hasCertificate: true,
-      targetAudience: "Beginner programmers, CS students, and career switchers",
-      prerequisites: ["Basic computer literacy"],
-      learningOutcomes: [
-        "Understand variables, memory allocation, and data types",
-        "Write clean, reusable functions with proper parameters",
-        "Apply loops, conditionals, and error handling safely",
-      ],
-      skills: "Programming, Logic, Data Types, Control Flow, Functions",
-      bannerGradient: "linear-gradient(135deg, #2563eb 0%, #38bdf8 100%)",
-      thumbnailUrl: "",
-      modules: [
-        {
-          id: "mod-p1",
-          title: "Module 1: Getting Started & Syntax Basics",
-          duration: "40 min",
-          unlockMode: "immediate",
-          lessons: [
-            {
-              id: "les-p1-1",
-              title: "Lesson 1: Introduction to Code Execution & Runtimes",
-              duration: "10 min",
-              format: "text",
-              freePreview: true,
-              blocks: [
-                {
-                  id: "blk-p1",
-                  type: "rich_text",
-                  title: "How Code Executes",
-                  content: "Every programming language translates high-level human-readable syntax into machine instructions executed by the CPU.",
-                },
-              ],
-            },
-            {
-              id: "les-p1-2",
-              title: "Lesson 2: Variables, Constants & Primitive Types",
-              duration: "10 min",
-              format: "interactive",
-              freePreview: true,
-              blocks: [
-                {
-                  id: "blk-p2",
-                  type: "code",
-                  title: "Variable Declaration",
-                  codeLanguage: "typescript",
-                  codeSnippet: "let userName = 'Alex';\nconst maxAttempts = 3;\nconsole.log(`User: ${userName}, Limit: ${maxAttempts}`);",
-                  codeOutput: "User: Alex, Limit: 3",
-                },
-              ],
-            },
-            {
-              id: "les-p1-3",
-              title: "Lesson 3: String Formatting & Number Operations",
-              duration: "10 min",
-              format: "text",
-              blocks: [{ id: "blk-p3", type: "rich_text", content: "Explore arithmetic operations and string interpolations." }],
-            },
-            {
-              id: "les-p1-4",
-              title: "Lesson 4: Knowledge Checkpoint: Types & Variables",
-              duration: "10 min",
-              format: "quiz",
-              blocks: [
-                {
-                  id: "blk-p4",
-                  type: "quiz",
-                  quizQuestion: "Which keyword prevents reassigning a variable binding?",
-                  quizOptions: ["const", "let", "var", "static"],
-                  quizCorrectIndex: 0,
-                  quizExplanation: "const declares an immutable reference binding.",
-                },
-              ],
-            },
-          ],
-        },
-        {
-          id: "mod-p2",
-          title: "Module 2: Functions, Scope & Control Flow",
-          duration: "40 min",
-          unlockMode: "immediate",
-          lessons: [
-            { id: "les-p2-1", title: "Lesson 5: Conditionals & Boolean Branching", duration: "10 min", format: "text", blocks: [] },
-            { id: "les-p2-2", title: "Lesson 6: For & While Loops in Action", duration: "10 min", format: "interactive", blocks: [] },
-            { id: "les-p2-3", title: "Lesson 7: Defining Pure Functions", duration: "10 min", format: "text", blocks: [] },
-            { id: "les-p2-4", title: "Lesson 8: Scope, Closures & Lifetime", duration: "10 min", format: "quiz", blocks: [] },
-          ],
-        },
-        {
-          id: "mod-p3",
-          title: "Module 3: Data Structures & Problem Solving",
-          duration: "40 min",
-          unlockMode: "immediate",
-          lessons: [
-            { id: "les-p3-1", title: "Lesson 9: Working with Arrays & Lists", duration: "10 min", format: "interactive", blocks: [] },
-            { id: "les-p3-2", title: "Lesson 10: Hash Maps & Key-Value Pairs", duration: "10 min", format: "text", blocks: [] },
-            { id: "les-p3-3", title: "Lesson 11: Algorithmic Thinking & Debugging", duration: "10 min", format: "interactive", blocks: [] },
-            { id: "les-p3-4", title: "Lesson 12: Final Capstone Project Challenge", duration: "10 min", format: "quiz", blocks: [] },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    id: "tpl-business",
-    title: "Business & Analytics",
-    tagline: "Build essential business and analytics skills with real-world examples.",
-    category: "Business",
-    badge: "Intermediate",
-    formatTag: "Data & Business Metrics",
-    icon: "📈",
-    description: "Build essential business and analytics skills with real-world examples.",
-    recommendedFor: "Product managers, business analysts, and data-driven decision makers.",
-    duration: "3h",
-    lessonsCount: 15,
-    thumbnailType: "business",
-    draft: {
-      id: "draft-biz",
-      title: "Business Analytics, KPIs & Data-Driven Strategy",
-      tagline: "Build essential business and analytics skills with real-world examples.",
-      description: "Learn modern quantitative business modeling, SaaS unit economics, cohort retention, and executive dashboard communication.",
-      category: "design",
-      level: "Intermediate",
-      duration: "3h",
-      accessTier: "pro",
-      language: "English (US)",
-      hasCertificate: true,
-      targetAudience: "Analysts, PMs, and founders seeking data-driven decision frameworks",
-      prerequisites: ["Basic spreadsheet knowledge"],
-      learningOutcomes: [
-        "Calculate and interpret CAC, LTV, churn rate, and net revenue retention",
-        "Build executive KPI dashboards and cohort retention heatmaps",
-        "Translate raw metrics into strategic product roadmaps",
-      ],
-      skills: "Business Analytics, KPIs, SaaS Economics, Cohorts, SQL",
-      bannerGradient: "linear-gradient(135deg, #059669 0%, #0284c7 100%)",
-      thumbnailUrl: "",
-      modules: [
-        {
-          id: "mod-b1",
-          title: "Module 1: SaaS Unit Economics & Revenue Drivers",
-          duration: "1 Hour",
-          unlockMode: "immediate",
-          lessons: [
-            { id: "les-b1-1", title: "Lesson 1: Anatomy of LTV vs CAC Ratios", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-b1-2", title: "Lesson 2: Payback Periods & Capital Efficiency", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-b1-3", title: "Lesson 3: Gross Margin & Operating Leverage", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-b1-4", title: "Lesson 4: Churn Mechanics: Logo vs Revenue Churn", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-b1-5", title: "Lesson 5: Unit Economics Checkpoint Quiz", duration: "12 min", format: "quiz", blocks: [] },
-          ],
-        },
-        {
-          id: "mod-b2",
-          title: "Module 2: Customer Retention & Cohort Analysis",
-          duration: "1 Hour",
-          unlockMode: "immediate",
-          lessons: [
-            { id: "les-b2-1", title: "Lesson 6: Constructing Retention Curves", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-b2-2", title: "Lesson 7: Cohort Heatmaps & Identifying Leaky Buckets", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-b2-3", title: "Lesson 8: Net Revenue Retention (NRR) & Expansion Loops", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-b2-4", title: "Lesson 9: Product Adoption Flywheels", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-b2-5", title: "Lesson 10: Cohort Retention Case Study", duration: "12 min", format: "interactive", blocks: [] },
-          ],
-        },
-        {
-          id: "mod-b3",
-          title: "Module 3: Executive Reporting & Growth Strategy",
-          duration: "1 Hour",
-          unlockMode: "immediate",
-          lessons: [
-            { id: "les-b3-1", title: "Lesson 11: Designing High-Impact Executive Dashboards", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-b3-2", title: "Lesson 12: A/B Testing Significance & Power Analysis", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-b3-3", title: "Lesson 13: Financial Forecasting Models", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-b3-4", title: "Lesson 14: Data-Driven Resource Allocation", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-b3-5", title: "Lesson 15: Final Strategic Business Review", duration: "12 min", format: "quiz", blocks: [] },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    id: "tpl-design",
-    title: "Design Fundamentals",
-    tagline: "Explore design principles and create stunning visuals.",
-    category: "Design",
-    badge: "Beginner",
-    formatTag: "UI/UX & Visual Systems",
-    icon: "🎨",
-    description: "Explore design principles and create stunning visuals.",
-    recommendedFor: "UI/UX designers, front-end engineers, and product creators.",
-    duration: "2h",
-    lessonsCount: 10,
-    thumbnailType: "design",
-    draft: {
-      id: "draft-design",
-      title: "Design Fundamentals: Layout, Typography & Color Systems",
-      tagline: "Explore design principles and create stunning visuals.",
-      description: "Master typography scales, color contrast, 8pt spacing grids, and component tokens to craft accessible, beautiful interfaces.",
-      category: "design",
-      level: "Beginner",
-      duration: "2h",
-      accessTier: "free",
-      language: "English (US)",
-      hasCertificate: true,
-      targetAudience: "UI/UX designers, developers, and visual creators",
-      prerequisites: ["None, beginner friendly"],
-      learningOutcomes: [
-        "Apply the 8pt spatial grid system consistently",
-        "Establish high-contrast WCAG AAA accessible color palettes",
-        "Design cohesive modular design system tokens",
-      ],
-      skills: "UI/UX, Typography, Color Theory, Layout, Figma, Tokens",
-      bannerGradient: "linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%)",
-      thumbnailUrl: "",
-      modules: [
-        {
-          id: "mod-d1",
-          title: "Module 1: Spatial Grid, Spacing & Layout Hierarchy",
-          duration: "1 Hour",
-          unlockMode: "immediate",
-          lessons: [
-            { id: "les-d1-1", title: "Lesson 1: The 8-Point Spatial Grid Rule", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-d1-2", title: "Lesson 2: Visual Weight & Gestalt Principles", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-d1-3", title: "Lesson 3: Micro & Macro White Space", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-d1-4", title: "Lesson 4: Card & Container Composition", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-d1-5", title: "Lesson 5: Layout Critique & Checkpoint", duration: "12 min", format: "quiz", blocks: [] },
-          ],
-        },
-        {
-          id: "mod-d2",
-          title: "Module 2: Color Systems, Typography & Component Tokens",
-          duration: "1 Hour",
-          unlockMode: "immediate",
-          lessons: [
-            { id: "les-d2-1", title: "Lesson 6: Harmonic Color Palettes & HSL Scales", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-d2-2", title: "Lesson 7: WCAG 2.2 Contrast & Accessibility Standards", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-d2-3", title: "Lesson 8: Modular Typographic Scales & Line Heights", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-d2-4", title: "Lesson 9: Designing Button & Form Component States", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-d2-5", title: "Lesson 10: Capstone Design System Showcase", duration: "12 min", format: "interactive", blocks: [] },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    id: "tpl-marketing",
-    title: "Digital Marketing",
-    tagline: "Master digital marketing strategies for modern businesses.",
-    category: "Marketing",
-    badge: "Intermediate",
-    formatTag: "Growth & Campaign Playbooks",
-    icon: "📣",
-    description: "Master digital marketing strategies for modern businesses.",
-    recommendedFor: "Growth marketers, startup founders, and brand builders.",
-    duration: "3h",
-    lessonsCount: 14,
-    thumbnailType: "marketing",
-    draft: {
-      id: "draft-marketing",
-      title: "Digital Marketing: Modern Funnels & Organic Growth",
-      tagline: "Master digital marketing strategies for modern businesses.",
-      description: "End-to-end modern growth strategies: search engine optimization, content attribution funnels, paid performance marketing, and conversion optimization.",
-      category: "ai",
-      level: "Intermediate",
-      duration: "3h",
-      accessTier: "pro",
-      language: "English (US)",
-      hasCertificate: true,
-      targetAudience: "Marketing managers, startup operators, and growth practitioners",
-      prerequisites: ["Basic understanding of web analytics"],
-      learningOutcomes: [
-        "Architect multi-touch customer acquisition funnels",
-        "Execute data-backed A/B conversion experiments",
-        "Measure return on ad spend (ROAS) across paid channels",
-      ],
-      skills: "Digital Marketing, SEO, Funnel Optimization, Ads, Attribution",
-      bannerGradient: "linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)",
-      thumbnailUrl: "",
-      modules: [
-        {
-          id: "mod-m1",
-          title: "Module 1: Audience Positioning & Channel Strategy",
-          duration: "1 Hour",
-          unlockMode: "immediate",
-          lessons: [
-            { id: "les-m1-1", title: "Lesson 1: Defining Buyer Personas & Value Hooks", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-m1-2", title: "Lesson 2: Channel Fit: Organic vs Paid vs Referral", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-m1-3", title: "Lesson 3: The Pirate Funnel: AARRR Framework", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-m1-4", title: "Lesson 4: Crafting Compelling Landing Page Copy", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-m1-5", title: "Lesson 5: Channel Strategy Checkpoint", duration: "12 min", format: "quiz", blocks: [] },
-          ],
-        },
-        {
-          id: "mod-m2",
-          title: "Module 2: Content Engines, SEO & Organic Reach",
-          duration: "1 Hour",
-          unlockMode: "immediate",
-          lessons: [
-            { id: "les-m2-1", title: "Lesson 6: Programmatic SEO & Keyword Clusters", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-m2-2", title: "Lesson 7: High-Converting Lead Magnets", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-m2-3", title: "Lesson 8: Automated Email Drip Sequences", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-m2-4", title: "Lesson 9: Distribution Multipliers on Social Channels", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-m2-5", title: "Lesson 10: Organic Reach Experimentation Lab", duration: "12 min", format: "interactive", blocks: [] },
-          ],
-        },
-        {
-          id: "mod-m3",
-          title: "Module 3: Paid Ads, Retargeting & Attribution",
-          duration: "1 Hour",
-          unlockMode: "immediate",
-          lessons: [
-            { id: "les-m3-1", title: "Lesson 11: Structuring High-ROAS Paid Ad Campaigns", duration: "15 min", format: "text", blocks: [] },
-            { id: "les-m3-2", title: "Lesson 12: Dynamic Pixel Retargeting", duration: "15 min", format: "text", blocks: [] },
-            { id: "les-m3-3", title: "Lesson 13: Attribution Modeling: First vs Last vs Linear", duration: "15 min", format: "text", blocks: [] },
-            { id: "les-m3-4", title: "Lesson 14: Final Growth Marketing Capstone Audit", duration: "15 min", format: "quiz", blocks: [] },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    id: "tpl-cloud",
-    title: "Cloud Computing",
-    tagline: "Dive into cloud technologies and deployment.",
-    category: "Technology",
-    badge: "Advanced",
-    formatTag: "Cloud Infrastructure & SRE",
-    icon: "☁️",
-    description: "Dive into cloud technologies and deployment.",
-    recommendedFor: "DevOps practitioners, cloud architects, and site reliability engineers.",
-    duration: "4h",
-    lessonsCount: 18,
-    thumbnailType: "cloud",
-    draft: {
-      id: "draft-cloud",
-      title: "Cloud Computing, Containers & High Availability",
-      tagline: "Dive into cloud technologies and deployment.",
-      description: "Architect high-availability cloud solutions, multi-region deployments, container orchestration with Kubernetes, and automated CI/CD.",
-      category: "devops",
-      level: "Advanced",
-      duration: "4h",
-      accessTier: "enterprise",
-      language: "English (US)",
-      hasCertificate: true,
-      targetAudience: "DevOps engineers, cloud architects, and systems engineers",
-      prerequisites: ["Linux CLI basics", "Understanding of networking protocols"],
-      learningOutcomes: [
-        "Deploy distributed microservices across Kubernetes clusters",
-        "Configure VPC peering, ingress controllers, and IAM security",
-        "Implement infrastructure as code with Terraform and GitOps",
-      ],
-      skills: "Cloud, AWS, Kubernetes, Terraform, Docker, SRE",
-      bannerGradient: "linear-gradient(135deg, #6366f1 0%, #06b6d4 100%)",
-      thumbnailUrl: "",
-      modules: [
-        {
-          id: "mod-c1",
-          title: "Module 1: Cloud Foundations & Containerization",
-          duration: "1 Hour",
-          unlockMode: "immediate",
-          lessons: [
-            { id: "les-c1-1", title: "Lesson 1: Virtualization vs Container Runtimes", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-c1-2", title: "Lesson 2: Multi-Stage Dockerfile Optimization", duration: "12 min", format: "interactive", blocks: [] },
-            { id: "les-c1-3", title: "Lesson 3: Container Networking & Storage Mounts", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-c1-4", title: "Lesson 4: Cloud VPC, Subnets & NAT Gateways", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-c1-5", title: "Lesson 5: Container Security Checkpoint", duration: "12 min", format: "quiz", blocks: [] },
-          ],
-        },
-        {
-          id: "mod-c2",
-          title: "Module 2: Kubernetes Cluster Architecture & Scheduling",
-          duration: "1 Hour",
-          unlockMode: "immediate",
-          lessons: [
-            { id: "les-c2-1", title: "Lesson 6: Control Plane, etcd & Kubelet Interaction", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-c2-2", title: "Lesson 7: Pods, Deployments & ReplicaSets", duration: "12 min", format: "interactive", blocks: [] },
-            { id: "les-c2-3", title: "Lesson 8: ClusterIP, NodePort & Ingress NGINX", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-c2-4", title: "Lesson 9: ConfigMaps, Secrets & RBAC Policies", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-c2-5", title: "Lesson 10: Kubernetes Deployment Exercise", duration: "12 min", format: "quiz", blocks: [] },
-          ],
-        },
-        {
-          id: "mod-c3",
-          title: "Module 3: Infrastructure as Code & Automated Pipelines",
-          duration: "1 Hour",
-          unlockMode: "immediate",
-          lessons: [
-            { id: "les-c3-1", title: "Lesson 11: Declarative Terraform State & Modules", duration: "15 min", format: "text", blocks: [] },
-            { id: "les-c3-2", title: "Lesson 12: Automated GitOps with ArgoCD", duration: "15 min", format: "text", blocks: [] },
-            { id: "les-c3-3", title: "Lesson 13: Zero-Downtime Blue/Green Deployments", duration: "15 min", format: "text", blocks: [] },
-            { id: "les-c3-4", title: "Lesson 14: Automated Rollback Strategies", duration: "15 min", format: "quiz", blocks: [] },
-          ],
-        },
-        {
-          id: "mod-c4",
-          title: "Module 4: Observability, Metrics & Disaster Recovery",
-          duration: "1 Hour",
-          unlockMode: "immediate",
-          lessons: [
-            { id: "les-c4-1", title: "Lesson 15: Prometheus Metrics & Grafana Dashboards", duration: "15 min", format: "text", blocks: [] },
-            { id: "les-c4-2", title: "Lesson 16: Distributed Tracing with OpenTelemetry", duration: "15 min", format: "text", blocks: [] },
-            { id: "les-c4-3", title: "Lesson 17: Multi-Region Failover Architecture", duration: "15 min", format: "text", blocks: [] },
-            { id: "les-c4-4", title: "Lesson 18: Final Cloud Architect Evaluation", duration: "15 min", format: "quiz", blocks: [] },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    id: "tpl-web",
-    title: "Web Development",
-    tagline: "Learn to build modern web applications.",
-    category: "Programming",
-    badge: "Beginner",
-    formatTag: "Modern Full-Stack Web",
-    icon: "🌐",
-    description: "Learn to build modern web applications.",
-    recommendedFor: "Web developers, full-stack learners, and modern front-end builders.",
-    duration: "3h",
-    lessonsCount: 16,
-    thumbnailType: "web",
-    draft: {
-      id: "draft-web",
-      title: "Web Development: Modern Full-Stack Web Apps",
-      tagline: "Learn to build modern web applications.",
-      description: "Build full-stack responsive web applications using React 19, TypeScript, Server Actions, modern CSS Grid, and REST APIs.",
-      category: "fullstack",
-      level: "Beginner",
-      duration: "3h",
-      accessTier: "free",
-      language: "English (US)",
-      hasCertificate: true,
-      targetAudience: "Aspiring web developers and software engineering students",
-      prerequisites: ["Basic computer literacy"],
-      learningOutcomes: [
-        "Construct responsive user interfaces with semantic HTML & CSS",
-        "Master React 19 state, hooks, and component composition",
-        "Integrate client applications with RESTful backend endpoints",
-      ],
-      skills: "HTML5, CSS3, JavaScript, React 19, TypeScript, Web APIs",
-      bannerGradient: "linear-gradient(135deg, #0284c7 0%, #2563eb 100%)",
-      thumbnailUrl: "",
-      modules: [
-        {
-          id: "mod-w1",
-          title: "Module 1: Web Foundations: HTML5, CSS Grid & Flexbox",
-          duration: "1 Hour",
-          unlockMode: "immediate",
-          lessons: [
-            { id: "les-w1-1", title: "Lesson 1: Semantic HTML5 Elements & Accessibility", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-w1-2", title: "Lesson 2: Flexbox Layout Systems & Alignment", duration: "12 min", format: "interactive", blocks: [] },
-            { id: "les-w1-3", title: "Lesson 3: Responsive 12-Column CSS Grid", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-w1-4", title: "Lesson 4: Mobile-First Media Queries & Breakpoints", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-w1-5", title: "Lesson 5: CSS Architecture Checkpoint", duration: "12 min", format: "quiz", blocks: [] },
-          ],
-        },
-        {
-          id: "mod-w2",
-          title: "Module 2: JavaScript ES6+ & Interactive DOM",
-          duration: "1 Hour",
-          unlockMode: "immediate",
-          lessons: [
-            { id: "les-w2-1", title: "Lesson 6: Modern Arrow Functions, Destructuring & Spread", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-w2-2", title: "Lesson 7: Event Listeners, Bubbling & Delegation", duration: "12 min", format: "interactive", blocks: [] },
-            { id: "les-w2-3", title: "Lesson 8: Fetch API, Async/Await & JSON Handling", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-w2-4", title: "Lesson 9: LocalStorage & Client State Persistence", duration: "12 min", format: "text", blocks: [] },
-            { id: "les-w2-5", title: "Lesson 10: JavaScript DOM Lab Challenge", duration: "12 min", format: "quiz", blocks: [] },
-          ],
-        },
-        {
-          id: "mod-w3",
-          title: "Module 3: React 19 Components, State & Server Actions",
-          duration: "1 Hour",
-          unlockMode: "immediate",
-          lessons: [
-            { id: "les-w3-1", title: "Lesson 11: JSX Architecture & Component Trees", duration: "10 min", format: "text", blocks: [] },
-            { id: "les-w3-2", title: "Lesson 12: useState, useEffect & Custom Hooks", duration: "10 min", format: "interactive", blocks: [] },
-            { id: "les-w3-3", title: "Lesson 13: React 19 Server Components vs Client Components", duration: "10 min", format: "text", blocks: [] },
-            { id: "les-w3-4", title: "Lesson 14: Server Actions & Zero-Bundle Data Fetching", duration: "10 min", format: "text", blocks: [] },
-            { id: "les-w3-5", title: "Lesson 15: Optimistic UI Updates & Error Boundaries", duration: "10 min", format: "interactive", blocks: [] },
-            { id: "les-w3-6", title: "Lesson 16: Complete Web Application Capstone", duration: "10 min", format: "quiz", blocks: [] },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    id: "tpl-video-masterclass",
-    title: "Pure Video Masterclass Blueprint",
-    tagline: "Lecture walkthroughs with chapter timestamps, video transcripts, and slide downloads",
-    category: "Others",
-    badge: "Intermediate",
-    formatTag: "100% Video Lectures",
-    icon: "🎥",
-    description: "Designed specifically for video creators with high-definition chapters and slide downloads.",
-    recommendedFor: "Video instructors, keynote presenters, screencast tutorials",
-    duration: "12h",
-    lessonsCount: 12,
-    thumbnailType: "video",
-    draft: {
-      id: "draft-video",
-      title: "Full-Stack Distributed Systems with Go & gRPC",
-      tagline: "High-definition video lectures exploring microservice streaming and Protobufs",
-      description: "Master distributed systems architecture through guided video lectures, architectural walkthroughs, and code screencasts.",
-      category: "fullstack",
-      level: "Intermediate",
-      duration: "12 Hours",
-      accessTier: "pro",
-      language: "English (US)",
-      hasCertificate: true,
-      targetAudience: "Backend developers, DevOps engineers, and distributed systems architects",
-      prerequisites: ["Basic Golang syntax", "Understanding of HTTP/REST APIs"],
-      learningOutcomes: [
-        "Design sub-millisecond gRPC streaming services",
-        "Generate cross-language code with Protocol Buffers v3",
-        "Implement mutual TLS (mTLS) zero-trust microservice auth",
-      ],
-      skills: "Go, gRPC, Protobuf, Docker, Distributed Systems",
-      bannerGradient: "linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%)",
-      thumbnailUrl: "",
-      modules: [
-        {
-          id: "mod-v1",
-          title: "Module 1: High-Performance Networking & Binary Protocols",
-          summary: "Explore HTTP/2 multiplexing, binary framing, and gRPC wire protocols.",
-          duration: "3.5 Hours",
-          unlockMode: "immediate",
-          lessons: [
-            {
-              id: "les-v1-1",
-              title: "Lecture 1: The Anatomy of gRPC & Protocol Buffers",
-              duration: "25 min",
-              format: "video",
-              freePreview: true,
-              blocks: [
-                {
-                  id: "blk-v1",
-                  type: "video",
-                  title: "Anatomy of gRPC & Protocol Buffers Walkthrough",
-                  videoUrl: "https://www.youtube-nocookie.com/embed/aircAruvnKk",
-                  videoDuration: "25:00",
-                  videoProvider: "youtube",
-                  timestamps: [
-                    { time: "00:00", label: "Protocol Buffers vs REST JSON Benchmarks" },
-                    { time: "07:15", label: "HTTP/2 Multiplexing & Connection Pooling" },
-                    { time: "16:40", label: "Proto3 Code Generation Deep Dive" },
-                  ],
-                },
-                {
-                  id: "blk-v2",
-                  type: "callout",
-                  calloutTone: "protip",
-                  title: "Key Takeaway",
-                  calloutMessage: "Binary protobuf serialization achieves 7-10x throughput improvements over JSON strings by eliminating UTF-8 parsing overhead.",
-                },
-                {
-                  id: "blk-v3",
-                  type: "resources",
-                  title: "Lecture Reference Assets",
-                  resourceFiles: [
-                    { name: "gRPC_Architecture_Slides.pdf", url: "#", size: "3.4 MB", type: "PDF" },
-                    { name: "starter-grpc-proto-repo.zip", url: "#", size: "1.2 MB", type: "ZIP" },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    id: "tpl-text-reading",
-    title: "Text & Illustrated Deep-Dive Guide",
-    tagline: "Rich reading format with inline diagrams, formulas, callouts, and summary notes",
-    category: "Technology",
-    badge: "Intermediate",
-    formatTag: "100% Reading / Documentation",
-    icon: "📖",
-    description: "No video required. Optimized for deep technical reading, system documentation, step-by-step illustrations, and architectural essays.",
-    recommendedFor: "Technical writers, documentation guides, conceptual CS theory, self-paced reading",
-    duration: "8.5h",
-    lessonsCount: 10,
-    thumbnailType: "text",
-    draft: {
-      id: "draft-text",
-      title: "Foundations of Vector Search & Dense Embeddings",
-      tagline: "A comprehensive reading textbook on HNSW indexing, Cosine similarity, and RAG",
-      description: "An illustrated, in-depth text guide covering vector mathematics, similarity metrics, and high-scale semantic retrieval.",
-      category: "ai",
-      level: "Intermediate",
-      duration: "8.5 Hours",
-      accessTier: "free",
-      language: "English (US)",
-      hasCertificate: true,
-      targetAudience: "AI engineers, data scientists, and backend developers building search engines",
-      prerequisites: ["Basic linear algebra", "Familiarity with Python vectors"],
-      learningOutcomes: [
-        "Master Hierarchical Navigable Small World (HNSW) graph theory",
-        "Evaluate Cosine Distance vs Dot Product vs Euclidean L2",
-        "Implement hybrid BM25 and dense vector reranking pipelines",
-      ],
-      skills: "Vector Search, HNSW, Python, RAG, Embeddings, AI",
-      bannerGradient: "linear-gradient(135deg, #10b981 0%, #0284c7 100%)",
-      thumbnailUrl: "",
-      modules: [
-        {
-          id: "mod-t1",
-          title: "Module 1: The Geometry of Semantic Vector Spaces",
-          summary: "Learn how transformer neural networks project text into high-dimensional geometric spaces.",
-          duration: "2.5 Hours",
-          unlockMode: "immediate",
-          lessons: [
-            {
-              id: "les-t1-1",
-              title: "Chapter 1: Dense Vectors & High-Dimensional Distance Metrics",
-              duration: "20 min",
-              format: "text",
-              freePreview: true,
-              blocks: [
-                {
-                  id: "blk-t1",
-                  type: "rich_text",
-                  title: "High-Dimensional Vector Spaces",
-                  content:
-                    "Vector embeddings represent unstructured content (documents, audio, images) as dense numerical arrays in a shared multidimensional vector space.\n\nUnlike traditional keyword search which matches exact tokens (e.g. TF-IDF or BM25), semantic vector search identifies conceptual similarity even when zero vocabulary terms overlap.",
-                },
-                {
-                  id: "blk-t2",
-                  type: "image",
-                  title: "Vector Clustering Visualization",
-                  imageUrl: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&auto=format&fit=crop&q=80",
-                  imageCaption: "Figure 1: 1536-dimensional embedding clusters projected onto a 2D t-SNE manifold.",
-                  imageLayout: "contained",
-                },
-                {
-                  id: "blk-t3",
-                  type: "callout",
-                  calloutTone: "tip",
-                  title: "Mathematical Pro-Tip",
-                  calloutMessage:
-                    "When embeddings are normalized to unit length (|v| = 1), Cosine Similarity is mathematically identical to the Dot Product, drastically accelerating SIMD hardware compute.",
-                },
-                {
-                  id: "blk-t4",
-                  type: "rich_text",
-                  title: "Vector Distance Calculations",
-                  content:
-                    "1. Euclidean (L2) Distance: Measures the geometric length between two vector coordinates.\n2. Cosine Similarity: Measures the angular alignment between two directions regardless of magnitude.\n3. Dot Product: Magnifies matches with larger weights, ideal for non-normalized recommendation systems.",
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    id: "tpl-diagram-architecture",
-    title: "System Architecture & Flowchart Blueprint",
-    tagline: "Interactive architectural flowcharts, microservice topologies, and design checklists",
-    category: "Technology",
-    badge: "Advanced",
-    formatTag: "Flowchart & System Design",
-    icon: "📊",
-    description: "Built for system architects. Combines interactive SVG flowcharts, data pipelines, trade-off analysis callouts, and design checklists.",
-    recommendedFor: "System architects, cloud engineers, DevOps practitioners, high-level design",
-    duration: "10h",
-    lessonsCount: 14,
-    thumbnailType: "diagram",
-    draft: {
-      id: "draft-diagram",
-      title: "Resilient Cloud Architecture & Disaster Recovery",
-      tagline: "Master multi-region failover, event streaming topologies, and resilient microservices",
-      description: "Visual, architecture-first curriculum walking through real-world system designs, edge routing, and fault-tolerant cloud infrastructure.",
-      category: "devops",
-      level: "Advanced",
-      duration: "10 Hours",
-      accessTier: "pro",
-      language: "English (US)",
-      hasCertificate: true,
-      targetAudience: "Staff software engineers, cloud architects, and tech leads",
-      prerequisites: ["Distributed systems fundamentals", "Docker and Kubernetes familiarity"],
-      learningOutcomes: [
-        "Design zero-data-loss multi-region active-active architectures",
-        "Configure Kafka partitioning for ordered distributed event streaming",
-        "Prevent cascading failures using circuit breakers and bulkhead pools",
-      ],
-      skills: "Cloud Architecture, Flowcharts, Kafka, Kubernetes, AWS, High Availability",
-      bannerGradient: "linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%)",
-      thumbnailUrl: "",
-      modules: [
-        {
-          id: "mod-d1",
-          title: "Module 1: Edge Ingress & Microservice Routing Topologies",
-          summary: "Design resilient entry gateways, rate limiters, and distributed service meshes.",
-          duration: "3.0 Hours",
-          unlockMode: "immediate",
-          lessons: [
-            {
-              id: "les-d1-1",
-              title: "Topology: Global Edge Ingress to Microservice Cluster",
-              duration: "25 min",
-              format: "interactive",
-              freePreview: true,
-              blocks: [
-                {
-                  id: "blk-d1",
-                  type: "diagram",
-                  title: "Global Ingress & Service Mesh Flowchart",
-                  diagramType: "architecture",
-                  diagramCode:
-                    "[Global DNS / Cloudflare Edge] -> [API Gateway & Auth Proxy]\n[API Gateway & Auth Proxy] -> [Microservice Mesh Cluster]\n[Microservice Mesh Cluster] -> [Persistent Kafka Event Log]\n[Persistent Kafka Event Log] -> [Distributed Postgres Cluster]",
-                },
-                {
-                  id: "blk-d2",
-                  type: "callout",
-                  calloutTone: "warning",
-                  title: "Circuit Breaker Protection",
-                  calloutMessage:
-                    "Always configure timeout budgets and jittered exponential backoffs. Synchronous retry storms without backoffs will immediately crash upstream services.",
-                },
-                {
-                  id: "blk-d3",
-                  type: "checklist",
-                  title: "Production Readiness Architecture Checklist",
-                  checklistItems: [
-                    { id: "chk-1", text: "Global health checks configured with 10-second heartbeat ping", done: true },
-                    { id: "chk-2", text: "Rate limiting thresholds tuned per authenticated tenant token", done: true },
-                    { id: "chk-3", text: "Read replicas configured with asynchronous logical replication", done: false },
-                    { id: "chk-4", text: "Distributed OpenTelemetry tracing headers propagated across RPC calls", done: false },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    id: "tpl-code-lab",
-    title: "Interactive Hands-On Code Lab Blueprint",
-    tagline: "Live code snippets, expected terminal outputs, unit test exercises, and syntax runners",
-    category: "Programming",
-    badge: "Intermediate",
-    formatTag: "Executable Code & Labs",
-    icon: "💻",
-    description: "Hands-on programming curriculum. Provides syntax-highlighted code blocks, terminal outputs, and quiz verification.",
-    recommendedFor: "Coding bootcamps, language tutorials, backend labs, algorithmic problem solving",
-    duration: "14h",
-    lessonsCount: 16,
-    thumbnailType: "programming",
-    draft: {
-      id: "draft-code",
-      title: "Rust for High-Performance Systems Engineering",
-      tagline: "Write memory-safe, fearless concurrent programs without a garbage collector",
-      description: "Hands-on coding masterclass focusing on ownership, borrowing, lifetime annotations, and zero-cost abstractions in Rust.",
-      category: "fullstack",
-      level: "Intermediate",
-      duration: "14 Hours",
-      accessTier: "pro",
-      language: "English (US)",
-      hasCertificate: true,
-      targetAudience: "C++, Go, and TypeScript developers migrating to high-performance systems Rust",
-      prerequisites: ["Comfort with command-line tools", "Understanding of pointers and memory"],
-      learningOutcomes: [
-        "Master the borrow checker and eliminate data races at compile time",
-        "Write custom zero-allocation iterators and thread pools",
-        "Build a multi-threaded TCP web server using Tokio async runtimes",
-      ],
-      skills: "Rust, Systems Programming, Concurrency, Memory Safety, Tokio",
-      bannerGradient: "linear-gradient(135deg, #f97316 0%, #dc2626 100%)",
-      thumbnailUrl: "",
-      modules: [
-        {
-          id: "mod-c1",
-          title: "Module 1: Ownership, Borrowing & Memory Lifetimes",
-          summary: "Learn how the Rust compiler guarantees memory safety without garbage collection.",
-          duration: "4.0 Hours",
-          unlockMode: "immediate",
-          lessons: [
-            {
-              id: "les-c1-1",
-              title: "Lab: Implementing Safe Concurrent Ring Buffers",
-              duration: "30 min",
-              format: "interactive",
-              freePreview: true,
-              blocks: [
-                {
-                  id: "blk-c1",
-                  type: "rich_text",
-                  title: "Ownership & Borrowing Constraints",
-                  content:
-                    "In Rust, every value has exactly one owner at any given moment. You may have either one mutable reference (&mut T) or any number of immutable references (&T), but never both simultaneously.",
-                },
-                {
-                  id: "blk-c2",
-                  type: "code",
-                  title: "Concurrent Channel Implementation",
-                  codeLanguage: "rust",
-                  codeSnippet: `use std::sync::mpsc;\nuse std::thread;\nuse std::time::Duration;\n\nfn main() {\n    let (tx, rx) = mpsc::channel();\n\n    thread::spawn(move || {\n        let val = String::from("worker telemetry payload");\n        tx.send(val).unwrap();\n        println!("Worker thread successfully transmitted payload.");\n    });\n\n    let received = rx.recv().unwrap();\n    println!("Main receiver got: {}", received);\n}`,
-                  codeOutput: "Worker thread successfully transmitted payload.\nMain receiver got: worker telemetry payload\n[PROCESS TERMINATED 0]",
-                },
-                {
-                  id: "blk-c3",
-                  type: "quiz",
-                  title: "Rust Memory Model Verification",
-                  quizQuestion: "What occurs if you attempt to use a variable after passing it into thread::spawn(move || ...)?",
-                  quizOptions: [
-                    "Compile error: value used after move",
-                    "A runtime null pointer exception is thrown",
-                    "The value is automatically duplicated in heap memory",
-                    "The variable is converted into an undefined raw pointer",
-                  ],
-                  quizCorrectIndex: 0,
-                  quizExplanation: "Rust's affine type system tracks ownership moves statically. Moving a value transfers exclusive ownership, rendering the original binding unusable.",
-                  quizPoints: 25,
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    id: "tpl-complete-hybrid",
-    title: "Multi-Modal Complete Hybrid Course Blueprint",
-    tagline: "The gold standard: Video lecture + Reading notes + SVG Flowchart + Code lab + Checkpoint",
-    category: "Technology",
-    badge: "Advanced",
-    formatTag: "Video + Text + Flowchart + Code + Quiz",
-    icon: "⚡",
-    description: "The complete, balanced EdTech masterclass with video lectures, rich markdown, interactive flowcharts, and code runners.",
-    recommendedFor: "Flagship courses, university-level curricula, comprehensive certifications",
-    duration: "18.5h",
-    lessonsCount: 20,
-    thumbnailType: "cloud",
-    draft: {
-      id: "draft-hybrid",
-      title: "Autonomous Multi-Agent AI Systems with LangGraph",
-      tagline: "Build persistent, self-correcting agent graphs with tool execution and memory checkpointing",
-      description: "Comprehensive end-to-end curriculum on autonomous multi-agent swarms, recursive tool calling, human-in-the-loop approvals, and production evaluation.",
-      category: "ai",
-      level: "Advanced",
-      duration: "18.5 Hours",
-      accessTier: "enterprise",
-      language: "English (US)",
-      hasCertificate: true,
-      targetAudience: "Senior software engineers, AI architects, and machine learning researchers",
-      prerequisites: ["Python 3.12 proficiency", "AsyncIO fundamentals", "OpenAI / Claude API key"],
-      learningOutcomes: [
-        "Design cyclic state graph workflows with conditional routing edges",
-        "Implement short-term memory buffers and long-term vector persistence",
-        "Build deterministic human-in-the-loop review and rollback triggers",
-      ],
-      skills: "Python, LangGraph, Multi-Agent Swarms, AI, Claude, AsyncIO",
-      bannerGradient: "linear-gradient(135deg, #7c3aed 0%, #ec4899 100%)",
-      thumbnailUrl: "",
-      modules: [
-        {
-          id: "mod-h1",
-          title: "Module 1: Cyclic Agent State Graphs & Memory Checkpoints",
-          summary: "Construct stateful multi-agent graphs with persistent memory checkpoints.",
-          duration: "4.5 Hours",
-          unlockMode: "immediate",
-          lessons: [
-            {
-              id: "les-h1-1",
-              title: "Lesson 1: Multi-Agent Cyclic Graph Architecture",
-              duration: "25 min",
-              format: "hybrid",
-              freePreview: true,
-              blocks: [
-                {
-                  id: "blk-h1",
-                  type: "video",
-                  title: "Cyclic Multi-Agent Graph Walkthrough",
-                  videoUrl: "https://www.youtube-nocookie.com/embed/aircAruvnKk",
-                  videoDuration: "16:40",
-                  videoProvider: "youtube",
-                  timestamps: [
-                    { time: "00:00", label: "State Graph Core Fundamentals" },
-                    { time: "05:20", label: "Conditional Router Nodes vs Linear Chains" },
-                    { time: "11:45", label: "Memory Checkpoints & Rollbacks" },
-                  ],
-                },
-                {
-                  id: "blk-h2",
-                  type: "rich_text",
-                  title: "State Management in Cyclic Agent Graphs",
-                  content:
-                    "Unlike linear prompt chains (e.g. LangChain chains), complex autonomous agents require cyclic feedback loops. When an agent tool fails or encounters an edge case, the graph routes execution back to the reasoning node to revise the hypothesis.",
-                },
-                {
-                  id: "blk-h3",
-                  type: "diagram",
-                  title: "Autonomous Agent Cyclic Feedback Flowchart",
-                  diagramType: "flowchart",
-                  diagramCode:
-                    "[User Prompt & Task Spec] -> [Supervisor Agent Planner]\n[Supervisor Agent Planner] -> [Coder Agent Node]\n[Coder Agent Node] -> [Test Execution Sandbox]\n[Test Execution Sandbox] -> [Supervisor Agent Planner]\n[Supervisor Agent Planner] -> [Verified Production Output]",
-                },
-                {
-                  id: "blk-h4",
-                  type: "code",
-                  title: "Defining StateGraph in Python 3.12",
-                  codeLanguage: "python",
-                  codeSnippet: `from typing import Annotated, TypedDict\nimport operator\n\nclass AgentState(TypedDict):\n    messages: Annotated[list[str], operator.add]\n    current_step: str\n    is_resolved: bool\n\ndef planner_node(state: AgentState) -> dict:\n    print(f"Executing reasoning step for: {state['current_step']}")\n    return {"messages": ["Step analyzed successfully."]}\n`,
-                  codeOutput: "Executing reasoning step for: initial_synthesis\n[STATE MUTATED OK]",
-                },
-                {
-                  id: "blk-h5",
-                  type: "quiz",
-                  title: "State Checkpoint Concept Verification",
-                  quizQuestion: "Why is an immutable checkpoint persisted after every agent graph node transition?",
-                  quizOptions: [
-                    "To enable human-in-the-loop review, replayability, and state recovery",
-                    "Because GPUs cannot retain memory between two prompt tokens",
-                    "To force the agent to restart from scratch upon any timeout",
-                    "It is purely required by Python runtime garbage collection",
-                  ],
-                  quizCorrectIndex: 0,
-                  quizExplanation: "Checkpoints provide durable state history, permitting developers to pause workflows, inspect agent thoughts, and time-travel back to previous state nodes.",
-                  quizPoints: 20,
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    },
-  },
-];
 
 // Blank Canvas Course Starter (Clean Scratch State)
 const BLANK_SCRATCH_DRAFT: CourseDraft = {
@@ -1515,6 +518,10 @@ export default function AdminCourseStudio({
   const [activeView, setActiveView] = useState<"editor" | "preview">("editor");
   const [previewViewport, setPreviewViewport] = useState<"desktop" | "tablet" | "mobile">("desktop");
   const [previewDarkTheme, setPreviewDarkTheme] = useState<boolean>(globalDark);
+  const [previewSidebarOpen, setPreviewSidebarOpen] = useState<boolean>(true);
+  const [previewSidebarQuery, setPreviewSidebarQuery] = useState<string>("");
+  const [previewExpandedModules, setPreviewExpandedModules] = useState<Record<string, boolean>>({});
+  const [previewCompletedIds, setPreviewCompletedIds] = useState<string[]>([]);
 
   // Selected Module & Lesson in Editor
   const [activeModuleId, setActiveModuleId] = useState<string>("");
@@ -2053,14 +1060,15 @@ export default function AdminCourseStudio({
       return;
     }
 
-    // Convert draft modules to CourseContext structure
-    const convertedModules: Module[] = courseDraft.modules.map((m) => ({
+    // Convert draft modules to CourseContext structure (preserving freePreview & lock settings)
+    const convertedModules: Module[] = courseDraft.modules.map((m, mIdx) => ({
       id: m.id,
       title: m.title,
       duration: m.duration,
+      isFreePreview: m.lessons.some((l) => Boolean(l.freePreview)) || mIdx === 0,
+      requiredTier: courseDraft.accessTier === "free" ? "free" : "pro",
       lessons: m.lessons.map((les) => {
         const videoBlock = les.blocks.find((b) => b.type === "video");
-        const textBlock = les.blocks.find((b) => b.type === "rich_text");
         const codeBlock = les.blocks.find((b) => b.type === "code");
         const quizBlock = les.blocks.find((b) => b.type === "quiz");
 
@@ -2069,6 +1077,8 @@ export default function AdminCourseStudio({
           title: les.title,
           duration: les.duration,
           type: videoBlock ? "video" : codeBlock ? "code" : "reading",
+          isFreePreview: Boolean(les.freePreview),
+          requiredTier: les.freePreview ? "free" : courseDraft.accessTier === "free" ? "free" : "pro",
           videoUrl: videoBlock?.videoUrl || "",
           summary: les.blocks.find((b) => b.title)?.title || les.title,
           notes: les.blocks
@@ -2143,8 +1153,6 @@ export default function AdminCourseStudio({
       createCourse(courseData);
     }
 
-    astraApi.saveCourse(courseData).catch(() => {});
-
     showToast(`Published "${courseDraft.title}" to catalog successfully!`);
     setTimeout(() => {
       if (onSaved) onSaved(courseData.id);
@@ -2203,26 +1211,7 @@ export default function AdminCourseStudio({
   // =========================================================================
   if (!courseDraft) {
     const filteredTemplates = PREDEFINED_TEMPLATES.filter((tpl) => {
-      if (selectedCategory !== "All") {
-        if (selectedCategory === "Programming" && tpl.category !== "Programming" && tpl.category !== "fullstack") {
-          return false;
-        }
-        if (selectedCategory === "Business" && tpl.category !== "Business") {
-          return false;
-        }
-        if (selectedCategory === "Design" && tpl.category !== "Design") {
-          return false;
-        }
-        if (selectedCategory === "Marketing" && tpl.category !== "Marketing") {
-          return false;
-        }
-        if (selectedCategory === "Technology" && !["Technology", "devops", "ai"].includes(tpl.category)) {
-          return false;
-        }
-        if (selectedCategory === "Others" && !["Others", "video"].includes(tpl.category)) {
-          return false;
-        }
-      }
+      if (selectedCategory !== 'All' && tpl.category !== selectedCategory) return false;
 
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
@@ -2453,7 +1442,7 @@ export default function AdminCourseStudio({
 
           {/* Category Filter Pills */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-            {["All", "Programming", "Business", "Design", "Marketing", "Technology", "Others"].map((cat) => {
+            {["All", "DSA", "System Design", "AI", "Java", "English", "React"].map((cat) => {
               const active = selectedCategory === cat;
               return (
                 <button
@@ -3422,12 +2411,121 @@ export default function AdminCourseStudio({
                                     </div>
                                   )}
 
-                                  {/* 2. Rich Text Block */}
+                                  {/* 2. Rich Text Block (Dynamic Align, Layout & Inline Downloads) */}
                                   {block.type === "rich_text" && (
-                                    <div className="space-y-2 text-xs">
-                                      <label className="block text-[11px] font-semibold text-[var(--muted)]">
-                                        Article Content & Explanations (Supports Markdown paragraphs & bullet lists)
-                                      </label>
+                                    <div className="space-y-3 text-xs">
+                                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                        <div>
+                                          <label className="block text-[10px] font-bold uppercase text-[var(--muted)] mb-1">
+                                            Card Style
+                                          </label>
+                                          <select
+                                            value={block.cardStyle || "default"}
+                                            onChange={(e) =>
+                                              handleUpdateBlock(
+                                                block.id,
+                                                { cardStyle: e.target.value as ContentBlock["cardStyle"] },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              )
+                                            }
+                                            className="w-full p-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[11px]"
+                                          >
+                                            <option value="default">Default</option>
+                                            <option value="bordered">Bordered Card</option>
+                                            <option value="elevated">Elevated Card</option>
+                                            <option value="accent">Accent Highlight</option>
+                                            <option value="minimal">Minimal</option>
+                                          </select>
+                                        </div>
+                                        <div>
+                                          <label className="block text-[10px] font-bold uppercase text-[var(--muted)] mb-1">
+                                            Text Align
+                                          </label>
+                                          <select
+                                            value={block.textAlign || "left"}
+                                            onChange={(e) =>
+                                              handleUpdateBlock(
+                                                block.id,
+                                                { textAlign: e.target.value as ContentBlock["textAlign"] },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              )
+                                            }
+                                            className="w-full p-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[11px]"
+                                          >
+                                            <option value="left">Left</option>
+                                            <option value="center">Center</option>
+                                            <option value="right">Right</option>
+                                            <option value="justify">Justify</option>
+                                          </select>
+                                        </div>
+                                        <div>
+                                          <label className="block text-[10px] font-bold uppercase text-[var(--muted)] mb-1">
+                                            Layout
+                                          </label>
+                                          <select
+                                            value={block.textLayout || "single"}
+                                            onChange={(e) =>
+                                              handleUpdateBlock(
+                                                block.id,
+                                                { textLayout: e.target.value as ContentBlock["textLayout"] },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              )
+                                            }
+                                            className="w-full p-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[11px]"
+                                          >
+                                            <option value="single">Single Column</option>
+                                            <option value="two_column">Two Columns</option>
+                                            <option value="split_left">Text Left + Note Right</option>
+                                            <option value="split_right">Note Left + Text Right</option>
+                                          </select>
+                                        </div>
+                                        <div>
+                                          <label className="block text-[10px] font-bold uppercase text-[var(--muted)] mb-1">
+                                            Font Size
+                                          </label>
+                                          <select
+                                            value={block.fontSize || "base"}
+                                            onChange={(e) =>
+                                              handleUpdateBlock(
+                                                block.id,
+                                                { fontSize: e.target.value as ContentBlock["fontSize"] },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              )
+                                            }
+                                            className="w-full p-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[11px]"
+                                          >
+                                            <option value="sm">Small</option>
+                                            <option value="base">Standard</option>
+                                            <option value="lg">Large</option>
+                                          </select>
+                                        </div>
+                                      </div>
+
+                                      <div className="flex items-center justify-between">
+                                        <label className="text-[11px] font-semibold text-[var(--muted)]">
+                                          Article Content (supports [Link](url) &amp; [[download:Label|url|size]])
+                                        </label>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            handleUpdateBlock(
+                                              block.id,
+                                              {
+                                                content: `${block.content || ""}\n[[download:Cheat Sheet PDF|https://example.com/guide.pdf|1.2 MB]]`,
+                                              },
+                                              mod.id,
+                                              modActiveLesson.id
+                                            )
+                                          }
+                                          className="text-[10px] font-bold text-emerald-500 hover:underline"
+                                        >
+                                          + Insert Inline Download Token
+                                        </button>
+                                      </div>
                                       <textarea
                                         value={block.content || ""}
                                         onChange={(e) =>
@@ -3442,10 +2540,143 @@ export default function AdminCourseStudio({
                                         placeholder="Type comprehensive explanations, theoretical principles, step-by-step algorithms..."
                                         className="w-full p-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] resize-y leading-relaxed font-sans"
                                       />
+
+                                      {(block.textLayout === "split_left" || block.textLayout === "split_right") && (
+                                        <div className="p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-2">
+                                          <div className="text-[10px] font-bold uppercase text-emerald-500">
+                                            Side Panel Content
+                                          </div>
+                                          <input
+                                            type="text"
+                                            value={block.sidePanelTitle || ""}
+                                            onChange={(e) =>
+                                              handleUpdateBlock(
+                                                block.id,
+                                                { sidePanelTitle: e.target.value },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              )
+                                            }
+                                            placeholder="Side Panel Title (e.g. Key Formula)"
+                                            className="w-full p-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold"
+                                          />
+                                          <textarea
+                                            value={block.sidePanelBody || ""}
+                                            onChange={(e) =>
+                                              handleUpdateBlock(
+                                                block.id,
+                                                { sidePanelBody: e.target.value },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              )
+                                            }
+                                            rows={2}
+                                            placeholder="Side panel summary or quick reference..."
+                                            className="w-full p-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs"
+                                          />
+                                        </div>
+                                      )}
+
+                                      {/* Inline Download Links Placed Top / Middle / Bottom */}
+                                      <div className="p-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] space-y-2">
+                                        <div className="flex items-center justify-between">
+                                          <span className="text-[10px] font-bold uppercase text-[var(--muted)]">
+                                            Download Buttons Inside Text ({block.inlineDownloads?.length || 0})
+                                          </span>
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              const next: InlineDownloadLink[] = [
+                                                ...(block.inlineDownloads || []),
+                                                {
+                                                  id: `dl-${Date.now()}`,
+                                                  label: "Study Notes PDF",
+                                                  url: "https://example.com/notes.pdf",
+                                                  size: "1.4 MB",
+                                                  format: "pdf",
+                                                  position: "middle",
+                                                },
+                                              ];
+                                              handleUpdateBlock(
+                                                block.id,
+                                                { inlineDownloads: next },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              );
+                                            }}
+                                            className="text-[10px] font-bold text-emerald-500 hover:underline"
+                                          >
+                                            + Add Download Link
+                                          </button>
+                                        </div>
+                                        {block.inlineDownloads?.map((dl, dlIdx) => (
+                                          <div key={dl.id} className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 items-center">
+                                            <input
+                                              type="text"
+                                              value={dl.label}
+                                              onChange={(e) => {
+                                                const next = [...(block.inlineDownloads || [])];
+                                                next[dlIdx] = { ...dl, label: e.target.value };
+                                                handleUpdateBlock(block.id, { inlineDownloads: next }, mod.id, modActiveLesson.id);
+                                              }}
+                                              placeholder="Label"
+                                              className="p-1.5 rounded-lg bg-[var(--bg)] border border-[var(--border)] text-[11px]"
+                                            />
+                                            <input
+                                              type="text"
+                                              value={dl.url}
+                                              onChange={(e) => {
+                                                const next = [...(block.inlineDownloads || [])];
+                                                next[dlIdx] = { ...dl, url: e.target.value };
+                                                handleUpdateBlock(block.id, { inlineDownloads: next }, mod.id, modActiveLesson.id);
+                                              }}
+                                              placeholder="https://..."
+                                              className="p-1.5 rounded-lg bg-[var(--bg)] border border-[var(--border)] text-[11px]"
+                                            />
+                                            <input
+                                              type="text"
+                                              value={dl.size || ""}
+                                              onChange={(e) => {
+                                                const next = [...(block.inlineDownloads || [])];
+                                                next[dlIdx] = { ...dl, size: e.target.value };
+                                                handleUpdateBlock(block.id, { inlineDownloads: next }, mod.id, modActiveLesson.id);
+                                              }}
+                                              placeholder="1.2 MB"
+                                              className="p-1.5 rounded-lg bg-[var(--bg)] border border-[var(--border)] text-[11px]"
+                                            />
+                                            <select
+                                              value={dl.position || "middle"}
+                                              onChange={(e) => {
+                                                const next = [...(block.inlineDownloads || [])];
+                                                next[dlIdx] = {
+                                                  ...dl,
+                                                  position: e.target.value as InlineDownloadLink["position"],
+                                                };
+                                                handleUpdateBlock(block.id, { inlineDownloads: next }, mod.id, modActiveLesson.id);
+                                              }}
+                                              className="p-1.5 rounded-lg bg-[var(--bg)] border border-[var(--border)] text-[11px]"
+                                            >
+                                              <option value="top">Top of Text</option>
+                                              <option value="middle">Between Paragraphs</option>
+                                              <option value="bottom">Bottom of Text</option>
+                                            </select>
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                const next = (block.inlineDownloads || []).filter((x) => x.id !== dl.id);
+                                                handleUpdateBlock(block.id, { inlineDownloads: next }, mod.id, modActiveLesson.id);
+                                              }}
+                                              className="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-500 text-[10px] font-bold"
+                                            >
+                                              Remove
+                                            </button>
+                                          </div>
+                                        ))}
+                                      </div>
                                     </div>
                                   )}
 
-                                  {/* 3. Inline Image Block */}
+                                  {/* 3. Inline Image Block (Resizable & Alignable) */}
                                   {block.type === "image" && (
                                     <div className="space-y-3 text-xs">
                                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -3488,16 +2719,126 @@ export default function AdminCourseStudio({
                                           />
                                         </div>
                                       </div>
+
+                                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 p-3 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
+                                        <div>
+                                          <label className="block text-[10px] font-bold text-[var(--muted)] mb-1">
+                                            Width: {block.imageWidthPct || 100}%
+                                          </label>
+                                          <input
+                                            type="range"
+                                            min={25}
+                                            max={100}
+                                            step={5}
+                                            value={block.imageWidthPct || 100}
+                                            onChange={(e) =>
+                                              handleUpdateBlock(
+                                                block.id,
+                                                { imageWidthPct: Number(e.target.value) },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              )
+                                            }
+                                            className="w-full accent-emerald-500"
+                                          />
+                                        </div>
+                                        <div>
+                                          <label className="block text-[10px] font-bold text-[var(--muted)] mb-1">
+                                            Max Height: {block.imageMaxHeightPx || 420}px
+                                          </label>
+                                          <input
+                                            type="range"
+                                            min={160}
+                                            max={700}
+                                            step={20}
+                                            value={block.imageMaxHeightPx || 420}
+                                            onChange={(e) =>
+                                              handleUpdateBlock(
+                                                block.id,
+                                                { imageMaxHeightPx: Number(e.target.value) },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              )
+                                            }
+                                            className="w-full accent-emerald-500"
+                                          />
+                                        </div>
+                                        <div>
+                                          <label className="block text-[10px] font-bold text-[var(--muted)] mb-1">
+                                            Align
+                                          </label>
+                                          <select
+                                            value={block.imageAlign || "center"}
+                                            onChange={(e) =>
+                                              handleUpdateBlock(
+                                                block.id,
+                                                { imageAlign: e.target.value as ContentBlock["imageAlign"] },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              )
+                                            }
+                                            className="w-full p-1.5 rounded-lg bg-[var(--bg)] border border-[var(--border)] text-[11px]"
+                                          >
+                                            <option value="left">Left</option>
+                                            <option value="center">Center</option>
+                                            <option value="right">Right</option>
+                                          </select>
+                                        </div>
+                                        <div>
+                                          <label className="block text-[10px] font-bold text-[var(--muted)] mb-1">
+                                            Fit
+                                          </label>
+                                          <select
+                                            value={block.imageFit || "cover"}
+                                            onChange={(e) =>
+                                              handleUpdateBlock(
+                                                block.id,
+                                                { imageFit: e.target.value as ContentBlock["imageFit"] },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              )
+                                            }
+                                            className="w-full p-1.5 rounded-lg bg-[var(--bg)] border border-[var(--border)] text-[11px]"
+                                          >
+                                            <option value="cover">Cover</option>
+                                            <option value="contain">Contain</option>
+                                          </select>
+                                        </div>
+                                        <div>
+                                          <label className="block text-[10px] font-bold text-[var(--muted)] mb-1">
+                                            Corners
+                                          </label>
+                                          <select
+                                            value={block.imageRounded || "2xl"}
+                                            onChange={(e) =>
+                                              handleUpdateBlock(
+                                                block.id,
+                                                { imageRounded: e.target.value as ContentBlock["imageRounded"] },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              )
+                                            }
+                                            className="w-full p-1.5 rounded-lg bg-[var(--bg)] border border-[var(--border)] text-[11px]"
+                                          >
+                                            <option value="none">Square</option>
+                                            <option value="lg">Rounded</option>
+                                            <option value="2xl">Large Card</option>
+                                          </select>
+                                        </div>
+                                      </div>
+
+                                      {block.imageUrl && (
+                                        <div className="p-3 rounded-xl border border-dashed border-[var(--border)]">
+                                          <DynamicBlockRenderer block={block} />
+                                        </div>
+                                      )}
                                     </div>
                                   )}
 
-                                  {/* 4. Diagram Block */}
+                                  {/* 4. Diagram Block (Visual Drag-and-Drop Designer + Mermaid) */}
                                   {block.type === "diagram" && (
                                     <div className="space-y-3 text-xs">
-                                      <div className="flex items-center justify-between">
-                                        <label className="text-[11px] font-semibold text-[var(--muted)]">
-                                          Flowchart Connections ([Node A] -&gt; [Node B])
-                                        </label>
+                                      <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div className="flex items-center gap-2">
                                           <button
                                             type="button"
@@ -3505,55 +2846,92 @@ export default function AdminCourseStudio({
                                               handleUpdateBlock(
                                                 block.id,
                                                 {
-                                                  diagramCode:
-                                                    "[Client] -> [API Gateway]\n[API Gateway] -> [Microservices]\n[Microservices] -> [Database]",
+                                                  diagramMode: "visual",
+                                                  flowchartNodes:
+                                                    block.flowchartNodes && block.flowchartNodes.length > 0
+                                                      ? block.flowchartNodes
+                                                      : [
+                                                          { id: "n1", label: "Start Request", shape: "start", x: 30, y: 150, color: "emerald" },
+                                                          { id: "n2", label: "Validate Input?", shape: "decision", x: 240, y: 150, color: "amber" },
+                                                          { id: "n3", label: "Process & Save", shape: "database", x: 460, y: 150, color: "indigo" },
+                                                        ],
+                                                  flowchartEdges:
+                                                    block.flowchartEdges && block.flowchartEdges.length > 0
+                                                      ? block.flowchartEdges
+                                                      : [
+                                                          { id: "e1", from: "n1", to: "n2" },
+                                                          { id: "e2", from: "n2", to: "n3", label: "Valid" },
+                                                        ],
                                                 },
                                                 mod.id,
                                                 modActiveLesson.id
                                               )
                                             }
-                                            className="text-[10px] text-cyan-500 font-bold hover:underline"
+                                            className={`px-3 py-1 rounded-lg font-bold text-[11px] ${
+                                              block.diagramMode === "visual" ||
+                                              (block.flowchartNodes && block.flowchartNodes.length > 0 && block.diagramMode !== "mermaid")
+                                                ? "bg-emerald-600 text-white"
+                                                : "border border-[var(--border)] bg-[var(--surface)]"
+                                            }`}
                                           >
-                                            Preset 1
+                                            🎨 Visual Drag Designer
                                           </button>
-                                          <span>•</span>
                                           <button
                                             type="button"
                                             onClick={() =>
                                               handleUpdateBlock(
                                                 block.id,
-                                                {
-                                                  diagramCode:
-                                                    "[Stream Input] -> [Kafka Topic]\n[Kafka Topic] -> [Worker Workers]\n[Worker Workers] -> [Analytics Sink]",
-                                                },
+                                                { diagramMode: "mermaid" },
                                                 mod.id,
                                                 modActiveLesson.id
                                               )
                                             }
-                                            className="text-[10px] text-cyan-500 font-bold hover:underline"
+                                            className={`px-3 py-1 rounded-lg font-bold text-[11px] ${
+                                              block.diagramMode === "mermaid" ||
+                                              (!block.diagramMode && !(block.flowchartNodes && block.flowchartNodes.length > 0))
+                                                ? "bg-emerald-600 text-white"
+                                                : "border border-[var(--border)] bg-[var(--surface)]"
+                                            }`}
                                           >
-                                            Preset 2
+                                            {"</>"} Mermaid / Arrow Code
                                           </button>
                                         </div>
                                       </div>
 
-                                      <textarea
-                                        value={block.diagramCode || ""}
-                                        onChange={(e) =>
-                                          handleUpdateBlock(
-                                            block.id,
-                                            { diagramCode: e.target.value },
-                                            mod.id,
-                                            modActiveLesson.id
-                                          )
-                                        }
-                                        rows={3}
-                                        placeholder="[Node A] -> [Node B]&#10;[Node B] -> [Node C]"
-                                        className="w-full p-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] font-mono text-xs text-cyan-600 dark:text-cyan-400 focus:outline-none focus:border-[var(--accent)]"
-                                      />
-
-                                      {/* Live SVG Visual Preview in editor */}
-                                      <div>{renderFlowchartVisual(block.diagramCode)}</div>
+                                      {block.diagramMode === "visual" ||
+                                      (block.flowchartNodes && block.flowchartNodes.length > 0 && block.diagramMode !== "mermaid") ? (
+                                        <VisualFlowchartBuilder
+                                          nodes={block.flowchartNodes || []}
+                                          edges={block.flowchartEdges || []}
+                                          editable={true}
+                                          onChange={(nodes, edges) =>
+                                            handleUpdateBlock(
+                                              block.id,
+                                              { diagramMode: "visual", flowchartNodes: nodes, flowchartEdges: edges },
+                                              mod.id,
+                                              modActiveLesson.id
+                                            )
+                                          }
+                                        />
+                                      ) : (
+                                        <>
+                                          <textarea
+                                            value={block.diagramCode || ""}
+                                            onChange={(e) =>
+                                              handleUpdateBlock(
+                                                block.id,
+                                                { diagramCode: e.target.value },
+                                                mod.id,
+                                                modActiveLesson.id
+                                              )
+                                            }
+                                            rows={3}
+                                            placeholder="[Node A] -> [Node B]&#10;[Node B] -> [Node C]"
+                                            className="w-full p-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] font-mono text-xs text-cyan-600 dark:text-cyan-400 focus:outline-none focus:border-[var(--accent)]"
+                                          />
+                                          <div>{renderFlowchartVisual(block.diagramCode)}</div>
+                                        </>
+                                      )}
                                     </div>
                                   )}
 
@@ -3874,11 +3252,13 @@ export default function AdminCourseStudio({
             </div>
           </div>
 
-          {/* Student Viewport Simulator */}
-          <div className="flex justify-center bg-slate-900/10 dark:bg-black/30 p-6 rounded-3xl border border-[var(--border)] overflow-x-auto min-h-[640px]">
+          {/* Student Viewport Simulator — 2-Section Cisco Layout */}
+          <div className="flex justify-center bg-slate-900/10 dark:bg-black/30 p-4 md:p-6 rounded-3xl border border-[var(--border)] overflow-x-auto min-h-[680px]">
             <div
               className={`transition-all duration-300 rounded-2xl border shadow-2xl overflow-hidden flex flex-col ${
-                previewDarkTheme ? "bg-slate-950 text-slate-100 border-slate-800" : "bg-white text-slate-900 border-slate-200"
+                previewDarkTheme
+                  ? "bg-[#0d1117] text-[#e6edf3] border-[#30363d]"
+                  : "bg-white text-slate-900 border-slate-200"
               }`}
               style={{
                 width:
@@ -3887,200 +3267,342 @@ export default function AdminCourseStudio({
                     : previewViewport === "tablet"
                     ? "768px"
                     : "375px",
+                minHeight: "640px",
               }}
             >
-              {/* Classroom Simulated Header */}
-              <div className="px-5 py-3 border-b border-inherit flex items-center justify-between text-xs bg-inherit">
-                <div className="flex items-center gap-2 truncate">
-                  <span className="font-bold text-[var(--accent)]">Astra Classroom</span>
-                  <span className="text-slate-400">/</span>
-                  <span className="truncate max-w-[200px] text-slate-400">{courseDraft.title}</span>
-                </div>
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 font-bold border border-emerald-500/20">
-                  0% Completed
-                </span>
-              </div>
+              {(() => {
+                const flatTopics = (courseDraft?.modules || []).flatMap((m) =>
+                  m.lessons.map((l) => ({ moduleId: m.id, moduleTitle: m.title, lesson: l }))
+                );
+                const currentIdx = flatTopics.findIndex((t) => t.lesson.id === activeLesson?.id);
+                const prevTopic = currentIdx > 0 ? flatTopics[currentIdx - 1] : null;
+                const nextTopic =
+                  currentIdx >= 0 && currentIdx < flatTopics.length - 1
+                    ? flatTopics[currentIdx + 1]
+                    : null;
+                const totalTopics = flatTopics.length;
+                const overallPct =
+                  totalTopics > 0 ? Math.round((previewCompletedIds.length / totalTopics) * 100) : 0;
 
-              {/* Topic Header */}
-              <div className="p-5 border-b border-inherit bg-slate-500/5 space-y-1.5">
-                <div className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
-                  {activeModule?.title}
-                </div>
-                <h1 className="text-lg md:text-xl font-black">{activeLesson?.title}</h1>
-                <div className="flex items-center gap-3 text-xs text-slate-400">
-                  <span>⏱️ {activeLesson?.duration}</span>
-                  <span>•</span>
-                  <span>📚 {activeLesson?.blocks.length} Content Blocks</span>
-                  <span>•</span>
-                  <span className="text-emerald-500 font-bold">Full Access</span>
-                </div>
-              </div>
+                const goToTopic = (moduleId: string, lessonId: string) => {
+                  setActiveModuleId(moduleId);
+                  setActiveLessonId(lessonId);
+                  setPreviewExpandedModules((prev) => ({ ...prev, [moduleId]: true }));
+                };
 
-              {/* Stream of Blocks */}
-              <div className="p-6 space-y-6 flex-1 overflow-y-auto">
-                {activeLesson?.blocks.length === 0 ? (
-                  <div className="py-12 text-center text-slate-400 text-xs">
-                    No content blocks in this topic. Switch back to Studio Editor to add blocks.
-                  </div>
-                ) : (
-                  activeLesson?.blocks.map((block) => (
-                    <div key={block.id} className="space-y-3">
-                      {/* Video */}
-                      {block.type === "video" && block.videoUrl && (
-                        <div className="rounded-2xl overflow-hidden shadow-lg border border-inherit aspect-video bg-black">
-                          <iframe
-                            src={block.videoUrl}
-                            title="Video Lecture"
-                            className="w-full h-full border-0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                          />
-                        </div>
-                      )}
+                const markCompleteAndNext = () => {
+                  if (activeLesson && !previewCompletedIds.includes(activeLesson.id)) {
+                    setPreviewCompletedIds((prev) => [...prev, activeLesson.id]);
+                  }
+                  if (nextTopic) {
+                    goToTopic(nextTopic.moduleId, nextTopic.lesson.id);
+                  }
+                };
 
-                      {/* Callout */}
-                      {block.type === "callout" && (
+                return (
+                  <div className="flex flex-1 min-h-0 overflow-hidden relative">
+                    {/* LEFT SECTION: Collapsible Course Outline Sidebar */}
+                    {previewSidebarOpen && (
+                      <aside
+                        className={`w-64 md:w-72 shrink-0 border-r flex flex-col overflow-hidden ${
+                          previewDarkTheme
+                            ? "bg-[#161b22] border-[#30363d]"
+                            : "bg-slate-50 border-slate-200"
+                        }`}
+                      >
+                        {/* Sidebar Header */}
                         <div
-                          className={`p-4 rounded-xl border flex items-start gap-3 ${
-                            block.calloutTone === "warning"
-                              ? "bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400"
-                              : block.calloutTone === "success"
-                              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
-                              : "bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400"
+                          className={`px-4 py-3 border-b flex items-center justify-between ${
+                            previewDarkTheme ? "border-[#30363d]" : "border-slate-200"
                           }`}
                         >
-                          <span className="text-base shrink-0">
-                            {block.calloutTone === "warning" ? "⚠️" : block.calloutTone === "success" ? "✅" : "💡"}
-                          </span>
-                          <div>
-                            {block.title && <div className="font-bold text-xs mb-0.5">{block.title}</div>}
-                            <p className="text-xs leading-relaxed">{block.calloutMessage}</p>
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="text-xs font-bold truncate">Course Outline</span>
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">
+                              {overallPct}%
+                            </span>
                           </div>
+                          <button
+                            type="button"
+                            onClick={() => setPreviewSidebarOpen(false)}
+                            title="Collapse Outline"
+                            className="text-xs px-2 py-1 rounded hover:bg-slate-500/15 text-slate-400 hover:text-inherit"
+                          >
+                            ◀
+                          </button>
                         </div>
-                      )}
 
-                      {/* Rich Text */}
-                      {block.type === "rich_text" && (
-                        <div className="prose dark:prose-invert max-w-none text-xs md:text-sm leading-relaxed space-y-2">
-                          {block.content?.split("\n").map((para, pIdx) => (
-                            <p key={pIdx} className="text-slate-700 dark:text-slate-300">
-                              {para}
-                            </p>
-                          ))}
+                        {/* Search Input */}
+                        <div
+                          className={`p-3 border-b ${
+                            previewDarkTheme ? "border-[#30363d]" : "border-slate-200"
+                          }`}
+                        >
+                          <input
+                            type="text"
+                            value={previewSidebarQuery}
+                            onChange={(e) => setPreviewSidebarQuery(e.target.value)}
+                            placeholder="Search course outline..."
+                            className={`w-full px-3 py-1.5 text-xs rounded-lg border outline-none ${
+                              previewDarkTheme
+                                ? "bg-[#0d1117] border-[#30363d] text-[#e6edf3] placeholder:text-slate-500"
+                                : "bg-white border-slate-200 text-slate-900 placeholder:text-slate-400"
+                            }`}
+                          />
                         </div>
-                      )}
 
-                      {/* Diagram Flowchart */}
-                      {block.type === "diagram" && (
-                        <div className="space-y-2">
-                          {block.title && (
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                              {block.title}
-                            </h4>
-                          )}
-                          {renderFlowchartVisual(block.diagramCode)}
-                        </div>
-                      )}
+                        {/* Module Accordions */}
+                        <div className="flex-1 overflow-y-auto p-2 space-y-1.5">
+                          {courseDraft?.modules.map((mod, mIdx) => {
+                            const query = previewSidebarQuery.trim().toLowerCase();
+                            const matchingLessons = query
+                              ? mod.lessons.filter((l) => l.title.toLowerCase().includes(query))
+                              : mod.lessons;
+                            if (
+                              query &&
+                              matchingLessons.length === 0 &&
+                              !mod.title.toLowerCase().includes(query)
+                            ) {
+                              return null;
+                            }
 
-                      {/* Code Block */}
-                      {block.type === "code" && (
-                        <div className="rounded-xl overflow-hidden border border-slate-800 bg-slate-950 font-mono text-xs">
-                          <div className="px-4 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-slate-400 text-[11px]">
-                            <span>Language: {block.codeLanguage?.toUpperCase()}</span>
-                            <span className="text-emerald-400 font-bold">● Code Snippet</span>
-                          </div>
-                          <pre className="p-4 text-emerald-400 overflow-x-auto leading-relaxed">
-                            {block.codeSnippet}
-                          </pre>
-                          {block.codeOutput && (
-                            <div className="p-3 bg-slate-900/80 border-t border-slate-800 text-[11px] text-slate-300">
-                              <span className="text-slate-500 block mb-0.5">Terminal Output:</span>
-                              <code>{block.codeOutput}</code>
-                            </div>
-                          )}
-                        </div>
-                      )}
+                            const isExpanded =
+                              previewExpandedModules[mod.id] !== undefined
+                                ? previewExpandedModules[mod.id]
+                                : mod.id === activeModule?.id || Boolean(query);
 
-                      {/* Inline Image */}
-                      {block.type === "image" && block.imageUrl && (
-                        <div className="space-y-1.5">
-                          <div className="rounded-2xl overflow-hidden border border-inherit">
-                            <img
-                              src={block.imageUrl}
-                              alt={block.imageCaption || "Illustration"}
-                              className="w-full object-cover max-h-[380px]"
-                            />
-                          </div>
-                          {block.imageCaption && (
-                            <p className="text-[11px] text-center text-slate-400 italic">
-                              {block.imageCaption}
-                            </p>
-                          )}
-                        </div>
-                      )}
+                            const modDoneCount = mod.lessons.filter((l) =>
+                              previewCompletedIds.includes(l.id)
+                            ).length;
+                            const modPct =
+                              mod.lessons.length > 0
+                                ? Math.round((modDoneCount / mod.lessons.length) * 100)
+                                : 0;
 
-                      {/* Quiz */}
-                      {block.type === "quiz" && block.quizQuestion && (
-                        <div className="p-5 rounded-2xl border border-inherit bg-slate-500/5 space-y-3">
-                          <div className="flex items-center justify-between text-xs font-bold text-indigo-500">
-                            <span>❓ Checkpoint Knowledge Check</span>
-                            <span className="text-[10px] text-slate-400">Instant Verification</span>
-                          </div>
-                          <p className="font-bold text-xs md:text-sm">{block.quizQuestion}</p>
-
-                          <div className="space-y-2 pt-1">
-                            {block.quizOptions?.map((opt, optIdx) => {
-                              const isSelected = selectedQuizAnswers[block.id] === optIdx;
-                              const isCorrect = block.quizCorrectIndex === optIdx;
-                              const revealed = showQuizFeedback[block.id];
-
-                              return (
+                            return (
+                              <div
+                                key={mod.id}
+                                className={`rounded-lg border overflow-hidden ${
+                                  previewDarkTheme
+                                    ? "border-[#30363d] bg-[#0d1117]/60"
+                                    : "border-slate-200 bg-white"
+                                }`}
+                              >
                                 <button
-                                  key={optIdx}
                                   type="button"
-                                  onClick={() => {
-                                    setSelectedQuizAnswers((prev) => ({ ...prev, [block.id]: optIdx }));
-                                    setShowQuizFeedback((prev) => ({ ...prev, [block.id]: true }));
-                                  }}
-                                  className={`w-full p-3 rounded-xl border text-xs text-left font-medium transition-all flex items-center justify-between ${
-                                    revealed && isCorrect
-                                      ? "bg-emerald-500/10 border-emerald-500 text-emerald-600 dark:text-emerald-400 font-bold"
-                                      : revealed && isSelected && !isCorrect
-                                      ? "bg-rose-500/10 border-rose-500 text-rose-600 dark:text-rose-400"
-                                      : isSelected
-                                      ? "bg-[var(--accent)] text-white border-transparent"
-                                      : "bg-inherit border-inherit hover:border-[var(--accent)]"
-                                  }`}
+                                  onClick={() =>
+                                    setPreviewExpandedModules((prev) => ({
+                                      ...prev,
+                                      [mod.id]: !isExpanded,
+                                    }))
+                                  }
+                                  className="w-full px-3 py-2.5 text-left flex items-start justify-between gap-2 hover:bg-slate-500/10 transition-colors"
                                 >
-                                  <span>{opt}</span>
-                                  {revealed && isCorrect && <span>✓ Correct</span>}
-                                  {revealed && isSelected && !isCorrect && <span>✕ Incorrect</span>}
+                                  <div className="min-w-0 flex-1 space-y-1.5">
+                                    <div className="text-[11px] font-bold leading-snug line-clamp-2">
+                                      {mIdx + 1}. {mod.title}
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                      <div className="flex-1 h-1 rounded-full bg-slate-500/20 overflow-hidden">
+                                        <div
+                                          className="h-full bg-emerald-500 transition-all"
+                                          style={{ width: `${modPct}%` }}
+                                        />
+                                      </div>
+                                      <span className="text-[10px] font-semibold text-slate-400">
+                                        {modPct}%
+                                      </span>
+                                    </div>
+                                  </div>
+                                  <span className="text-[10px] text-slate-400 mt-0.5">
+                                    {isExpanded ? "▾" : "▸"}
+                                  </span>
                                 </button>
-                              );
-                            })}
+
+                                {isExpanded && (
+                                  <div
+                                    className={`border-t divide-y ${
+                                      previewDarkTheme
+                                        ? "border-[#30363d] divide-[#30363d]/60"
+                                        : "border-slate-100 divide-slate-100"
+                                    }`}
+                                  >
+                                    {matchingLessons.map((les) => {
+                                      const isActive = les.id === activeLesson?.id;
+                                      const isDone = previewCompletedIds.includes(les.id);
+                                      return (
+                                        <button
+                                          key={les.id}
+                                          type="button"
+                                          onClick={() => goToTopic(mod.id, les.id)}
+                                          className={`w-full px-3 py-2 text-left text-[11px] flex items-center gap-2 transition-colors ${
+                                            isActive
+                                              ? "bg-emerald-500/15 text-emerald-500 font-bold border-l-2 border-l-emerald-500"
+                                              : "hover:bg-slate-500/10 text-slate-500 dark:text-slate-300"
+                                          }`}
+                                        >
+                                          <span className="shrink-0 text-[11px]">
+                                            {isDone ? "✓" : isActive ? "●" : "○"}
+                                          </span>
+                                          <span className="flex-1 truncate">{les.title}</span>
+                                          <span className="text-[10px] text-slate-400 shrink-0">
+                                            {les.duration}
+                                          </span>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </aside>
+                    )}
+
+                    {/* RIGHT SECTION: Unified Study Pane (No Horizontal Tabs) */}
+                    <div className="flex-1 flex flex-col min-w-0 relative">
+                      {/* Minimal Top Bar */}
+                      <div
+                        className={`px-4 py-2.5 border-b flex items-center justify-between gap-2 text-xs ${
+                          previewDarkTheme
+                            ? "border-[#30363d] bg-[#161b22]/80"
+                            : "border-slate-200 bg-slate-50/80"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          {!previewSidebarOpen && (
+                            <button
+                              type="button"
+                              onClick={() => setPreviewSidebarOpen(true)}
+                              className="px-2.5 py-1 rounded-lg border border-inherit text-[11px] font-bold hover:bg-slate-500/10 shrink-0"
+                            >
+                              ▶ Outline
+                            </button>
+                          )}
+                          <span className="font-bold text-emerald-500 shrink-0">Astra Classroom</span>
+                          <span className="text-slate-400">/</span>
+                          <span className="truncate text-slate-400">{activeLesson?.title}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            disabled={!prevTopic}
+                            onClick={() =>
+                              prevTopic && goToTopic(prevTopic.moduleId, prevTopic.lesson.id)
+                            }
+                            className="px-2.5 py-1 rounded-lg border border-inherit text-[11px] disabled:opacity-40 hover:bg-slate-500/10"
+                          >
+                            ◀ Prev
+                          </button>
+                          <button
+                            type="button"
+                            onClick={markCompleteAndNext}
+                            className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-500"
+                          >
+                            {nextTopic ? "Complete & Next ▶" : "Mark Complete ✓"}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Floating Side Arrows */}
+                      {prevTopic && (
+                        <button
+                          type="button"
+                          onClick={() => goToTopic(prevTopic.moduleId, prevTopic.lesson.id)}
+                          title={`Previous: ${prevTopic.lesson.title}`}
+                          className={`hidden md:flex items-center justify-center w-8 h-10 rounded-r-lg border border-l-0 absolute left-0 top-1/2 -translate-y-1/2 z-10 text-xs transition-colors ${
+                            previewDarkTheme
+                              ? "bg-[#161b22]/90 border-[#30363d] text-slate-300 hover:bg-[#21262d]"
+                              : "bg-white/90 border-slate-200 text-slate-700 hover:bg-slate-100"
+                          }`}
+                        >
+                          ‹
+                        </button>
+                      )}
+                      {nextTopic && (
+                        <button
+                          type="button"
+                          onClick={() => goToTopic(nextTopic.moduleId, nextTopic.lesson.id)}
+                          title={`Next: ${nextTopic.lesson.title}`}
+                          className={`hidden md:flex items-center justify-center w-8 h-10 rounded-l-lg border border-r-0 absolute right-0 top-1/2 -translate-y-1/2 z-10 text-xs transition-colors ${
+                            previewDarkTheme
+                              ? "bg-[#161b22]/90 border-[#30363d] text-slate-300 hover:bg-[#21262d]"
+                              : "bg-white/90 border-slate-200 text-slate-700 hover:bg-slate-100"
+                          }`}
+                        >
+                          ›
+                        </button>
+                      )}
+
+                      {/* Unified Vertical Study Content */}
+                      <div className="flex-1 overflow-y-auto">
+                        <div className="max-w-3xl mx-auto p-6 md:p-8 space-y-6">
+                          {/* Topic Header */}
+                          <div
+                            className={`pb-5 border-b space-y-1.5 ${
+                              previewDarkTheme ? "border-[#30363d]" : "border-slate-200"
+                            }`}
+                          >
+                            <div className="text-[10px] uppercase font-bold tracking-wider text-emerald-500">
+                              {activeModule?.title}
+                            </div>
+                            <h1 className="text-xl md:text-2xl font-black">{activeLesson?.title}</h1>
+                            <div className="flex items-center gap-3 text-xs text-slate-400">
+                              <span>⏱️ {activeLesson?.duration}</span>
+                              <span>•</span>
+                              <span>📚 {activeLesson?.blocks.length} Content Blocks</span>
+                            </div>
                           </div>
 
-                          {showQuizFeedback[block.id] && block.quizExplanation && (
-                            <div className="p-3 rounded-xl bg-slate-500/10 text-xs text-slate-400 italic mt-2">
-                              <strong>Explanation:</strong> {block.quizExplanation}
+                          {/* Stream of Blocks */}
+                          {activeLesson?.blocks.length === 0 ? (
+                            <div className="py-12 text-center text-slate-400 text-xs">
+                              No content blocks in this topic. Switch back to Studio Editor to add
+                              blocks.
                             </div>
+                          ) : (
+                            activeLesson?.blocks.map((block) => (
+                              <DynamicBlockRenderer
+                                key={block.id}
+                                block={block}
+                                darkTheme={previewDarkTheme}
+                              />
+                            ))
                           )}
                         </div>
-                      )}
-                    </div>
-                  ))
-                )}
-              </div>
+                      </div>
 
-              {/* Classroom Bottom Buttons */}
-              <div className="p-4 border-t border-inherit flex items-center justify-between text-xs bg-inherit">
-                <button className="px-3 py-1.5 rounded-xl border border-inherit text-slate-400 hover:text-inherit">
-                  ← Previous Topic
-                </button>
-                <button className="px-4 py-1.5 rounded-xl bg-[var(--accent)] text-white font-bold hover:opacity-90">
-                  Mark Complete & Next →
-                </button>
-              </div>
+                      {/* Classroom Bottom Buttons */}
+                      <div
+                        className={`px-5 py-3 border-t flex items-center justify-between text-xs ${
+                          previewDarkTheme
+                            ? "border-[#30363d] bg-[#161b22]/80"
+                            : "border-slate-200 bg-slate-50/80"
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          disabled={!prevTopic}
+                          onClick={() =>
+                            prevTopic && goToTopic(prevTopic.moduleId, prevTopic.lesson.id)
+                          }
+                          className="px-3 py-1.5 rounded-xl border border-inherit text-slate-400 hover:text-inherit disabled:opacity-40"
+                        >
+                          ← Previous Topic
+                        </button>
+                        <button
+                          type="button"
+                          onClick={markCompleteAndNext}
+                          className="px-4 py-1.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-500"
+                        >
+                          {nextTopic ? "Mark Complete & Next →" : "Mark Topic Complete ✓"}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </div>

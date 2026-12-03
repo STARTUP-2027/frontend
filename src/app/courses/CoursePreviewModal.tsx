@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { type Course } from "../context/CourseContext";
+import { useCourses, type Course } from "../context/CourseContext";
 
 interface CoursePreviewModalProps {
   course: Course | null;
@@ -11,21 +11,28 @@ interface CoursePreviewModalProps {
 }
 
 export default function CoursePreviewModal({
-  course,
+  course: initialCourse,
   isOpen,
   onClose,
   onEnroll,
 }: CoursePreviewModalProps) {
-  if (!isOpen || !course) return null;
-
+  const { loadCourseOutline, getCourseById } = useCourses();
   const [activeTab, setActiveTab] = useState<"curriculum" | "about" | "instructors" | "reviews">("curriculum");
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTimeSec, setCurrentTimeSec] = useState(0);
   const totalDurationSec = 765; // ~12m 45s
   const [isSaved, setIsSaved] = useState(false);
-  const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({
-    [course.modules[0]?.id || "m-0"]: true,
-  });
+  const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (isOpen && initialCourse?.id) {
+      loadCourseOutline(initialCourse.id).then((loaded) => {
+        if (loaded?.modules?.[0]?.id) {
+          setExpandedModules({ [loaded.modules[0].id]: true });
+        }
+      });
+    }
+  }, [isOpen, initialCourse?.id, loadCourseOutline]);
 
   // Simulated video playback ticker when playing
   useEffect(() => {
@@ -36,6 +43,19 @@ export default function CoursePreviewModal({
     return () => clearInterval(interval);
   }, [isPlaying]);
 
+  // Close on Escape key
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen || !initialCourse) return null;
+  const course = getCourseById(initialCourse.id) || initialCourse;
+
   const toggleModule = (id: string) => {
     setExpandedModules((prev) => ({ ...prev, [id]: !prev[id] }));
   };
@@ -45,15 +65,6 @@ export default function CoursePreviewModal({
     const rem = secs % 60;
     return `${mins}:${rem < 10 ? "0" : ""}${rem}`;
   };
-
-  // Close on Escape key
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
 
   return (
       <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-black/70 backdrop-blur-md animate-fade-in">

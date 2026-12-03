@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { astraApi } from "../../lib/api";
 import { useCourses } from "../context/CourseContext";
 import { useTheme } from "../theme";
 
@@ -203,22 +204,40 @@ export default function AdminStudentManagement() {
   const { dark } = useTheme();
   const { courses } = useCourses();
 
-  // Student State
-  const [students, setStudents] = useState<StudentRecord[]>(() => {
-    const saved = localStorage.getItem("astra_admin_students");
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        return INITIAL_STUDENTS;
-      }
-    }
-    return INITIAL_STUDENTS;
-  });
+  // Student State (synced from PostgreSQL)
+  const [students, setStudents] = useState<StudentRecord[]>([]);
+
+  useEffect(() => {
+    astraApi
+      .getStudents(1, 50)
+      .then((res) => {
+        if (Array.isArray(res?.data)) {
+          setStudents(
+            res.data.map((u: any) => ({
+              id: u.id,
+              name: u.name,
+              email: u.email,
+              avatar: u.avatar || "AA",
+              tier: u.tier === "starter" ? "free" : (u.tier || "free"),
+              status: u.status || "active",
+              country: "Global",
+              countryCode: "US",
+              joinedDate: u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "2026",
+              lastActive: "Online",
+              xp: u.xp || 0,
+              streakDays: u.streak || 0,
+              enrolledCourseIds: [],
+              courseProgress: {},
+              certificatesCount: 0,
+            }))
+          );
+        }
+      })
+      .catch(console.error);
+  }, []);
 
   const saveStudents = (updated: StudentRecord[]) => {
     setStudents(updated);
-    localStorage.setItem("astra_admin_students", JSON.stringify(updated));
   };
 
   // Filter & Search Controls
@@ -277,13 +296,41 @@ export default function AdminStudentManagement() {
   }, [students, search, tierFilter, statusFilter, courseFilter, sortBy]);
 
   // Actions
-  const handleUpdateStudentTier = (id: string, newTier: "free" | "pro" | "enterprise") => {
+  const handleUpdateStudentTier = async (id: string, newTier: "free" | "pro" | "enterprise") => {
     const updated = students.map((s) => (s.id === id ? { ...s, tier: newTier } : s));
     saveStudents(updated);
     if (selectedStudent && selectedStudent.id === id) {
       setSelectedStudent({ ...selectedStudent, tier: newTier });
     }
+    try {
+      await astraApi.updateStudent(id, { subscriptionTier: newTier });
+    } catch {}
     showToast(`Updated student subscription tier to ${newTier.toUpperCase()}`);
+  };
+
+  const handleSyncStudentStripe = async (studentId: string) => {
+    try {
+      const res = await astraApi.adminSyncStudentStripe(studentId);
+      const nextTier = (res.subscriptionTier === "starter" ? "free" : res.subscriptionTier) as "free" | "pro" | "enterprise";
+      const updated = students.map((s) => (s.id === studentId ? { ...s, tier: nextTier } : s));
+      saveStudents(updated);
+      if (selectedStudent && selectedStudent.id === studentId) {
+        setSelectedStudent({ ...selectedStudent, tier: nextTier });
+      }
+      showToast(res.message || `Synced student Stripe subscription (${res.subscriptionTier})`);
+    } catch (err: any) {
+      showToast(err?.message || "Failed to sync student with Stripe");
+    }
+  };
+
+  const handleSyncAllStripePlans = async () => {
+    try {
+      await astraApi.syncPlansToStripe();
+      await astraApi.pullPlansFromStripe();
+      showToast("Synced all Stripe plans, prices & metadata!");
+    } catch (err: any) {
+      showToast(err?.message || "Failed to sync Stripe plans");
+    }
   };
 
   const handleToggleStudentStatus = (id: string) => {
@@ -425,7 +472,14 @@ export default function AdminStudentManagement() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            onClick={handleSyncAllStripePlans}
+            className="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600/15 border border-indigo-500/30 hover:bg-indigo-600/25 text-indigo-500 transition-colors flex items-center gap-1.5"
+            title="Sync Plans & Prices with Stripe"
+          >
+            <span>🔄</span> Sync Stripe Plans
+          </button>
           <button
             onClick={handleExportCSV}
             className="px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--surface-soft)] text-[var(--foreground)] transition-colors flex items-center gap-1.5"
@@ -682,12 +736,21 @@ export default function AdminStudentManagement() {
 
                       {/* Action */}
                       <td className="py-3 px-4 text-right" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          onClick={() => setSelectedStudent(stu)}
-                          className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[var(--surface-soft)] border border-[var(--border)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all"
-                        >
-                          Manage →
-                        </button>
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            onClick={() => handleSyncStudentStripe(stu.id)}
+                            className="px-2 py-1 rounded-lg text-[11px] font-semibold bg-blue-500/10 border border-blue-500/30 text-blue-500 hover:bg-blue-500/20 transition-all"
+                            title="Sync this student's Stripe subscription"
+                          >
+                            🔄 Sync
+                          </button>
+                          <button
+                            onClick={() => setSelectedStudent(stu)}
+                            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[var(--surface-soft)] border border-[var(--border)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all"
+                          >
+                            Manage →
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );

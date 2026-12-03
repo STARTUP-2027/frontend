@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router";
 import { useCourses, type Course } from "../context/CourseContext";
 import { useTheme } from "../theme";
+import { astraApi } from "../../lib/api";
 import { SiteNav, SiteFooter, Icon } from "../../App";
 import CourseCard from "./CourseCard";
 import CoursePreviewModal from "./CoursePreviewModal";
@@ -290,6 +291,22 @@ export default function CoursesCatalogPage() {
   useEffect(() => {
     setCurrentPage(1);
   }, [filters, searchQuery, sortBy, itemsPerPage]);
+
+  // Sync server-side paginated & filtered query with PostgreSQL API
+  useEffect(() => {
+    const cat = filters.category.length === 1 ? filters.category[0] : undefined;
+    const lvl = filters.level.length === 1 ? filters.level[0] : undefined;
+    astraApi
+      .getCourses({
+        category: cat,
+        level: lvl,
+        q: searchQuery.trim() || undefined,
+        sort: sortBy,
+        page: currentPage,
+        limit: itemsPerPage,
+      })
+      .catch(() => {});
+  }, [filters.category, filters.level, searchQuery, sortBy, currentPage, itemsPerPage]);
 
   // Compute pagination parameters
   const totalCourses = filteredCourses.length;
