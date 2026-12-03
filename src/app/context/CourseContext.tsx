@@ -401,11 +401,29 @@ export function CourseProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const enrollInCourse = (courseId: string) => {
+    if (user?.enterpriseOwnerId) {
+      if (typeof window !== "undefined") {
+        window.alert(
+          "Enterprise team members cannot enroll in courses on their own. Only your Enterprise subscription holder can enroll in courses."
+        );
+      }
+      return;
+    }
     if (!enrolledCourseIds.includes(courseId)) {
-      setEnrolledCourseIds((prev) => [...prev, courseId]);
-      updateUserStats(50);
       if (isLoggedIn) {
-        astraApi.enroll(courseId).catch(console.error);
+        astraApi
+          .enroll(courseId)
+          .then(() => {
+            setEnrolledCourseIds((prev) => (prev.includes(courseId) ? prev : [...prev, courseId]));
+            updateUserStats(50);
+          })
+          .catch((err: any) => {
+            if (typeof window !== "undefined") {
+              window.alert(err?.message || "Unable to enroll in this course with your current plan.");
+            }
+          });
+      } else {
+        setEnrolledCourseIds((prev) => [...prev, courseId]);
       }
     }
   };

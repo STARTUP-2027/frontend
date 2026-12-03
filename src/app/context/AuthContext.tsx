@@ -20,6 +20,9 @@ export interface UserProfile {
   isTrialActive?: boolean;
   trialDaysLeft?: number;
   stripeCustomerId?: string | null;
+  enterpriseOwnerId?: string | null;
+  enterpriseOwnerName?: string | null;
+  enterpriseAccessActive?: boolean;
 }
 
 export interface AuthContextType {
@@ -52,6 +55,9 @@ function normalizeUser(raw: any): UserProfile {
     completedLessonIds: Array.isArray(raw.completedLessonIds) ? raw.completedLessonIds : [],
     isTrialActive: Boolean(raw.isTrialActive ?? raw.is_trial_active),
     stripeCustomerId: raw.stripeCustomerId || raw.stripe_customer_id || null,
+    enterpriseOwnerId: raw.enterpriseOwnerId || raw.enterprise_owner_id || null,
+    enterpriseOwnerName: raw.enterpriseOwnerName || null,
+    enterpriseAccessActive: Boolean(raw.enterpriseAccessActive),
   };
 }
 

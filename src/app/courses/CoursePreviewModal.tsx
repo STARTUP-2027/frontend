@@ -43,6 +43,16 @@ export default function CoursePreviewModal({
     return () => clearInterval(interval);
   }, [isPlaying]);
 
+  // Close on Escape key
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen || !initialCourse) return null;
   const course = getCourseById(initialCourse.id) || initialCourse;
 
@@ -55,15 +65,6 @@ export default function CoursePreviewModal({
     const rem = secs % 60;
     return `${mins}:${rem < 10 ? "0" : ""}${rem}`;
   };
-
-  // Close on Escape key
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
 
   return (
       <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-black/70 backdrop-blur-md animate-fade-in">

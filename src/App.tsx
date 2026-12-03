@@ -470,7 +470,9 @@ export function SiteNav() {
                     <p className="font-extrabold truncate">{effectiveUser?.name}</p>
                     <p className="text-[10px] text-[var(--muted)] truncate">{effectiveUser?.email}</p>
                     <span className="mt-1 inline-block text-[9px] font-bold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 uppercase">
-                      {effectiveUser?.role === "admin" ? "Platform Admin / Creator" : "Pro Student"}
+                      {effectiveUser?.role === "admin"
+                        ? "Platform Admin / Creator"
+                        : `${(effectiveUser?.subscriptionTier || "free").toUpperCase()} PLAN`}
                     </span>
                   </div>
 

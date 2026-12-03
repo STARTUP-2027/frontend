@@ -111,6 +111,47 @@ export const astraApi = {
       body: JSON.stringify(params),
     }),
 
+  changePlan: (planId: "free" | "starter" | "pro" | "enterprise") =>
+    fetchFromApi<{ success: boolean; subscriptionTier: string; message: string }>("/subscription/change-plan", {
+      method: "POST",
+      body: JSON.stringify({ planId }),
+    }),
+
+  syncMySubscription: () =>
+    fetchFromApi<{ success: boolean; synced: boolean; subscriptionTier: string; status: string; message: string }>(
+      "/subscription/sync",
+      { method: "POST" }
+    ),
+
+  getEnterpriseTeam: () =>
+    fetchFromApi<{
+      success: boolean;
+      maxSeats: number;
+      usedSeats: number;
+      members: Array<{
+        id: string;
+        name: string;
+        email: string;
+        avatar: string;
+        xp: number;
+        streak: number;
+        status: string;
+        createdAt: string;
+      }>;
+      ownerEnrolledCourseIds: string[];
+    }>("/enterprise/team"),
+
+  addEnterpriseMember: (payload: { name: string; email: string; password: string }) =>
+    fetchFromApi<{ success: boolean; member: any; message?: string }>("/enterprise/team", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  removeEnterpriseMember: (memberId: string) =>
+    fetchFromApi<{ success: boolean; message: string }>(`/enterprise/team/${memberId}`, {
+      method: "DELETE",
+    }),
+
   getInvoices: (page = 1, limit = 10) =>
     fetchFromApi<{ success: boolean; data: any[]; total: number; totalPages: number }>(
       `/subscription/invoices?page=${page}&limit=${limit}`
@@ -333,6 +374,15 @@ export const astraApi = {
 
   syncPlansToStripe: () =>
     fetchFromApi<{ success: boolean; synced: any[] }>("/admin/stripe/sync-plans", { method: "POST" }),
+
+  pullPlansFromStripe: () =>
+    fetchFromApi<{ success: boolean; updated: any[] }>("/admin/stripe/pull-plans", { method: "POST" }),
+
+  adminSyncStudentStripe: (studentId: string) =>
+    fetchFromApi<{ success: boolean; synced: boolean; subscriptionTier: string; status: string; message: string }>(
+      `/admin/students/${studentId}/sync-stripe`,
+      { method: "POST" }
+    ),
 
   // Newsletter & Widget
   subscribeNewsletter: (email: string) =>
