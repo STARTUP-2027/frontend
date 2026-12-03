@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext";
 import { useCourses, type Course } from "../context/CourseContext";
 import { useTheme } from "../theme";
+import { astraApi } from "../../lib/api";
 import { SiteNav, SiteFooter } from "../../App";
 import CoursePreviewModal from "../courses/CoursePreviewModal";
 
@@ -14,70 +15,45 @@ export default function StudentDashboardPage() {
   const navigate = useNavigate();
   const { courses, enrolledCourseIds, getCourseProgress, enrollInCourse } = useCourses();
 
+  const [achievements, setAchievements] = useState<any[]>([]);
+
+  useEffect(() => {
+    astraApi
+      .getAchievements()
+      .then((res) => {
+        if (Array.isArray(res?.data)) setAchievements(res.data);
+      })
+      .catch(() => {});
+  }, [user?.id]);
+
   // Active Enrolled Filtering
   const [courseFilter, setCourseFilter] = useState<"all" | "in-progress" | "completed">("all");
   const [previewCourse, setPreviewCourse] = useState<Course | null>(null);
-  const [likedCourses, setLikedCourses] = useState<Record<string, boolean>>({
-    "course-ai-agent": true,
-    "course-fullstack-react": true,
-  });
+  const [likedCourses, setLikedCourses] = useState<Record<string, boolean>>({});
 
   // Toggle favorite
   const toggleLike = (courseId: string) => {
     setLikedCourses((prev) => ({ ...prev, [courseId]: !prev[courseId] }));
   };
 
-  // Mock enrolled masterclasses matching Image 3
-  const enrolledMasterclasses = [
-    {
-      id: "course-ai-agent",
-      slug: "autonomous-ai-agents-llm-systems",
-      title: "Autonomous AI Agents & LLM Systems",
-      tagline: "Build self-correcting agent graphs with LangGraph and memory checkpoints.",
-      category: "AI & Machine Learning",
-      duration: "60 Hours",
-      lessonsCount: 12,
-      progressPercent: 60,
-      badge: "Masterclass",
-      image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&auto=format&fit=crop&q=80",
-    },
-    {
-      id: "course-fullstack-react",
-      slug: "full-stack-web-architecture-react-node",
-      title: "Full-Stack Web Architecture: React & Node.js",
-      tagline: "Server Actions, Optimistic UI updates, and high-concurrency microservices.",
-      category: "Full-Stack & Systems",
-      duration: "40 Hours",
-      lessonsCount: 10,
-      progressPercent: 25,
-      badge: "Masterclass",
-      image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&auto=format&fit=crop&q=80",
-    },
-    {
-      id: "course-security-zero-trust",
-      slug: "high-performance-systems-zero-trust-security",
-      title: "High-Performance Systems & Zero Trust Security",
-      tagline: "Memory safety, eBPF in-kernel telemetry, and mTLS cryptographic verify.",
-      category: "Cybersecurity & Systems",
-      duration: "50 Hours",
-      lessonsCount: 14,
-      progressPercent: 75,
-      badge: "Masterclass",
-      image: "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
-    },
-    {
-      id: "course-python-core-dsa",
-      slug: "python-3-12-core-data-structures-ai-engineers",
-      title: "Python 3.12 Core & Data Structures for Beginners",
-      tagline: "Asynchronous I/O, type hinting, generators, and core algorithms.",
-      category: "Core Algorithms",
-      duration: "35 Hours",
-      lessonsCount: 12,
-      progressPercent: 40,
-      badge: "Masterclass",
-      image: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
-    },
-  ];
+  // Real enrolled courses from PostgreSQL CourseContext
+  const enrolledMasterclasses = courses
+    .filter((c) => enrolledCourseIds.includes(c.id))
+    .map((c) => {
+      const prog = getCourseProgress(c.id);
+      return {
+        id: c.id,
+        slug: c.slug,
+        title: c.title,
+        tagline: c.tagline,
+        category: c.categoryLabel,
+        duration: c.duration,
+        lessonsCount: c.lessonsCount,
+        progressPercent: prog.percentage,
+        badge: c.bestseller ? "Bestseller" : "Masterclass",
+        image: c.thumbnailUrl || "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&auto=format&fit=crop&q=80",
+      };
+    });
 
   const filteredMasterclasses = enrolledMasterclasses.filter((c) => {
     if (courseFilter === "in-progress") return c.progressPercent < 100;
@@ -291,7 +267,7 @@ export default function StudentDashboardPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 flex-1 items-stretch">
               {/* Tile 1: Continue Learning */}
               <Link
-                to="/courses/autonomous-ai-agents-llm-systems"
+                to={`/learn/${enrolledMasterclasses[0]?.id || "ai-agents-masterclass"}`}
                 className="p-4 rounded-2xl bg-[var(--surface-soft)] hover:bg-blue-500/10 border border-[var(--border)] hover:border-blue-500/50 transition-all flex flex-col justify-between space-y-3 group cursor-pointer"
               >
                 <div className="flex items-center justify-between">
@@ -415,7 +391,7 @@ export default function StudentDashboardPage() {
               {/* Resume Button */}
               <div className="pt-2">
                 <Link
-                  to="/courses/autonomous-ai-agents-llm-systems"
+                  to={`/learn/${enrolledMasterclasses[0]?.id || "ai-agents-masterclass"}`}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs shadow-lg shadow-blue-500/30 transition-all hover:translate-x-0.5"
                 >
                   Resume Course <span>▶</span>
@@ -566,7 +542,7 @@ export default function StudentDashboardPage() {
                       </div>
 
                       <Link
-                        to={`/courses/${cls.slug}`}
+                        to={`/learn/${cls.id}`}
                         className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-xs"
                       >
                         Resume <span>▶</span>
@@ -677,6 +653,55 @@ export default function StudentDashboardPage() {
             </div>
           </div>
         </section>
+
+        {/* ================= ACHIEVEMENTS, MILESTONES & BADGES ================= */}
+        {achievements.length > 0 && (
+          <section className="rounded-3xl bg-[var(--surface)] border border-[var(--border)] shadow-xs p-6 space-y-4 github-glow-card animate-fade-slide-up">
+            <div className="flex items-center justify-between flex-wrap gap-3">
+              <div>
+                <h2 className="text-lg sm:text-xl font-black text-[var(--text)] flex items-center gap-2">
+                  <span>🏅</span> Achievements &amp; Milestones
+                </h2>
+                <p className="text-xs text-[var(--muted)]">
+                  Earn XP badges as you complete modules, DSA patterns, and Arena challenges.
+                </p>
+              </div>
+              <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                {achievements.filter((a) => a.unlocked).length} / {achievements.length} Unlocked
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {achievements.map((ach) => (
+                <div
+                  key={ach.id}
+                  className={`p-4 rounded-2xl border transition-all flex items-start gap-3 ${
+                    ach.unlocked
+                      ? "bg-blue-600/[0.06] border-blue-500/40 shadow-xs"
+                      : "bg-[var(--surface-soft)]/50 border-[var(--border-soft)] opacity-70"
+                  }`}
+                >
+                  <div
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 ${
+                      ach.unlocked
+                        ? "bg-blue-600 text-white shadow-sm"
+                        : "bg-[var(--surface)] border border-[var(--border)]"
+                    }`}
+                  >
+                    {ach.icon}
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex items-center justify-between gap-1">
+                      <h3 className="text-xs font-extrabold text-[var(--text)] truncate">{ach.title}</h3>
+                      <span className="text-[10px] font-mono font-bold text-amber-500 shrink-0">+{ach.xpReward} XP</span>
+                    </div>
+                    <p className="text-[11px] text-[var(--muted)] line-clamp-2 leading-snug">{ach.description}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
       </main>
 

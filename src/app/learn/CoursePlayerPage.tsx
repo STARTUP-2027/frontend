@@ -5,14 +5,15 @@ import { useParams, Link, useNavigate } from "react-router";
 import { useCourses } from "../context/CourseContext";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../theme";
+import { astraApi } from "../../lib/api";
+import SubscriptionUpgradeModal from "../components/SubscriptionUpgradeModal";
 import type { NavigableItem, ContentTabType, SyllabusTypeFilter } from "./types";
 import { useNavigableHierarchy } from "./hooks/useNavigableHierarchy";
 import { useLabSandbox } from "./hooks/useLabSandbox";
 import { usePlayerDiscussion } from "./hooks/usePlayerDiscussion";
 import PlayerHeader from "./components/PlayerHeader";
 import CurriculumSidebar from "./components/CurriculumSidebar";
-import BreadcrumbToolbar from "./components/BreadcrumbToolbar";
-import WorkspaceTabs from "./components/WorkspaceTabs";
+import UnifiedStudyPane from "./components/UnifiedStudyPane";
 import CertificateModal from "./components/CertificateModal";
 
 export default function CoursePlayerPage() {
@@ -23,6 +24,7 @@ export default function CoursePlayerPage() {
   const { user } = useAuth();
   const {
     getCourseById,
+    loadCourseOutline,
     isLessonCompleted,
     completeLesson,
     getCourseProgress,
@@ -33,11 +35,21 @@ export default function CoursePlayerPage() {
     claimCertificate,
   } = useCourses();
 
+  useEffect(() => {
+    if (activeCourseId) {
+      loadCourseOutline(activeCourseId);
+    }
+  }, [activeCourseId, loadCourseOutline]);
+
   const course = getCourseById(activeCourseId || "");
   const navigableItems = useNavigableHierarchy(course);
 
   // Active Item Navigation State
   const [activeItemId, setActiveItemId] = useState<string>(() => navigableItems[0]?.id || "");
+  const [fetchedLessonContent, setFetchedLessonContent] = useState<Record<string, any>>({});
+  const [lockedLessonInfo, setLockedLessonInfo] = useState<{ requiredTier: string; message: string } | null>(null);
+  const [isLoadingLesson, setIsLoadingLesson] = useState<boolean>(false);
+  const [showUpgradeModal, setShowUpgradeModal] = useState<boolean>(false);
 
   useEffect(() => {
     if (navigableItems.length > 0 && !navigableItems.some((i) => i.id === activeItemId)) {
@@ -45,7 +57,41 @@ export default function CoursePlayerPage() {
     }
   }, [navigableItems, activeItemId]);
 
-  const activeItem = navigableItems.find((i) => i.id === activeItemId) || navigableItems[0];
+  useEffect(() => {
+    if (!activeCourseId || !activeItemId) return;
+    let cancelled = false;
+    setIsLoadingLesson(true);
+    setLockedLessonInfo(null);
+
+    astraApi
+      .getLessonContent(activeCourseId, activeItemId)
+      .then((res) => {
+        if (!cancelled && res?.lesson) {
+          setFetchedLessonContent((prev) => ({ ...prev, [activeItemId]: res.lesson }));
+          setLockedLessonInfo(null);
+        }
+      })
+      .catch((err: any) => {
+        if (!cancelled && err?.status === 403) {
+          setLockedLessonInfo({
+            requiredTier: err?.data?.requiredTier || "pro",
+            message: err?.data?.message || "This lesson requires an active Pro subscription.",
+          });
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingLesson(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeCourseId, activeItemId, user?.subscriptionTier]);
+
+  const baseActiveItem = navigableItems.find((i) => i.id === activeItemId) || navigableItems[0];
+  const activeItem = baseActiveItem
+    ? { ...baseActiveItem, ...(fetchedLessonContent[baseActiveItem.id] || {}) }
+    : undefined;
   const activeIndex = navigableItems.findIndex((i) => i.id === activeItemId);
 
   // UI Modes & Filters
@@ -221,43 +267,72 @@ export default function CoursePlayerPage() {
           />
         )}
 
-        {/* Right: Interactive Learning Workspace */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
-          <BreadcrumbToolbar
-            courseTitle={course.title}
-            activeItem={activeItem}
-            activeIndex={activeIndex}
-            totalItems={navigableItems.length}
-            isBookmarked={!!activeItem && isBookmarked(activeItem.id)}
-            isCompleted={!!activeItem && isLessonCompleted(activeItem.id)}
-            onPrev={handlePrevItem}
-            onNext={handleNextItem}
-            onToggleBookmark={handleToggleBookmark}
-            onCompleteLesson={handleCompleteCurrent}
-          />
-
-          <WorkspaceTabs
-            activeItem={activeItem}
-            activeTab={activeContentTab}
-            onTabChange={setActiveContentTab}
-            userCode={userCode}
-            setUserCode={setUserCode}
-            codeOutput={codeOutput}
-            isRunningCode={isRunningCode}
-            labPassed={labPassed}
-            onRunLabCode={runLabCode}
-            onResetStarter={resetStarterCode}
-            comments={comments}
-            newQuestionText={newQuestionText}
-            onQuestionTextChange={setNewQuestionText}
-            onSubmitQuestion={postQuestion}
-            personalNote={personalNote}
-            onPersonalNoteChange={setPersonalNote}
-            onSavePersonalNote={handleSavePersonalNote}
-            saveNoteSuccess={saveNoteSuccess}
-          />
+        {/* Right: Clean Unified Study Pane (No Horizontal Tabs) */}
+        <main className="flex-1 flex flex-col overflow-hidden">
+          {isLoadingLesson ? (
+            <div className="flex-1 flex flex-col items-center justify-center p-12 text-center space-y-3">
+              <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto" />
+              <p className="text-xs text-[var(--muted)] font-semibold">Verifying subscription & loading lesson from PostgreSQL...</p>
+            </div>
+          ) : lockedLessonInfo ? (
+            <div className="flex-1 flex items-center justify-center p-6">
+              <div className="p-10 sm:p-14 rounded-3xl bg-[var(--surface)] border border-[var(--border)] text-center space-y-4 shadow-sm max-w-xl w-full github-glow-card">
+                <div className="w-16 h-16 rounded-2xl bg-blue-600/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 flex items-center justify-center text-3xl mx-auto">
+                  🔒
+                </div>
+                <span className="inline-block px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+                  Requires {lockedLessonInfo.requiredTier.toUpperCase()} Plan
+                </span>
+                <h2 className="text-2xl font-black text-[var(--text)]">Lesson Locked</h2>
+                <p className="text-sm text-[var(--muted)] max-w-md mx-auto leading-relaxed">
+                  {lockedLessonInfo.message} Preview lessons remain free to explore, while full modules require an active subscription.
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowUpgradeModal(true)}
+                    className="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-md cursor-pointer transition-all"
+                  >
+                    Unlock with Astra {lockedLessonInfo.requiredTier.toUpperCase()} →
+                  </button>
+                  <Link
+                    to="/pricing"
+                    className="px-5 py-3 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)] text-xs font-bold text-[var(--text)] hover:border-blue-400 transition-all"
+                  >
+                    Compare Plans
+                  </Link>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <UnifiedStudyPane
+              courseTitle={course.title}
+              activeItem={activeItem}
+              activeIndex={activeIndex}
+              totalItems={navigableItems.length}
+              isSidebarOpen={isSidebarOpen}
+              onOpenSidebar={() => setIsSidebarOpen(true)}
+              isCompleted={!!activeItem && isLessonCompleted(activeItem.id)}
+              onPrev={handlePrevItem}
+              onNext={handleNextItem}
+              onCompleteLesson={handleCompleteCurrent}
+              userCode={userCode}
+              setUserCode={setUserCode}
+              codeOutput={codeOutput}
+              isRunningCode={isRunningCode}
+              labPassed={labPassed}
+              onRunLabCode={runLabCode}
+              onResetStarter={resetStarterCode}
+            />
+          )}
         </main>
       </div>
+
+      <SubscriptionUpgradeModal
+        isOpen={showUpgradeModal}
+        onClose={() => setShowUpgradeModal(false)}
+        courseTitle={course.title}
+      />
 
       {/* Verified Certificate Modal */}
       {showCertModal && (

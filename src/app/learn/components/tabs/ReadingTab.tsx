@@ -53,7 +53,12 @@ export default function ReadingTab({ item }: ReadingTabProps) {
 
         <div className="flex flex-col items-center gap-2 py-3">
           {lines.map((line, idx) => {
-            const parts = line.split("->").map((p) => p.replace(/[\[\]]/g, "").trim());
+            const cleanNode = (raw: string) => {
+              const quoted = raw.match(/"([^"]+)"/);
+              if (quoted?.[1]) return quoted[1];
+              return raw.replace(/[\[\](){}"]/g, "").trim();
+            };
+            const parts = line.split(/-->|->/).map(cleanNode);
             const source = parts[0] || "Source Node";
             const target = parts[1] || "Destination";
 

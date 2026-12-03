@@ -38,30 +38,49 @@ function PageShell({ children }: { children: ReactNode }) {
 
 export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
   const isSignup = mode === "signup";
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState("");
-  const { login, switchRole } = useAuth();
+  const [submitting, setSubmitting] = useState(false);
+  const { login, register, switchRole } = useAuth();
   const navigate = useNavigate();
 
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
     setError("");
-    const res = login(email, password);
-    if (res.success) {
-      if (email.includes("admin")) {
-        navigate("/admin");
+    setSubmitting(true);
+    try {
+      if (isSignup) {
+        const displayName = name.trim() || email.split("@")[0] || "Learner";
+        const res = await register(displayName, email, password);
+        if (res.success) {
+          navigate("/dashboard");
+        } else {
+          setError(res.message || "Registration failed");
+        }
       } else {
-        navigate("/dashboard");
+        const res = await login(email, password);
+        if (res.success) {
+          if (res.role === "admin" || email.includes("admin")) {
+            navigate("/admin");
+          } else {
+            navigate("/dashboard");
+          }
+        } else {
+          setError(res.message || "Invalid credentials");
+        }
       }
-    } else {
-      setError(res.message || "Invalid credentials");
+    } finally {
+      setSubmitting(false);
     }
   }
 
-  const handleQuickLogin = (role: "student" | "admin") => {
-    switchRole(role);
+  const handleQuickLogin = async (role: "student" | "admin") => {
+    setSubmitting(true);
+    await switchRole(role);
+    setSubmitting(false);
     if (role === "admin") {
       navigate("/admin");
     } else {
@@ -145,6 +164,19 @@ export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
             )}
 
             <form onSubmit={submit}>
+              {isSignup && (
+                <label>
+                  Full Name
+                  <input
+                    required
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Alex Morgan"
+                    autoComplete="name"
+                  />
+                </label>
+              )}
               <label>
                 Email or Username
                 <input
@@ -169,7 +201,9 @@ export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
                 <button type="button" onClick={() => setVisible(!visible)}>{visible ? "Hide" : "Show"}</button>
               </label>
               {!isSignup && <label className="remember"><input type="checkbox" defaultChecked /> Keep me signed in</label>}
-              <button className="auth-submit">{isSignup ? "Start 3-day free trial" : "Sign in to Academy"} <Arrow /></button>
+              <button className="auth-submit" disabled={submitting}>
+                {submitting ? "Authenticating..." : isSignup ? "Start 3-day free trial" : "Sign in to Academy"} <Arrow />
+              </button>
               {isSignup && <small className="terms">By creating an account, you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</small>}
             </form>
 

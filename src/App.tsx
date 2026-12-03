@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router";
 import { useTheme } from "./app/theme";
 import { useAuth } from "./app/context/AuthContext";
 import { useCourses, type Course } from "./app/context/CourseContext";
+import { astraApi } from "./lib/api";
 import StudentDashboardPage from "./app/dashboard/StudentDashboardPage";
 import AdminCreatorHub from "./app/admin/AdminCreatorHub";
 import HeroInteractiveGraph from "./app/components/HeroInteractiveGraph";
@@ -576,9 +577,14 @@ export function SiteFooter() {
   const [subscribed, setSubscribed] = useState(false);
   const [email, setEmail] = useState("");
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
     if (email.trim()) {
+      try {
+        await astraApi.subscribeNewsletter(email.trim());
+      } catch {
+        // ignore if duplicate/invalid
+      }
       setSubscribed(true);
       setTimeout(() => setSubscribed(false), 4000);
       setEmail("");

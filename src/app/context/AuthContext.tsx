@@ -1,6 +1,9 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
+"use client";
 
-export type UserRole = "student" | "admin" | "visitor";
+import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
+import { astraApi, setStoredAccessToken, getStoredAccessToken } from "../../lib/api";
+
+export type UserRole = "student" | "instructor" | "admin" | "visitor";
 
 export interface UserProfile {
   id: string;
@@ -11,147 +14,145 @@ export interface UserProfile {
   title: string;
   xp: number;
   streak: number;
+  subscriptionTier?: "free" | "starter" | "pro" | "enterprise";
   enrolledCourseIds: string[];
   completedLessonIds: string[];
   isTrialActive?: boolean;
   trialDaysLeft?: number;
+  stripeCustomerId?: string | null;
 }
 
 export interface AuthContextType {
   user: UserProfile | null;
   role: UserRole;
   isLoggedIn: boolean;
-  login: (email: string, pass: string) => { success: boolean; message?: string };
-  logout: () => void;
-  switchRole: (newRole: "student" | "admin" | "visitor") => void;
+  isLoading: boolean;
+  login: (email: string, pass: string) => Promise<{ success: boolean; message?: string; role?: UserRole }>;
+  register: (name: string, email: string, pass: string) => Promise<{ success: boolean; message?: string }>;
+  logout: () => Promise<void>;
+  switchRole: (newRole: "student" | "admin" | "visitor") => Promise<void>;
+  refreshProfile: () => Promise<void>;
   updateUserStats: (xpDelta: number, lessonId?: string) => void;
 }
 
-const DEFAULT_STUDENT: UserProfile = {
-  id: "std_01",
-  email: "student@astra.edu",
-  name: "Alex Morgan",
-  role: "student",
-  avatar: "AM",
-  title: "Aspiring AI & Full-Stack Engineer",
-  xp: 1450,
-  streak: 14,
-  enrolledCourseIds: ["ai-agents-masterclass", "fullstack-react-nextjs", "rust-systems"],
-  completedLessonIds: ["ai-1-1", "ai-1-2", "ai-1-3", "fs-1-1", "fs-1-2"],
-  isTrialActive: true,
-  trialDaysLeft: 3,
-};
-
-const DEFAULT_ADMIN: UserProfile = {
-  id: "adm_01",
-  email: "admin@astra.edu",
-  name: "Dr. Sarah Chen",
-  role: "admin",
-  avatar: "SC",
-  title: "Head of Curriculum & Platform Admin",
-  xp: 4900,
-  streak: 42,
-  enrolledCourseIds: ["ai-agents-masterclass", "fullstack-react-nextjs", "rust-systems", "cloud-devops-k8s"],
-  completedLessonIds: [],
-};
-
 const AuthContext = createContext<AuthContextType | null>(null);
+
+function normalizeUser(raw: any): UserProfile {
+  return {
+    id: raw.id,
+    email: raw.email,
+    name: raw.name,
+    role: (raw.role || raw.role_id || "student") as UserRole,
+    avatar: raw.avatar || "AA",
+    title: raw.title || "Astra Academy Learner",
+    xp: Number(raw.xp || 0),
+    streak: Number(raw.streak || 0),
+    subscriptionTier: raw.subscriptionTier || raw.subscription_tier || "free",
+    enrolledCourseIds: Array.isArray(raw.enrolledCourseIds) ? raw.enrolledCourseIds : [],
+    completedLessonIds: Array.isArray(raw.completedLessonIds) ? raw.completedLessonIds : [],
+    isTrialActive: Boolean(raw.isTrialActive ?? raw.is_trial_active),
+    stripeCustomerId: raw.stripeCustomerId || raw.stripe_customer_id || null,
+  };
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
-  const [isHydrated, setIsHydrated] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    setIsHydrated(true);
+  const refreshProfile = async () => {
     try {
-      const saved = localStorage.getItem("astra_learn_user");
-      if (saved) {
-        setUser(JSON.parse(saved));
+      const res = await astraApi.getProfile();
+      if (res?.user) {
+        setUser(normalizeUser(res.user));
       }
     } catch {
-      // ignore
+      setUser(null);
+      setStoredAccessToken(null);
     }
-  }, []);
-
-  useEffect(() => {
-    if (!isHydrated) return;
-    if (typeof window !== "undefined") {
-      if (user) {
-        localStorage.setItem("astra_learn_user", JSON.stringify(user));
-      } else {
-        localStorage.removeItem("astra_learn_user");
-      }
-    }
-  }, [user, isHydrated]);
-
-  const login = (email: string, pass: string): { success: boolean; message?: string } => {
-    const cleanEmail = email.trim().toLowerCase();
-    const cleanPass = pass.trim();
-
-    // Check fixed credentials for student
-    if (
-      (cleanEmail === "student@astra.edu" || cleanEmail === "student") &&
-      cleanPass === "student123"
-    ) {
-      setUser(DEFAULT_STUDENT);
-      return { success: true };
-    }
-
-    // Check fixed credentials for admin
-    if (
-      (cleanEmail === "admin@astra.edu" || cleanEmail === "admin") &&
-      cleanPass === "admin123"
-    ) {
-      setUser(DEFAULT_ADMIN);
-      return { success: true };
-    }
-
-    // Default fallback for custom registrations or signins
-    if (cleanEmail && cleanPass) {
-      // If contains admin in name or email, log in as admin
-      if (cleanEmail.includes("admin")) {
-        setUser({
-          ...DEFAULT_ADMIN,
-          email: cleanEmail,
-          name: cleanEmail.split("@")[0].toUpperCase() + " (Admin)",
-        });
-      } else {
-        setUser({
-          ...DEFAULT_STUDENT,
-          email: cleanEmail,
-          name: cleanEmail.split("@")[0].charAt(0).toUpperCase() + cleanEmail.split("@")[0].slice(1),
-        });
-      }
-      return { success: true };
-    }
-
-    return {
-      success: false,
-      message: "Invalid credentials. Use student@astra.edu / student123 or admin@astra.edu / admin123",
-    };
   };
 
-  const logout = () => {
+  useEffect(() => {
+    const token = getStoredAccessToken();
+    if (!token) {
+      setUser(null);
+      setIsLoading(false);
+      return;
+    }
+
+    refreshProfile().finally(() => setIsLoading(false));
+  }, []);
+
+  const login = async (
+    email: string,
+    pass: string
+  ): Promise<{ success: boolean; message?: string; role?: UserRole }> => {
+    try {
+      const res = await astraApi.login({ email: email.trim(), pass: pass.trim() });
+      if (res?.accessToken) {
+        setStoredAccessToken(res.accessToken);
+      }
+      await refreshProfile();
+      const loggedRole = (res?.user?.role_id || res?.user?.role || "student") as UserRole;
+      return { success: true, role: loggedRole };
+    } catch (err: any) {
+      return {
+        success: false,
+        message: err?.message || "Invalid email or password",
+      };
+    }
+  };
+
+  const register = async (
+    name: string,
+    email: string,
+    pass: string
+  ): Promise<{ success: boolean; message?: string }> => {
+    try {
+      const res = await astraApi.register({ name: name.trim(), email: email.trim(), password: pass.trim() });
+      if (res?.accessToken) {
+        setStoredAccessToken(res.accessToken);
+      }
+      await refreshProfile();
+      return { success: true };
+    } catch (err: any) {
+      return {
+        success: false,
+        message: err?.message || "Registration failed",
+      };
+    }
+  };
+
+  const logout = async () => {
+    try {
+      await astraApi.logout();
+    } catch {
+      // ignore network error on logout
+    }
+    setStoredAccessToken(null);
     setUser(null);
   };
 
-  const switchRole = (newRole: "student" | "admin" | "visitor") => {
+  const switchRole = async (newRole: "student" | "admin" | "visitor") => {
     if (newRole === "visitor") {
-      setUser(null);
-    } else if (newRole === "student") {
-      setUser(DEFAULT_STUDENT);
-    } else if (newRole === "admin") {
-      setUser(DEFAULT_ADMIN);
+      await logout();
+      return;
+    }
+    if (newRole === "student") {
+      await login("student@astra.edu", "student123");
+      return;
+    }
+    if (newRole === "admin") {
+      await login("admin@astra.edu", "admin123");
     }
   };
 
   const updateUserStats = (xpDelta: number, lessonId?: string) => {
-    if (!user) return;
     setUser((prev) => {
       if (!prev) return null;
-      const completed = lessonId && !prev.completedLessonIds.includes(lessonId)
-        ? [...prev.completedLessonIds, lessonId]
-        : prev.completedLessonIds;
+      const completed =
+        lessonId && !prev.completedLessonIds.includes(lessonId)
+          ? [...prev.completedLessonIds, lessonId]
+          : prev.completedLessonIds;
       return {
         ...prev,
         xp: prev.xp + xpDelta,
@@ -169,9 +170,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         role,
         isLoggedIn,
+        isLoading,
         login,
+        register,
         logout,
         switchRole,
+        refreshProfile,
         updateUserStats,
       }}
     >

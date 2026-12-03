@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { astraApi } from "../../lib/api";
 import { useCourses } from "../context/CourseContext";
 import { useTheme } from "../theme";
 
@@ -203,22 +204,40 @@ export default function AdminStudentManagement() {
   const { dark } = useTheme();
   const { courses } = useCourses();
 
-  // Student State
-  const [students, setStudents] = useState<StudentRecord[]>(() => {
-    const saved = localStorage.getItem("astra_admin_students");
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        return INITIAL_STUDENTS;
-      }
-    }
-    return INITIAL_STUDENTS;
-  });
+  // Student State (synced from PostgreSQL)
+  const [students, setStudents] = useState<StudentRecord[]>([]);
+
+  useEffect(() => {
+    astraApi
+      .getStudents(1, 50)
+      .then((res) => {
+        if (Array.isArray(res?.data)) {
+          setStudents(
+            res.data.map((u: any) => ({
+              id: u.id,
+              name: u.name,
+              email: u.email,
+              avatar: u.avatar || "AA",
+              tier: u.tier === "starter" ? "free" : (u.tier || "free"),
+              status: u.status || "active",
+              country: "Global",
+              countryCode: "US",
+              joinedDate: u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "2026",
+              lastActive: "Online",
+              xp: u.xp || 0,
+              streakDays: u.streak || 0,
+              enrolledCourseIds: [],
+              courseProgress: {},
+              certificatesCount: 0,
+            }))
+          );
+        }
+      })
+      .catch(console.error);
+  }, []);
 
   const saveStudents = (updated: StudentRecord[]) => {
     setStudents(updated);
-    localStorage.setItem("astra_admin_students", JSON.stringify(updated));
   };
 
   // Filter & Search Controls
