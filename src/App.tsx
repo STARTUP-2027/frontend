@@ -2,6 +2,7 @@
 
 import { useState, useEffect, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
+import { usePathname } from "next/navigation";
 import { useTheme } from "./app/theme";
 import { useAuth } from "./app/context/AuthContext";
 import { useCourses, type Course } from "./app/context/CourseContext";
@@ -302,17 +303,23 @@ const pricing = [
 export function Logo() {
   return (
     <div className="logo" aria-label="Astra Academy">
-      <AstraLogoMark size={36} />
-      <span>Astra Academy</span>
+      <AstraLogoMark size={34} />
+      <span className="tracking-tight">
+        Astra{" "}
+        <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent">
+          Academy
+        </span>
+      </span>
     </div>
   );
 }
 
 export function SiteNav() {
-  const { user, isLoggedIn, logout, switchRole } = useAuth();
+  const { user, isLoggedIn, logout } = useAuth();
   const { courses } = useCourses();
   const { dark, setDark } = useTheme();
   const navigate = useNavigate();
+  const pathname = usePathname() || "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -323,18 +330,34 @@ export function SiteNav() {
 
   const effectiveIsLoggedIn = mounted && isLoggedIn;
   const effectiveUser = mounted ? user : null;
+  const isActivePath = (path: string) =>
+    pathname === path || (path !== "/" && pathname.startsWith(path));
 
   return (
     <header className="nav-wrap">
       <nav className="nav">
-        <Link to="/" aria-label="Astra Academy home"><Logo /></Link>
+        <div className="flex items-center gap-3 shrink-0">
+          <Link to="/" aria-label="Astra Academy home" className="hover:opacity-90 transition-opacity">
+            <Logo />
+          </Link>
+          <span className="nav-divider hidden lg:block" aria-hidden="true" />
+        </div>
 
         {/* Navigation Links */}
         <div className={`nav-links ${menuOpen ? "open" : ""}`}>
           {!effectiveIsLoggedIn ? (
             <>
               <div className="nav-item">
-                <button className="nav-trigger">Course Domains <Icon name="chevron" size={14} /></button>
+                <button
+                  type="button"
+                  className={`nav-trigger ${isActivePath("/courses") ? "nav-link-active" : ""}`}
+                >
+                  <Icon name="grid" size={15} />
+                  <span>Course Domains</span>
+                  <span className="nav-chevron inline-flex">
+                    <Icon name="chevron" size={13} />
+                  </span>
+                </button>
                 <div className="mega-menu">
                   <div className="mega-main">
                     <span className="mega-label">Explore Domains</span>
@@ -343,7 +366,7 @@ export function SiteNav() {
                     <Link to="/courses?category=security"><i><Icon name="lock" size={16} /></i><span><b>Cybersecurity & Zero Trust</b><small>Offensive Security & Rust Systems</small></span></Link>
                     <Link to="/courses?category=devops"><i><Icon name="grid" size={16} /></i><span><b>DevOps & Cloud</b><small>Kubernetes, Docker & GitOps</small></span></Link>
                     <Link to="/courses" className="mega-main-footer">
-                      <span>Browse all 50+ engineering masterclasses</span>
+                      <span>Browse all engineering masterclasses</span>
                       <Icon name="arrow" size={14} />
                     </Link>
                   </div>
@@ -358,7 +381,7 @@ export function SiteNav() {
                       <p>Master LangGraph, vector search, and production tool execution.</p>
                       <div className="mega-feature-meta">
                         <span>14h</span>
-                        <span>24 Lessons</span>
+                        <span>9 Lessons</span>
                         <span>Certificate</span>
                       </div>
                       <Link to="/courses?category=ai">Explore Catalog <Icon name="arrow" size={14} /></Link>
@@ -368,14 +391,20 @@ export function SiteNav() {
               </div>
 
               <div className="nav-item">
-                <button className="nav-trigger">Interactive Hubs <Icon name="chevron" size={14} /></button>
+                <button type="button" className="nav-trigger">
+                  <Icon name="layers" size={15} />
+                  <span>Interactive Hubs</span>
+                  <span className="nav-chevron inline-flex">
+                    <Icon name="chevron" size={13} />
+                  </span>
+                </button>
                 <div className="mega-menu solutions-menu">
                   <div className="mega-main">
                     <span className="mega-label">Hands-on Practice</span>
                     <Link to="/dsa-sheet"><i><Icon name="layers" size={16} /></i><span><b>DSA Problem Sheets</b><small>Pattern-wise, Last Minute 100 & SBC Sheet</small></span></Link>
                     <Link to="/contests"><i><Icon name="bolt" size={16} /></i><span><b>Contest Arena & Daily Quizzes</b><small>Timed challenges & 1v1 Battle Mode</small></span></Link>
                     <Link to="/verify"><i><Icon name="check" size={16} /></i><span><b>Credential Verification</b><small>Public verified certificates & LinkedIn badge</small></span></Link>
-                    <Link to="/courses"><i><Icon name="chart" size={16} /></i><span><b>Full Catalog</b><small>All 50+ interactive courses</small></span></Link>
+                    <Link to="/courses"><i><Icon name="chart" size={16} /></i><span><b>Full Catalog</b><small>All interactive courses</small></span></Link>
                     <Link to="/notes" className="mega-main-footer">
                       <span>Open Saved Notes &amp; Flashcards</span>
                       <Icon name="arrow" size={14} />
@@ -390,50 +419,77 @@ export function SiteNav() {
                 </div>
               </div>
 
-              <Link to="/courses">Courses</Link>
-              <Link to="/dsa-sheet" className="flex items-center gap-1.5 font-semibold text-[var(--accent)]">
-                <Icon name="layers" size={16} /> DSA Sheet
+              <span className="nav-divider hidden xl:block" aria-hidden="true" />
+
+              <Link to="/courses" className={`nav-pill-link ${isActivePath("/courses") ? "nav-link-active" : ""}`}>
+                <Icon name="file" size={15} />
+                <span>Courses</span>
               </Link>
-              <Link to="/contests" className="flex items-center gap-1.5">
-                <Icon name="bolt" size={16} /> Arena
+              <Link to="/dsa-sheet" className={`nav-pill-link ${isActivePath("/dsa-sheet") ? "nav-link-active" : ""}`}>
+                <Icon name="code" size={15} />
+                <span>DSA Sheet</span>
               </Link>
-              <Link to="/pricing">Pricing</Link>
+              <Link to="/contests" className={`nav-pill-link ${isActivePath("/contests") ? "nav-link-active" : ""}`}>
+                <Icon name="bolt" size={15} />
+                <span>Arena</span>
+              </Link>
+              <Link to="/pricing" className={`nav-pill-link ${isActivePath("/pricing") ? "nav-link-active" : ""}`}>
+                <Icon name="sparkles" size={15} />
+                <span>Pricing</span>
+              </Link>
             </>
           ) : effectiveUser?.role === "admin" ? (
             <>
-              <Link to="/admin" className="flex items-center gap-1.5 font-bold text-[var(--accent)]">
-                <Icon name="wrench" size={16} /> Creator Studio
+              <Link to="/admin" className={`nav-pill-link ${isActivePath("/admin") ? "nav-link-active" : ""}`}>
+                <Icon name="wrench" size={15} />
+                <span>Creator Studio</span>
               </Link>
-              <Link to="/dsa-sheet" className="flex items-center gap-1.5 font-semibold">
-                <Icon name="layers" size={16} /> DSA Sheet
+              <Link to="/dsa-sheet" className={`nav-pill-link ${isActivePath("/dsa-sheet") ? "nav-link-active" : ""}`}>
+                <Icon name="code" size={15} />
+                <span>DSA Sheet</span>
               </Link>
-              <Link to="/contests" className="flex items-center gap-1.5">
-                <Icon name="bolt" size={16} /> Arena
+              <Link to="/contests" className={`nav-pill-link ${isActivePath("/contests") ? "nav-link-active" : ""}`}>
+                <Icon name="bolt" size={15} />
+                <span>Arena</span>
               </Link>
-              <Link to="/courses">Catalog</Link>
-              <Link to="/dashboard">Student View</Link>
+              <Link to="/courses" className={`nav-pill-link ${isActivePath("/courses") ? "nav-link-active" : ""}`}>
+                <Icon name="file" size={15} />
+                <span>Catalog</span>
+              </Link>
+              <Link to="/dashboard" className={`nav-pill-link ${isActivePath("/dashboard") ? "nav-link-active" : ""}`}>
+                <Icon name="graduation" size={15} />
+                <span>Student View</span>
+              </Link>
             </>
           ) : (
             <>
-              <Link to="/dashboard" className="flex items-center gap-1.5 font-bold text-[var(--accent)]">
-                <Icon name="graduation" size={16} /> My Learning
+              <Link to="/dashboard" className={`nav-pill-link ${isActivePath("/dashboard") ? "nav-link-active" : ""}`}>
+                <Icon name="graduation" size={15} />
+                <span>My Learning</span>
               </Link>
-              <Link to="/dsa-sheet" className="flex items-center gap-1.5 font-semibold text-[var(--accent)]">
-                <Icon name="layers" size={16} /> DSA Sheet
+              <Link to="/dsa-sheet" className={`nav-pill-link ${isActivePath("/dsa-sheet") ? "nav-link-active" : ""}`}>
+                <Icon name="code" size={15} />
+                <span>DSA Sheet</span>
               </Link>
-              <Link to="/contests" className="flex items-center gap-1.5">
-                <Icon name="bolt" size={16} /> Arena
+              <Link to="/contests" className={`nav-pill-link ${isActivePath("/contests") ? "nav-link-active" : ""}`}>
+                <Icon name="bolt" size={15} />
+                <span>Arena</span>
               </Link>
-              <Link to="/notes" className="flex items-center gap-1.5">
-                <Icon name="file" size={16} /> Notes
+              <Link to="/notes" className={`nav-pill-link ${isActivePath("/notes") ? "nav-link-active" : ""}`}>
+                <Icon name="file" size={15} />
+                <span>Notes</span>
               </Link>
-              <Link to="/courses">Catalog</Link>
+              <Link to="/courses" className={`nav-pill-link ${isActivePath("/courses") ? "nav-link-active" : ""}`}>
+                <Icon name="grid" size={15} />
+                <span>Catalog</span>
+              </Link>
             </>
           )}
         </div>
 
         {/* Navigation Actions */}
         <div className="nav-actions">
+          <span className="nav-divider hidden sm:block" aria-hidden="true" />
           <button
             type="button"
             onClick={() => setDark(!dark)}
@@ -445,9 +501,12 @@ export function SiteNav() {
           </button>
 
           {!effectiveIsLoggedIn ? (
-            <>
-              <button className="button button-sm" onClick={() => navigate("/signup")}>Enroll Free <Icon name="arrow" size={15} /></button>
-            </>
+            <button type="button" className="nav-cta-pill" onClick={() => navigate("/signup")}>
+              <span>Enroll Free</span>
+              <span className="nav-cta-arrow inline-flex">
+                <Icon name="arrow" size={15} />
+              </span>
+            </button>
           ) : (
             <div className="relative">
               <button
@@ -537,19 +596,6 @@ export function SiteNav() {
                       <Icon name="award" size={16} /> Verified Credentials
                     </Link>
                   </div>
-
-                  {effectiveUser?.role !== "admin" && (
-                    <button
-                      onClick={() => {
-                        switchRole("admin");
-                        setProfileOpen(false);
-                        navigate("/admin");
-                      }}
-                      className="w-full text-left flex items-center gap-2 p-2 rounded-xl hover:bg-[var(--surface-soft)] text-blue-600 dark:text-blue-400 font-semibold"
-                    >
-                      <Icon name="wrench" size={16} /> Switch to Admin Creator View
-                    </button>
-                  )}
 
                   <div className="pt-2 border-t border-[var(--border-soft)]">
                     <button
