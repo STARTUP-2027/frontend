@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { type Course, useCourses } from "../context/CourseContext";
 import { useAuth } from "../context/AuthContext";
 import SubscriptionUpgradeModal from "../components/SubscriptionUpgradeModal";
@@ -59,6 +60,7 @@ export default function CourseCard({
   layout = "grid",
 }: CourseCardProps) {
   const { user, isLoggedIn } = useAuth();
+  const navigate = useNavigate();
   const { enrollInCourse, isEnrolled: checkIsEnrolled } = useCourses();
 
   const [isBookmarked, setIsBookmarked] = useState(false);
@@ -68,8 +70,8 @@ export default function CourseCard({
   // Active enrolled state
   const enrolledState = isEnrolled || checkIsEnrolled(course.id) || isEnrolledLocally;
 
-  // Progress percentage (fallback to 78% for demo enrolled courses if 0)
-  const effectiveProgress = progressPercent > 0 ? progressPercent : enrolledState ? 78 : 0;
+  // Progress percentage (real progress, 0% when newly enrolled)
+  const effectiveProgress = progressPercent;
 
   // Badge mapping exactly matching the reference design
   const badgeConfig = course.bestseller
@@ -117,6 +119,11 @@ export default function CourseCard({
       return;
     }
 
+    if (user?.enterpriseOwnerId) {
+      navigate(`/courses/${course.id}`);
+      return;
+    }
+
     const hasSubscription = Boolean(
       isLoggedIn &&
       user &&
@@ -125,10 +132,6 @@ export default function CourseCard({
 
     if (hasSubscription) {
       enrollInCourse(course.id);
-      setIsEnrolledLocally(true);
-      setTimeout(() => {
-        onStartLearning(course);
-      }, 350);
     } else {
       setShowUpgradeModal(true);
     }

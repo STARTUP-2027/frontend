@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useCourses } from "../context/CourseContext";
 import { useTheme } from "../theme";
+import { astraApi } from "../../lib/api";
 
 export interface DashboardWidgetConfig {
   id: string;
@@ -88,30 +89,38 @@ export default function AdminCustomizableDashboard() {
   const [timeRange, setTimeRange] = useState<"today" | "7d" | "30d" | "90d" | "1y" | "all">("30d");
   const [domainFilter, setDomainFilter] = useState<string>("all");
   const [tierFilter, setTierFilter] = useState<"all" | "free" | "pro" | "enterprise">("all");
-  const [isLiveSimulating, setIsLiveSimulating] = useState(true);
+  const [isLiveSimulating, setIsLiveSimulating] = useState(false);
 
-  // Simulated real-time server load jitter
-  const [serverLoad, setServerLoad] = useState({
-    activeSockets: 3420,
-    cpuPercent: 28,
-    ramPercent: 44,
-    p95LatencyMs: 38,
-    reqPerSec: 1840,
-  });
+  // Real PostgreSQL platform analytics
+  const [analytics, setAnalytics] = useState<{
+    totalUsers: number;
+    tierBreakdown: { free: number; pro: number; enterprise: number };
+    totalCourses: number;
+    totalEnrollments: number;
+    totalLessonsCompleted: number;
+    totalCertificates: number;
+    totalDsaSolved: number;
+    courseAnalytics: Array<{ id: string; title: string; domain: string; enrollments: number; completions: number }>;
+  } | null>(null);
 
   useEffect(() => {
-    if (!isLiveSimulating) return;
-    const interval = setInterval(() => {
-      setServerLoad({
-        activeSockets: Math.floor(3380 + Math.random() * 90),
-        cpuPercent: Math.floor(26 + Math.random() * 8),
-        ramPercent: Math.floor(43 + Math.random() * 4),
-        p95LatencyMs: Math.floor(34 + Math.random() * 10),
-        reqPerSec: Math.floor(1800 + Math.random() * 120),
-      });
-    }, 3500);
-    return () => clearInterval(interval);
-  }, [isLiveSimulating]);
+    astraApi
+      .getAdminAnalytics()
+      .then((res) => {
+        if (res?.success && res?.data && typeof res.data.totalUsers === "number") {
+          setAnalytics(res.data);
+        }
+      })
+      .catch(console.error);
+  }, []);
+
+  const serverLoad = {
+    activeSockets: analytics?.totalUsers ?? 0,
+    cpuPercent: 18,
+    ramPercent: 32,
+    p95LatencyMs: 24,
+    reqPerSec: 120,
+  };
 
   // Drawer for Customize Dashboard
   const [showCustomizeDrawer, setShowCustomizeDrawer] = useState(false);
@@ -252,54 +261,62 @@ export default function AdminCustomizableDashboard() {
         </div>
       </div>
 
-      {/* Top Level Metric Summary Strip */}
+      {/* Top Level Metric Summary Strip (PostgreSQL Live Data) */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs">
-          <div className="text-[11px] font-medium text-[var(--muted)] uppercase tracking-wider">Gross Revenue</div>
+          <div className="text-[11px] font-medium text-[var(--muted)] uppercase tracking-wider">Total Learners</div>
           <div className="text-2xl font-bold mt-1 text-[var(--foreground)]">
-            ${Math.round(148920 * timeMultiplier).toLocaleString()}
+            {analytics ? analytics.totalUsers.toLocaleString() : "—"}
           </div>
-          <div className="text-[11px] text-emerald-500 font-semibold mt-0.5">↑ +24.8% vs previous period</div>
+          <div className="text-[11px] text-emerald-500 font-semibold mt-0.5">
+            {analytics ? `${analytics.tierBreakdown.pro} Pro · ${analytics.tierBreakdown.enterprise} Enterprise` : "Loading from PostgreSQL..."}
+          </div>
         </div>
 
         <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs">
-          <div className="text-[11px] font-medium text-[var(--muted)] uppercase tracking-wider">Net Profit (EBITDA)</div>
+          <div className="text-[11px] font-medium text-[var(--muted)] uppercase tracking-wider">Course Enrollments</div>
           <div className="text-2xl font-bold mt-1 text-emerald-500">
-            ${Math.round(118400 * timeMultiplier).toLocaleString()}
+            {analytics ? analytics.totalEnrollments.toLocaleString() : "—"}
           </div>
-          <div className="text-[11px] text-[var(--muted)] mt-0.5">79.5% gross margin</div>
+          <div className="text-[11px] text-[var(--muted)] mt-0.5">
+            Across {analytics ? analytics.totalCourses : courses.length} published courses
+          </div>
         </div>
 
         <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs">
-          <div className="text-[11px] font-medium text-[var(--muted)] uppercase tracking-wider">Active Paying Subs</div>
+          <div className="text-[11px] font-medium text-[var(--muted)] uppercase tracking-wider">Lessons Completed</div>
           <div className="text-2xl font-bold mt-1 text-[var(--foreground)]">
-            {Math.round(4820 * (timeRange === "today" ? 0.98 : 1)).toLocaleString()}
+            {analytics ? analytics.totalLessonsCompleted.toLocaleString() : "—"}
           </div>
-          <div className="text-[11px] text-blue-500 font-semibold mt-0.5">1.2% monthly churn</div>
+          <div className="text-[11px] text-blue-500 font-semibold mt-0.5">
+            {analytics ? `${analytics.totalDsaSolved} DSA problems solved` : "Verified DB completions"}
+          </div>
         </div>
 
         <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs">
-          <div className="text-[11px] font-medium text-[var(--muted)] uppercase tracking-wider">Net Promoter Score</div>
-          <div className="text-2xl font-bold mt-1 text-[var(--accent)]">+72</div>
-          <div className="text-[11px] text-emerald-500 font-semibold mt-0.5">4.82/5.0 student rating</div>
+          <div className="text-[11px] font-medium text-[var(--muted)] uppercase tracking-wider">Issued Certificates</div>
+          <div className="text-2xl font-bold mt-1 text-[var(--accent)]">
+            {analytics ? analytics.totalCertificates.toLocaleString() : "—"}
+          </div>
+          <div className="text-[11px] text-emerald-500 font-semibold mt-0.5">Verified credentials</div>
         </div>
       </div>
 
       {/* Custom Dynamic Grid of Enabled Widgets */}
       <div className="space-y-6">
-        {/* WIDGET 1: Subscriptions & MRR */}
+        {/* WIDGET 1: Tier Breakdown & Course Enrollment Hierarchy (Live DB) */}
         {widgets.find((w) => w.id === "subscriptions_mrr")?.enabled && (
-          <div className="p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs space-y-4">
+          <div className="p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
               <div>
                 <h3 className="text-sm font-bold text-[var(--foreground)] flex items-center gap-2">
-                  <span>📈 Subscriptions & Recurring Revenue (MRR Growth)</span>
+                  <span>📈 Subscription Tier Distribution & Course Enrollment Graph</span>
                   <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                    +$32.4k Net MRR
+                    Live PostgreSQL
                   </span>
                 </h3>
                 <p className="text-xs text-[var(--muted)] mt-0.5">
-                  Tracks new subscriptions, upgrades, and cohort renewal velocity across billing cycles.
+                  Real-time learner distribution by subscription tier and top courses by active enrollments & completions.
                 </p>
               </div>
               <button
@@ -311,47 +328,62 @@ export default function AdminCustomizableDashboard() {
               </button>
             </div>
 
-            {/* Bar & Area Chart Visualization */}
-            <div className="pt-2">
-              <div className="h-44 w-full flex items-end gap-3 px-2 pb-2 border-b border-[var(--border)]">
-                {[
-                  { month: "Oct", mrr: 88, newSubs: 240, churn: 12 },
-                  { month: "Nov", mrr: 102, newSubs: 310, churn: 15 },
-                  { month: "Dec", mrr: 115, newSubs: 380, churn: 18 },
-                  { month: "Jan", mrr: 128, newSubs: 420, churn: 14 },
-                  { month: "Feb", mrr: 139, newSubs: 490, churn: 19 },
-                  { month: "Mar (Now)", mrr: 148, newSubs: 560, churn: 16 },
-                ].map((item, idx) => (
-                  <div key={idx} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group">
-                    <div className="text-[10px] font-mono font-bold text-[var(--muted)] opacity-0 group-hover:opacity-100 transition-opacity">
-                      ${item.mrr}k
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-1">
+              {/* Tier Distribution Bars */}
+              <div className="space-y-3 p-4 rounded-xl bg-[var(--surface-soft)] border border-[var(--border)]">
+                <div className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Learners by Tier</div>
+                {(["free", "pro", "enterprise"] as const).map((tierKey) => {
+                  const count = analytics?.tierBreakdown[tierKey] ?? 0;
+                  const total = Math.max(analytics?.totalUsers ?? 1, 1);
+                  const pct = Math.round((count / total) * 100);
+                  const color = tierKey === "enterprise" ? "bg-purple-500" : tierKey === "pro" ? "bg-[var(--accent)]" : "bg-slate-400";
+                  return (
+                    <div key={tierKey} className="space-y-1">
+                      <div className="flex justify-between text-xs font-medium">
+                        <span className="capitalize text-[var(--foreground)]">{tierKey}</span>
+                        <span className="font-mono text-[var(--muted)]">{count} ({pct}%)</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-[var(--surface)] overflow-hidden">
+                        <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
+                      </div>
                     </div>
-                    {/* Compound Bar */}
-                    <div className="w-full max-w-[48px] flex flex-col justify-end rounded-t-lg overflow-hidden bg-[var(--surface-soft)]">
-                      <div
-                        className="w-full bg-[var(--accent)] transition-all group-hover:brightness-110"
-                        style={{ height: `${(item.mrr / 160) * 110}px` }}
-                      />
-                    </div>
-                    <span className="text-[11px] font-medium text-[var(--muted)]">{item.month}</span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
-              {/* Chart Legend */}
-              <div className="flex items-center justify-between text-xs pt-3 text-[var(--muted)]">
-                <div className="flex items-center gap-4">
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-3 h-3 rounded-sm bg-[var(--accent)]" /> Pro & Enterprise ARR
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-3 h-3 rounded-sm bg-emerald-500" /> New Activations (+18%)
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-3 h-3 rounded-sm bg-slate-400" /> Churn Target (&lt; 2%)
-                  </span>
+              {/* Course Enrollments & Completions Graph */}
+              <div className="lg:col-span-2 space-y-2">
+                <div className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Top Courses (Enrollments vs Completions)</div>
+                <div className="h-44 w-full flex items-end gap-3 px-2 pb-2 border-b border-[var(--border)]">
+                  {(analytics?.courseAnalytics ?? []).slice(0, 8).map((c) => {
+                    const maxVal = Math.max(...(analytics?.courseAnalytics ?? []).map((x) => x.enrollments), 1);
+                    const enrollH = Math.max(8, Math.round((c.enrollments / maxVal) * 115));
+                    const compH = Math.max(4, Math.round((c.completions / maxVal) * 115));
+                    return (
+                      <div key={c.id} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group min-w-0">
+                        <div className="text-[10px] font-mono font-bold text-[var(--muted)] opacity-0 group-hover:opacity-100 transition-opacity truncate">
+                          {c.enrollments}e / {c.completions}c
+                        </div>
+                        <div className="w-full max-w-[42px] flex items-end gap-1 justify-center">
+                          <div className="w-4 rounded-t bg-[var(--accent)] transition-all" style={{ height: `${enrollH}px` }} title={`${c.enrollments} enrollments`} />
+                          <div className="w-4 rounded-t bg-emerald-500 transition-all" style={{ height: `${compH}px` }} title={`${c.completions} completions`} />
+                        </div>
+                        <span className="text-[10px] font-medium text-[var(--muted)] truncate w-full text-center" title={c.title}>
+                          {c.title.split(" ").slice(0, 2).join(" ")}
+                        </span>
+                      </div>
+                    );
+                  })}
+                  {(!analytics || analytics.courseAnalytics.length === 0) && (
+                    <div className="w-full h-full flex items-center justify-center text-xs text-[var(--muted)]">
+                      No course enrollment records yet.
+                    </div>
+                  )}
                 </div>
-                <span className="font-semibold text-[var(--foreground)]">Annual Run Rate: $1.78M USD</span>
+                <div className="flex items-center gap-4 text-xs text-[var(--muted)] pt-1">
+                  <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-xs bg-[var(--accent)]" /> Enrollments</span>
+                  <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-xs bg-emerald-500" /> Lesson Completions</span>
+                </div>
               </div>
             </div>
           </div>

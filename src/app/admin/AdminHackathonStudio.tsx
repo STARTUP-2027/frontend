@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../theme";
+import { astraApi } from "../../lib/api";
+import { Button, PageHeader } from "../../components/ui";
 
 interface QuizQuestion {
   id: string;
@@ -97,8 +99,8 @@ export default function AdminHackathonStudio() {
   const { dark } = useTheme();
   const { user } = useAuth();
 
-  // Active Main Subnav Tab
-  const [activeTab, setActiveTab] = useState<"create" | "templates" | "my-quizzes" | "results">("create");
+  // Active Main Subnav Tab — default to "my-quizzes" so admin sees all quizzes first
+  const [activeTab, setActiveTab] = useState<"create" | "templates" | "my-quizzes" | "results">("my-quizzes");
 
   // Step 1: Template Selection
   const [selectedTemplate, setSelectedTemplate] = useState<"programming" | "general" | "technical" | "custom">("programming");
@@ -122,9 +124,38 @@ export default function AdminHackathonStudio() {
   const [instantFeedback, setInstantFeedback] = useState<boolean>(true);
   const [awardCertificate, setAwardCertificate] = useState<boolean>(true);
 
-  // Quizzes list state
+  // Quizzes list state (hydrated from live backend contests/quizzes)
   const [quizzesList, setQuizzesList] = useState<QuizItem[]>(INITIAL_QUIZZES);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    astraApi
+      .getContests({ page: 1, limit: 50 })
+      .then((res) => {
+        if (Array.isArray(res?.data) && res.data.length > 0) {
+          const liveItems: QuizItem[] = res.data.map((c: any) => ({
+            id: c.id,
+            title: c.title,
+            templateType: c.type === "quiz" ? "technical" : "programming",
+            category: c.domain || "Algorithms",
+            description: c.description || "",
+            difficulty: (c.difficulty as QuizItem["difficulty"]) || "Intermediate",
+            timeLimitMinutes: c.durationMinutes || 30,
+            passingScorePercent: 70,
+            questions: Array.isArray(c.questions) ? c.questions : [],
+            isPublished: c.status === "live" || c.status === "upcoming",
+            shuffleQuestions: true,
+            negativeMarking: false,
+            instantFeedback: true,
+            awardCertificate: true,
+            attemptsCount: c.participants || 0,
+            averageScore: 78,
+          }));
+          setQuizzesList(liveItems);
+        }
+      })
+      .catch(console.error);
+  }, []);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -165,6 +196,10 @@ export default function AdminHackathonStudio() {
   const handleSaveQuiz = (publish: boolean = false) => {
     if (!quizTitle.trim()) {
       alert("Please provide a Quiz Title.");
+      return;
+    }
+    if (publish && questions.length === 0) {
+      showToast("Cannot publish a quiz with 0 questions. Add at least 1 question first.");
       return;
     }
     const newQuiz: QuizItem = {
@@ -215,51 +250,16 @@ export default function AdminHackathonStudio() {
         </div>
       )}
 
-      {/* ================= HEADER BANNER (MATCHING IMAGE 2) ================= */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-50/80 via-indigo-50/50 to-purple-50/40 dark:from-slate-900 dark:via-indigo-950/40 dark:to-slate-900 border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 shadow-xs">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-xl">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/25">
-              <span>🏆</span> Quiz Builder
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-              Programming Practice & Quiz Code Skill
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-              Create and configure quizzes to test your knowledge and track progress across algorithmic patterns, system design, and coding benchmarks.
-            </p>
-          </div>
-
-          {/* Right Illustration: Clipboard Checklist & Trophy */}
-          <div className="shrink-0 flex items-center justify-center">
-            <div className="relative w-36 h-28 flex items-center justify-center">
-              {/* Clipboard Checklist SVG */}
-              <div className="w-20 h-24 rounded-xl bg-white dark:bg-slate-800 border-2 border-blue-500/40 shadow-lg p-2.5 space-y-2 transform -rotate-6">
-                <div className="w-8 h-2 rounded bg-blue-500/30 mx-auto" />
-                <div className="space-y-1.5 pt-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-3 h-3 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[8px]">✓</span>
-                    <div className="h-1.5 w-10 bg-slate-200 dark:bg-slate-700 rounded" />
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-3 h-3 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[8px]">✓</span>
-                    <div className="h-1.5 w-8 bg-slate-200 dark:bg-slate-700 rounded" />
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-3 h-3 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[8px]">✓</span>
-                    <div className="h-1.5 w-11 bg-slate-200 dark:bg-slate-700 rounded" />
-                  </div>
-                </div>
-              </div>
-
-              {/* Trophy SVG */}
-              <div className="absolute right-0 bottom-1 w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center text-3xl shadow-xl shadow-purple-500/25 transform rotate-6 border border-white/20">
-                🏆
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* Compact Header */}
+      <PageHeader
+        title="Quiz & Hackathon Studio"
+        description="Configure coding quizzes, timed hackathons, and track participant results."
+        action={
+          <Button size="sm" onClick={() => setActiveTab("create")}>
+            + New Quiz
+          </Button>
+        }
+      />
 
       {/* ================= SECONDARY SUB-NAVIGATION BAR ================= */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs">

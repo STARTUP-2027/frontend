@@ -2,7 +2,7 @@
 
 import NextLink from "next/link";
 import { useRouter, useSearchParams as useNextSearchParams, useParams as useNextParams, usePathname } from "next/navigation";
-import React, { ComponentProps } from "react";
+import React, { ComponentProps, useCallback } from "react";
 
 export function RouterProvider({ children }: any) {
   return <>{children}</>;
@@ -39,12 +39,16 @@ export function useSearchParams() {
   const router = useRouter();
   const pathname = usePathname();
 
-  const setSearchParams = (updater: any) => {
-    const current = new URLSearchParams(searchParams ? Array.from(searchParams.entries()) : []);
-    const next = typeof updater === "function" ? updater(current) : updater;
-    const query = new URLSearchParams(next).toString();
-    router.push(`${pathname}${query ? `?${query}` : ""}`);
-  };
+  const setSearchParams = useCallback(
+    (updater: any) => {
+      const current = new URLSearchParams(searchParams ? Array.from(searchParams.entries()) : []);
+      const next = typeof updater === "function" ? updater(current) : updater;
+      const query = new URLSearchParams(next).toString();
+      if (query === current.toString()) return;
+      router.replace(`${pathname}${query ? `?${query}` : ""}`);
+    },
+    [searchParams, router, pathname]
+  );
 
   // Safe fallback if searchParams is null during static export
   const safeSearchParams = searchParams || new URLSearchParams();

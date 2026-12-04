@@ -793,9 +793,9 @@ export default function AstraPlatformWidget() {
                 }
               : {
                   position: "fixed",
-                  right: "24px",
-                  bottom: "24px",
-                  zIndex: 60,
+                  right: "16px",
+                  bottom: "16px",
+                  zIndex: 55,
                 }
           }
           className="select-none print:hidden touch-none"
@@ -810,7 +810,7 @@ export default function AstraPlatformWidget() {
               handleIconPointerDown(touch.clientX, touch.clientY, e.currentTarget);
             }}
             title="Astra AI Guide"
-            className="group relative w-14 h-14 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-xl shadow-blue-600/35 hover:scale-105 active:scale-95 transition-all flex items-center justify-center cursor-grab active:cursor-grabbing border-2 border-white/40"
+            className="group relative w-12 h-12 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-md dark:shadow-none hover:scale-105 active:scale-95 transition-all flex items-center justify-center cursor-grab active:cursor-grabbing border border-white/25 opacity-95 hover:opacity-100"
           >
             {/* Live Green Online Dot */}
             <span className="absolute 0.5 top-0.5 right-0.5 flex h-3.5 w-3.5">

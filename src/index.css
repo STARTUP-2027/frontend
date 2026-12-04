@@ -5,6 +5,19 @@
 @theme {
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-bg: var(--bg);
+  --color-sidebar: var(--sidebar);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
 }
 
 /* ==========================================================================
@@ -49,20 +62,31 @@ body::-webkit-scrollbar {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  color: #0f172a;
-  background: #f6f5fb;
+  color: #0F172A;
+  background: #F7F8FC;
   font-synthesis: none;
-  --bg: #f6f5fb;
-  --surface: #ffffff;
-  --surface-soft: #f1effa;
-  --text: #0f172a;
-  --muted: #64748b;
-  --accent: #2563eb;
-  --accent-bright: #1d4ed8;
-  --accent-soft: #eff6ff;
-  --border: #e6e2f2;
-  --border-soft: #edeaf7;
-  --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  --bg: #F7F8FC;
+  --background: #F7F8FC;
+  --sidebar: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-soft: #F1F4FA;
+  --elevated: #F1F4FA;
+  --text: #0F172A;
+  --foreground: #0F172A;
+  --muted: #64748B;
+  --primary: #6366F1;
+  --primary-hover: #7C83FF;
+  --accent: #6366F1;
+  --accent-cyan: #0891B2;
+  --accent-bright: #4F46E5;
+  --accent-soft: rgba(99, 102, 241, 0.12);
+  --success: #059669;
+  --warning: #D97706;
+  --danger: #DC2626;
+  --border: #E5E7F0;
+  --border-soft: #ECEEF5;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
   --nav-bg: rgba(255, 255, 255, 0.92);
 }
 
@@ -70,18 +94,30 @@ body::-webkit-scrollbar {
 .dark,
 .app.dark {
   color-scheme: dark;
-  --bg: #0d1117;
-  --surface: #161b22;
-  --surface-soft: #21262d;
-  --text: #e6edf3;
-  --muted: #8b949e;
-  --accent: #3b82f6;
-  --accent-bright: #58a6ff;
-  --accent-soft: rgba(56, 139, 253, 0.15);
-  --border: #30363d;
-  --border-soft: rgba(240, 246, 252, 0.1);
-  --shadow: 0 16px 40px rgba(1, 4, 9, 0.65);
-  --nav-bg: rgba(13, 17, 23, 0.86);
+  --bg: #0B1020;
+  --background: #0B1020;
+  --sidebar: #080D1A;
+  --surface: #121A2E;
+  --surface-soft: #1A2440;
+  --elevated: #1A2440;
+  --text: #E6EAF5;
+  --foreground: #E6EAF5;
+  --muted: #9AA6C4;
+  --primary: #6366F1;
+  --primary-hover: #7C83FF;
+  --accent: #6366F1;
+  --accent-cyan: #22D3EE;
+  --accent-purple: #7C83FF;
+  --accent-bright: #7C83FF;
+  --accent-soft: rgba(99, 102, 241, 0.15);
+  --success: #34D399;
+  --warning: #FBBF24;
+  --danger: #F87171;
+  --border: #26314F;
+  --border-soft: #1E2843;
+  --shadow: none;
+  --card-shadow: none;
+  --nav-bg: rgba(11, 16, 32, 0.92);
 }
 
 /* ==========================================================================
@@ -116,38 +152,44 @@ body::-webkit-scrollbar {
 .dark section.rounded-2xl,
 .dark section.rounded-3xl {
   position: relative;
-  border-color: rgba(48, 54, 61, 0.95);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 45%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 8px 28px rgba(1, 4, 9, 0.5);
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+  border-color: var(--border);
+  box-shadow: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .dark .github-glow-card:hover,
 .dark article.rounded-2xl:hover {
-  border-color: rgba(88, 166, 255, 0.45);
-  box-shadow:
-    inset 0 1px 0 rgba(88, 166, 255, 0.22),
-    0 0 24px -4px rgba(59, 130, 246, 0.28),
-    0 0 42px -12px rgba(168, 85, 247, 0.22),
-    0 14px 34px rgba(1, 4, 9, 0.65);
+  border-color: #36456B;
+  box-shadow: none;
 }
 
 .dark .price-card,
 .dark .auth-card,
 .dark .bento-card {
-  background: #161b22;
-  border-color: #30363d;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 30px rgba(1, 4, 9, 0.55);
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: none;
 }
 
 .dark .price-card:hover,
 .dark .bento-card:hover {
-  border-color: rgba(88, 166, 255, 0.5);
-  box-shadow:
-    inset 0 1px 0 rgba(88, 166, 255, 0.25),
-    0 0 28px -4px rgba(56, 139, 253, 0.3);
+  border-color: var(--primary);
+  box-shadow: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.astra-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--card-shadow);
+}
+
+.dark .astra-card {
+  box-shadow: none;
 }
 
 * {
@@ -403,6 +445,24 @@ textarea {
 
 .nav-cta-pill:hover .nav-cta-arrow {
   transform: translateX(3px);
+}
+
+/* Logged-in Left Collapsible Sidebar Layout */
+@media (min-width: 1024px) {
+  body.astra-sidebar-open .subpage,
+  body.astra-sidebar-open .admin-shell {
+    padding-left: 260px;
+    transition: padding-left 0.2s ease;
+  }
+  body.astra-sidebar-open.astra-sidebar-collapsed .subpage,
+  body.astra-sidebar-open.astra-sidebar-collapsed .admin-shell {
+    padding-left: 76px;
+  }
+  body.astra-sidebar-open main.pt-24,
+  body.astra-sidebar-open main.pt-28,
+  body.astra-sidebar-open main.pt-32 {
+    padding-top: 2rem !important;
+  }
 }
 
 .logo {

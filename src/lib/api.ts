@@ -57,7 +57,7 @@ export const astraApi = {
   checkHealth: () => fetchFromApi<{ status: string; database: string }>("/health"),
 
   // Auth & Profile
-  register: (payload: { email: string; password: string; name: string }) =>
+  register: (payload: { email: string; password: string; name: string; accountType?: "student" | "team" }) =>
     fetchFromApi<{ success: boolean; accessToken: string; user: any }>("/auth/register", {
       method: "POST",
       body: JSON.stringify(payload),
@@ -67,6 +67,18 @@ export const astraApi = {
     fetchFromApi<{ success: boolean; accessToken: string; user: any }>("/auth/login", {
       method: "POST",
       body: JSON.stringify({ email: credentials.email, password: credentials.pass }),
+    }),
+
+  forgotPassword: (email: string) =>
+    fetchFromApi<{ success: boolean; message: string; devResetToken?: string }>("/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+
+  resetPassword: (token: string, password: string) =>
+    fetchFromApi<{ success: boolean; message: string }>("/auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify({ token, password }),
     }),
 
   logout: () =>
@@ -137,9 +149,16 @@ export const astraApi = {
         streak: number;
         status: string;
         createdAt: string;
+        assignedCourseIds?: string[];
       }>;
       ownerEnrolledCourseIds: string[];
     }>("/enterprise/team"),
+
+  assignEnterpriseCourses: (payload: { memberId: string; courseIds: string[] }) =>
+    fetchFromApi<{ success: boolean; assignedCourseIds: string[]; message: string }>("/enterprise/assign-courses", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 
   addEnterpriseMember: (payload: { name: string; email: string; password: string }) =>
     fetchFromApi<{ success: boolean; member: any; message?: string }>("/enterprise/team", {
@@ -257,6 +276,32 @@ export const astraApi = {
       }
     ),
 
+  runDsaCode: (payload: {
+    problemId: string;
+    language: "javascript" | "python" | "java" | "cpp";
+    code: string;
+    mode: "run" | "submit";
+    testCases: Array<{ id: string; input: any; expected: any; displayInput: string; displayExpected: string }>;
+  }) =>
+    fetchFromApi<{
+      success: boolean;
+      results: Array<{
+        id: string;
+        passed: boolean;
+        displayInput: string;
+        displayExpected: string;
+        actualOutput: string;
+        error?: string;
+      }>;
+      allPassed: boolean;
+      compileError?: string;
+      autoSolved?: boolean;
+      xp?: number;
+    }>("/dsa-sheets/run", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
   toggleDsaBookmark: (problemId: string, isBookmarked: boolean) =>
     fetchFromApi<{ success: boolean }>("/dsa-sheets/bookmark", {
       method: "POST",
@@ -361,10 +406,16 @@ export const astraApi = {
   toggleFavoriteTemplate: (id: string) =>
     fetchFromApi<{ success: boolean; isFavorite: boolean }>(`/admin/templates/${id}/favorite`, { method: "POST" }),
 
-  getStudents: (page = 1, limit = 20) =>
+  getStudents: (page = 1, limit = 50) =>
     fetchFromApi<{ success: boolean; total: number; totalPages: number; data: any[] }>(
       `/admin/students?page=${page}&limit=${limit}`
     ),
+
+  getAdminAnalytics: () =>
+    fetchFromApi<{ success: boolean; data: any }>("/admin/analytics"),
+
+  getEnterpriseAnalytics: () =>
+    fetchFromApi<{ success: boolean; data: any }>("/enterprise/analytics"),
 
   updateStudent: (id: string, updates: { subscriptionTier?: string; status?: string; roleId?: string }) =>
     fetchFromApi<{ success: boolean; data: any }>(`/admin/students/${id}`, {
@@ -394,6 +445,116 @@ export const astraApi = {
   submitWidgetLead: (payload: { name: string; email: string; sourcePage?: string }) =>
     fetchFromApi<{ success: boolean }>("/widget/lead", {
       method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  // Core LMS Endpoints
+  getLmsProgress: (courseId: string) =>
+    fetchFromApi<{ success: boolean; data: any }>(`/lms/progress/${courseId}`),
+
+  resumeLmsLesson: (courseId: string, lessonId: string) =>
+    fetchFromApi<{ success: boolean }>(`/lms/progress/${courseId}/resume`, {
+      method: "POST",
+      body: JSON.stringify({ lessonId }),
+    }),
+
+  completeLmsLesson: (courseId: string, lessonId: string) =>
+    fetchFromApi<{ success: boolean; data: any }>(`/lms/progress/${courseId}/complete`, {
+      method: "POST",
+      body: JSON.stringify({ lessonId }),
+    }),
+
+  getLearningPaths: () =>
+    fetchFromApi<{ success: boolean; data: any[] }>("/lms/learning-paths"),
+
+  getLmsQuizzes: () =>
+    fetchFromApi<{ success: boolean; data: any[] }>("/lms/quizzes"),
+
+  createLmsQuiz: (payload: any) =>
+    fetchFromApi<{ success: boolean; data: any }>("/lms/quizzes", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  addLmsQuizQuestion: (quizId: string, payload: any) =>
+    fetchFromApi<{ success: boolean; data: any }>(`/lms/quizzes/${quizId}/questions`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  publishLmsQuiz: (quizId: string, publish = true) =>
+    fetchFromApi<{ success: boolean; data: any }>(`/lms/quizzes/${quizId}/publish`, {
+      method: "PATCH",
+      body: JSON.stringify({ publish }),
+    }),
+
+  getLmsQuiz: (quizId: string) =>
+    fetchFromApi<{ success: boolean; data: any }>(`/lms/quizzes/${quizId}`),
+
+  submitLmsQuiz: (quizId: string, answers: Record<string, any>) =>
+    fetchFromApi<{ success: boolean; data: any }>(`/lms/quizzes/${quizId}/submit`, {
+      method: "POST",
+      body: JSON.stringify({ answers }),
+    }),
+
+  reorderLmsCourse: (courseId: string, modules: Array<{ id: string; lessonIds: string[] }>) =>
+    fetchFromApi<{ success: boolean }>(`/lms/courses/${courseId}/reorder`, {
+      method: "PUT",
+      body: JSON.stringify({ modules }),
+    }),
+
+  setLmsCourseStatus: (courseId: string, isPublished: boolean) =>
+    fetchFromApi<{ success: boolean; data: any }>(`/lms/courses/${courseId}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ isPublished }),
+    }),
+
+  importEnterpriseCsv: (rows: Array<{ name: string; email: string; password?: string }>) =>
+    fetchFromApi<{ success: boolean; createdCount: number; skipped: any[] }>("/enterprise/team/import-csv", {
+      method: "POST",
+      body: JSON.stringify({ rows }),
+    }),
+
+  // Verifiable Badges & Open Badges 3.0
+  getBadgesCatalog: () =>
+    fetchFromApi<{ success: boolean; data: any[]; publicBadgesEnabled: boolean }>("/badges"),
+
+  createBadge: (payload: any) =>
+    fetchFromApi<{ success: boolean; data: any }>("/badges", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  awardBadge: (payload: { badgeId: string; userId: string; evidenceUrl?: string }) =>
+    fetchFromApi<{ success: boolean; data: any }>("/badges/award", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  getAdminCredentials: () =>
+    fetchFromApi<{ success: boolean; data: any[] }>("/admin/credentials"),
+
+  setCredentialStatus: (credentialId: string, status: "active" | "revoked") =>
+    fetchFromApi<{ success: boolean; data: any }>(`/credentials/${credentialId}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    }),
+
+  setPublicBadgesEnabled: (enabled: boolean) =>
+    fetchFromApi<{ success: boolean; publicBadgesEnabled: boolean }>("/user/public-badges", {
+      method: "PATCH",
+      body: JSON.stringify({ enabled }),
+    }),
+
+  getCredentialPublic: (credentialId: string) =>
+    fetchFromApi<{ success: boolean; data: any }>(`/credentials/${credentialId}`),
+
+  updateSubscriptionPlan: (
+    id: string,
+    payload: { monthlyPrice?: number; annualMonthlyPrice?: number; limits?: Record<string, any> }
+  ) =>
+    fetchFromApi<{ success: boolean; data: any }>(`/admin/subscription-plans/${id}`, {
+      method: "PATCH",
       body: JSON.stringify(payload),
     }),
 };

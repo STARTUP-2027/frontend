@@ -3,16 +3,21 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-"scripts": {
-  "dev": "next dev --port 3001",
-  "build": "next build",
-  "start": "next start --port 3001",
-  "format": "oxfmt"
-},
+  "scripts": {
+    "dev": "next dev --port 3001",
+    "build": "next build",
+    "start": "next start --port 3001",
+    "format": "oxfmt"
+  },
   "dependencies": {
+    "@types/qrcode": "^1.5.6",
+    "lucide-react": "^1.87.0",
     "next": "^15.1.7",
+    "next-themes": "^0.4.6",
+    "qrcode": "^1.5.4",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "recharts": "^3.11.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.0.0",
