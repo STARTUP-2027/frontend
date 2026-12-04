@@ -223,12 +223,12 @@ export default function AdminStudentManagement() {
               country: "Global",
               countryCode: "US",
               joinedDate: u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "2026",
-              lastActive: "Online",
+              lastActive: u.lastActiveAt ? new Date(u.lastActiveAt).toLocaleDateString() : "Active",
               xp: u.xp || 0,
               streakDays: u.streak || 0,
-              enrolledCourseIds: [],
+              enrolledCourseIds: Array.isArray(u.enrolledCourseIds) ? u.enrolledCourseIds : [],
               courseProgress: {},
-              certificatesCount: 0,
+              certificatesCount: Number(u.certificatesCount || 0),
             }))
           );
         }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect, Suspense, type ReactNode } from "react";
+import LoggedInSidebar from "./components/LoggedInSidebar";
 import { Link, useNavigate } from "react-router";
 import { usePathname } from "next/navigation";
 import { useTheme } from "./app/theme";
@@ -9,6 +10,7 @@ import { useCourses, type Course } from "./app/context/CourseContext";
 import { astraApi } from "./lib/api";
 import StudentDashboardPage from "./app/dashboard/StudentDashboardPage";
 import AdminCreatorHub from "./app/admin/AdminCreatorHub";
+import HomePageView from "./app/HomePageView";
 import HeroInteractiveGraph from "./app/components/HeroInteractiveGraph";
 import AlumniMarquee from "./app/components/AlumniMarquee";
 import CourseCard from "./app/courses/CourseCard";
@@ -333,6 +335,14 @@ export function SiteNav() {
   const isActivePath = (path: string) =>
     pathname === path || (path !== "/" && pathname.startsWith(path));
 
+  if (effectiveIsLoggedIn) {
+    return (
+      <Suspense fallback={null}>
+        <LoggedInSidebar />
+      </Suspense>
+    );
+  }
+
   return (
     <header className="nav-wrap">
       <nav className="nav">
@@ -400,21 +410,17 @@ export function SiteNav() {
                 </button>
                 <div className="mega-menu solutions-menu">
                   <div className="mega-main">
-                    <span className="mega-label">Hands-on Practice</span>
-                    <Link to="/dsa-sheet"><i><Icon name="layers" size={16} /></i><span><b>DSA Problem Sheets</b><small>Pattern-wise, Last Minute 100 & SBC Sheet</small></span></Link>
-                    <Link to="/contests"><i><Icon name="bolt" size={16} /></i><span><b>Contest Arena & Daily Quizzes</b><small>Timed challenges & 1v1 Battle Mode</small></span></Link>
-                    <Link to="/verify"><i><Icon name="check" size={16} /></i><span><b>Credential Verification</b><small>Public verified certificates & LinkedIn badge</small></span></Link>
-                    <Link to="/courses"><i><Icon name="chart" size={16} /></i><span><b>Full Catalog</b><small>All interactive courses</small></span></Link>
-                    <Link to="/notes" className="mega-main-footer">
-                      <span>Open Saved Notes &amp; Flashcards</span>
-                      <Icon name="arrow" size={14} />
-                    </Link>
+                    <span className="mega-label">Developer &amp; Study Hubs</span>
+                    <Link to="/playground"><i><Icon name="code" size={16} /></i><span><b>Coding Playground</b><small>Interactive multi-preset browser code sandbox</small></span></Link>
+                    <Link to="/learning-paths"><i><Icon name="layers" size={16} /></i><span><b>Career Learning Paths</b><small>Guided roadmaps for Backend, AI &amp; Systems</small></span></Link>
+                    <Link to="/verify"><i><Icon name="check" size={16} /></i><span><b>Credential Verification</b><small>Public verified certificates &amp; LinkedIn badges</small></span></Link>
+                    <Link to="/notes"><i><Icon name="file" size={16} /></i><span><b>Notes &amp; Flashcards</b><small>Saved code snippets &amp; study decks</small></span></Link>
                   </div>
                   <div className="mega-links">
-                    <span className="mega-label">Highlights</span>
-                    <Link to="/dsa-sheet">Pattern-Wise DSA Sheet <Icon name="arrow" size={14} /></Link>
-                    <Link to="/contests">Weekly Speed Hackathon <Icon name="arrow" size={14} /></Link>
-                    <Link to="/pricing">All-Access Pass <Icon name="arrow" size={14} /></Link>
+                    <span className="mega-label">Explore</span>
+                    <Link to="/playground">Try Live Playground <Icon name="arrow" size={14} /></Link>
+                    <Link to="/learning-paths">View Career Roadmaps <Icon name="arrow" size={14} /></Link>
+                    <Link to="/verify">Verify a Credential <Icon name="arrow" size={14} /></Link>
                   </div>
                 </div>
               </div>
@@ -429,10 +435,49 @@ export function SiteNav() {
                 <Icon name="code" size={15} />
                 <span>DSA Sheet</span>
               </Link>
-              <Link to="/contests" className={`nav-pill-link ${isActivePath("/contests") ? "nav-link-active" : ""}`}>
-                <Icon name="bolt" size={15} />
-                <span>Arena</span>
-              </Link>
+              <div className="nav-item">
+                <button
+                  type="button"
+                  className={`nav-trigger ${
+                    isActivePath("/quizzes") || isActivePath("/hackathons") || isActivePath("/battle") || isActivePath("/contests")
+                      ? "nav-link-active"
+                      : ""
+                  }`}
+                >
+                  <Icon name="bolt" size={15} />
+                  <span>Arena</span>
+                  <span className="nav-chevron inline-flex">
+                    <Icon name="chevron" size={13} />
+                  </span>
+                </button>
+                <div className="mega-menu solutions-menu">
+                  <div className="mega-main">
+                    <span className="mega-label">Compete &amp; Practice</span>
+                    <Link to="/quizzes">
+                      <i><Icon name="check" size={16} /></i>
+                      <span><b>Quizzes &amp; Benchmarks</b><small>Daily architectural &amp; coding quizzes</small></span>
+                    </Link>
+                    <Link to="/hackathons">
+                      <i><Icon name="award" size={16} /></i>
+                      <span><b>Speed Hackathons</b><small>Timed coding sprints &amp; scoreboard</small></span>
+                    </Link>
+                    <Link to="/battle">
+                      <i><Icon name="bolt" size={16} /></i>
+                      <span><b>1v1 Battle Arena</b><small>Real-time 1v1 AI &amp; peer code duels</small></span>
+                    </Link>
+                    <Link to="/playground">
+                      <i><Icon name="code" size={16} /></i>
+                      <span><b>Coding Playground</b><small>Interactive browser code sandbox</small></span>
+                    </Link>
+                  </div>
+                  <div className="mega-links">
+                    <span className="mega-label">Quick Jump</span>
+                    <Link to="/quizzes">Daily Quizzes <Icon name="arrow" size={14} /></Link>
+                    <Link to="/hackathons">Active Hackathons <Icon name="arrow" size={14} /></Link>
+                    <Link to="/battle">Start 1v1 Duel <Icon name="arrow" size={14} /></Link>
+                  </div>
+                </div>
+              </div>
               <Link to="/pricing" className={`nav-pill-link ${isActivePath("/pricing") ? "nav-link-active" : ""}`}>
                 <Icon name="sparkles" size={15} />
                 <span>Pricing</span>
@@ -448,10 +493,49 @@ export function SiteNav() {
                 <Icon name="code" size={15} />
                 <span>DSA Sheet</span>
               </Link>
-              <Link to="/contests" className={`nav-pill-link ${isActivePath("/contests") ? "nav-link-active" : ""}`}>
-                <Icon name="bolt" size={15} />
-                <span>Arena</span>
-              </Link>
+              <div className="nav-item">
+                <button
+                  type="button"
+                  className={`nav-trigger ${
+                    isActivePath("/quizzes") || isActivePath("/hackathons") || isActivePath("/battle") || isActivePath("/contests")
+                      ? "nav-link-active"
+                      : ""
+                  }`}
+                >
+                  <Icon name="bolt" size={15} />
+                  <span>Arena</span>
+                  <span className="nav-chevron inline-flex">
+                    <Icon name="chevron" size={13} />
+                  </span>
+                </button>
+                <div className="mega-menu solutions-menu">
+                  <div className="mega-main">
+                    <span className="mega-label">Compete &amp; Practice</span>
+                    <Link to="/quizzes">
+                      <i><Icon name="check" size={16} /></i>
+                      <span><b>Quizzes &amp; Benchmarks</b><small>Daily architectural &amp; coding quizzes</small></span>
+                    </Link>
+                    <Link to="/hackathons">
+                      <i><Icon name="award" size={16} /></i>
+                      <span><b>Speed Hackathons</b><small>Timed coding sprints &amp; scoreboard</small></span>
+                    </Link>
+                    <Link to="/battle">
+                      <i><Icon name="bolt" size={16} /></i>
+                      <span><b>1v1 Battle Arena</b><small>Real-time 1v1 AI &amp; peer code duels</small></span>
+                    </Link>
+                    <Link to="/playground">
+                      <i><Icon name="code" size={16} /></i>
+                      <span><b>Coding Playground</b><small>Interactive browser code sandbox</small></span>
+                    </Link>
+                  </div>
+                  <div className="mega-links">
+                    <span className="mega-label">Quick Jump</span>
+                    <Link to="/quizzes">Daily Quizzes <Icon name="arrow" size={14} /></Link>
+                    <Link to="/hackathons">Active Hackathons <Icon name="arrow" size={14} /></Link>
+                    <Link to="/battle">Start 1v1 Duel <Icon name="arrow" size={14} /></Link>
+                  </div>
+                </div>
+              </div>
               <Link to="/courses" className={`nav-pill-link ${isActivePath("/courses") ? "nav-link-active" : ""}`}>
                 <Icon name="file" size={15} />
                 <span>Catalog</span>
@@ -471,10 +555,49 @@ export function SiteNav() {
                 <Icon name="code" size={15} />
                 <span>DSA Sheet</span>
               </Link>
-              <Link to="/contests" className={`nav-pill-link ${isActivePath("/contests") ? "nav-link-active" : ""}`}>
-                <Icon name="bolt" size={15} />
-                <span>Arena</span>
-              </Link>
+              <div className="nav-item">
+                <button
+                  type="button"
+                  className={`nav-trigger ${
+                    isActivePath("/quizzes") || isActivePath("/hackathons") || isActivePath("/battle") || isActivePath("/contests")
+                      ? "nav-link-active"
+                      : ""
+                  }`}
+                >
+                  <Icon name="bolt" size={15} />
+                  <span>Arena</span>
+                  <span className="nav-chevron inline-flex">
+                    <Icon name="chevron" size={13} />
+                  </span>
+                </button>
+                <div className="mega-menu solutions-menu">
+                  <div className="mega-main">
+                    <span className="mega-label">Compete &amp; Practice</span>
+                    <Link to="/quizzes">
+                      <i><Icon name="check" size={16} /></i>
+                      <span><b>Quizzes &amp; Benchmarks</b><small>Daily architectural &amp; coding quizzes</small></span>
+                    </Link>
+                    <Link to="/hackathons">
+                      <i><Icon name="award" size={16} /></i>
+                      <span><b>Speed Hackathons</b><small>Timed coding sprints &amp; scoreboard</small></span>
+                    </Link>
+                    <Link to="/battle">
+                      <i><Icon name="bolt" size={16} /></i>
+                      <span><b>1v1 Battle Arena</b><small>Real-time 1v1 AI &amp; peer code duels</small></span>
+                    </Link>
+                    <Link to="/playground">
+                      <i><Icon name="code" size={16} /></i>
+                      <span><b>Coding Playground</b><small>Interactive browser code sandbox</small></span>
+                    </Link>
+                  </div>
+                  <div className="mega-links">
+                    <span className="mega-label">Quick Jump</span>
+                    <Link to="/quizzes">Daily Quizzes <Icon name="arrow" size={14} /></Link>
+                    <Link to="/hackathons">Active Hackathons <Icon name="arrow" size={14} /></Link>
+                    <Link to="/battle">Start 1v1 Duel <Icon name="arrow" size={14} /></Link>
+                  </div>
+                </div>
+              </div>
               <Link to="/notes" className={`nav-pill-link ${isActivePath("/notes") ? "nav-link-active" : ""}`}>
                 <Icon name="file" size={15} />
                 <span>Notes</span>
@@ -622,208 +745,57 @@ export function SiteNav() {
 }
 
 export function SiteFooter() {
-  const [subscribed, setSubscribed] = useState(false);
-  const [email, setEmail] = useState("");
+  const { isLoggedIn } = useAuth();
+  const [mounted, setMounted] = useState(false);
 
-  const handleSubscribe = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (email.trim()) {
-      try {
-        await astraApi.subscribeNewsletter(email.trim());
-      } catch {
-        // ignore if duplicate/invalid
-      }
-      setSubscribed(true);
-      setTimeout(() => setSubscribed(false), 4000);
-      setEmail("");
-    }
-  };
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (mounted && isLoggedIn) return null;
 
   return (
-    <footer className="mt-6 border-t border-[var(--border-soft)] bg-gradient-to-b from-[var(--surface)] to-[var(--bg)] text-[var(--text)] transition-colors relative overflow-hidden">
-      {/* Subtle Glow backdrop effect */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-24 bg-gradient-to-b from-blue-500/5 to-transparent blur-3xl pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-10 space-y-8 relative z-10">
-        {/* Top Tier: Live Metrics Banner & Newsletter */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 sm:p-8 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs">
-          {/* Brand & Live Platform Status */}
-          <div className="lg:col-span-6 space-y-4">
-            <Link to="/" aria-label="Astra Academy home"><Logo /></Link>
-            <p className="text-xs text-[var(--muted)] leading-relaxed max-w-md">
-              The premier interactive engineering academy for autonomous AI systems, distributed full-stack architecture, zero-trust security, and cloud infrastructure.
-            </p>
-
-            {/* Live Operational Status Indicator */}
-            <div className="flex flex-wrap items-center gap-3 pt-2 text-[11px] font-semibold text-[var(--muted)]">
-              <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 inline-block animate-pulse" />
-                All Systems Operational
-              </span>
-              <span>•</span>
-              <span className="font-mono">99.99% Cloud Uptime</span>
-              <span>•</span>
-              <span>150k+ Active Engineers</span>
-            </div>
+    <footer className="mt-8 border-t border-[var(--border)] bg-[var(--surface)] text-[var(--text)]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 text-xs">
+          <div className="space-y-2.5">
+            <h5 className="font-bold uppercase tracking-wider text-[var(--text)]">Learn</h5>
+            <ul className="space-y-1.5 text-[var(--muted)]">
+              <li><Link to="/courses" className="hover:text-[var(--text)]">Courses</Link></li>
+              <li><Link to="/learning-paths" className="hover:text-[var(--text)]">Learning Paths</Link></li>
+              <li><Link to="/dsa-sheet" className="hover:text-[var(--text)]">DSA Sheet</Link></li>
+            </ul>
           </div>
-
-          {/* Newsletter Subscribe Box */}
-          <div className="lg:col-span-6 flex flex-col justify-center space-y-3">
-            <div className="flex items-center justify-between">
-              <h4 className="text-sm font-black tracking-tight text-[var(--text)] flex items-center gap-2">
-                <span>📬</span> Stay Ahead in AI & Systems Engineering
-              </h4>
-              <span className="text-[10px] uppercase font-bold text-[var(--accent)]">Weekly Brief</span>
-            </div>
-            <p className="text-xs text-[var(--muted)]">
-              In-depth architecture breakdowns, AST deep dives, and early hackathon invites. Zero spam.
+          <div className="space-y-2.5">
+            <h5 className="font-bold uppercase tracking-wider text-[var(--text)]">Practice</h5>
+            <ul className="space-y-1.5 text-[var(--muted)]">
+              <li><Link to="/arena" className="hover:text-[var(--text)]">Arena</Link></li>
+              <li><Link to="/playground" className="hover:text-[var(--text)]">Playground</Link></li>
+              <li><Link to="/verify" className="hover:text-[var(--text)]">Verify Credential</Link></li>
+            </ul>
+          </div>
+          <div className="space-y-2.5">
+            <h5 className="font-bold uppercase tracking-wider text-[var(--text)]">Plans</h5>
+            <ul className="space-y-1.5 text-[var(--muted)]">
+              <li><Link to="/pricing" className="hover:text-[var(--text)]">Pricing</Link></li>
+              <li><Link to="/signup" className="hover:text-[var(--text)]">Create Free Account</Link></li>
+              <li><Link to="/signin" className="hover:text-[var(--text)]">Sign In</Link></li>
+            </ul>
+          </div>
+          <div className="space-y-2.5">
+            <h5 className="font-bold uppercase tracking-wider text-[var(--text)]">Astra Academy</h5>
+            <p className="text-[var(--muted)] leading-relaxed">
+              Interactive engineering courses, DSA practice, and verified credentials.
             </p>
-
-            {subscribed ? (
-              <div className="p-3 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-xs font-bold flex items-center gap-2 animate-fade-in">
-                <span>✓</span> You're on the list! Check your inbox for our latest RAG system design guide.
-              </div>
-            ) : (
-              <form onSubmit={handleSubscribe} className="flex gap-2">
-                <input
-                  type="email"
-                  placeholder="name@company.com"
-                  aria-label="Newsletter email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  className="flex-1 p-3 rounded-2xl bg-[var(--surface-soft)] border border-[var(--border)] text-xs text-[var(--text)] focus:ring-2 focus:ring-[var(--accent)]"
-                />
-                <button type="submit" className="button py-3 px-6 text-xs font-black shadow-md shrink-0">
-                  Subscribe →
-                </button>
-              </form>
-            )}
           </div>
         </div>
 
-        {/* Middle Tier: 5 Category Columns */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 text-xs">
-          {/* Column 1: Course Domains */}
-          <div className="space-y-3">
-            <h5 className="font-extrabold uppercase tracking-wider text-[var(--accent)] text-[11px]">
-              Course Domains
-            </h5>
-            <ul className="space-y-2 text-[var(--muted)]">
-              <li><Link to="/courses?category=ai" className="hover:text-[var(--text)] transition-colors">Autonomous AI & RAG</Link></li>
-              <li><Link to="/courses?category=fullstack" className="hover:text-[var(--text)] transition-colors">React 19 & Next.js</Link></li>
-              <li><Link to="/courses?category=security" className="hover:text-[var(--text)] transition-colors">Rust Systems & Security</Link></li>
-              <li><Link to="/courses?category=devops" className="hover:text-[var(--text)] transition-colors">Kubernetes & DevOps</Link></li>
-              <li><Link to="/courses" className="hover:text-[var(--text)] transition-colors font-bold text-[var(--text)]">Full Course Catalog →</Link></li>
-            </ul>
-          </div>
-
-          {/* Column 2: Interactive Hubs */}
-          <div className="space-y-3">
-            <h5 className="font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 text-[11px]">
-              Interactive Hubs
-            </h5>
-            <ul className="space-y-2 text-[var(--muted)]">
-              <li><Link to="/contests" className="hover:text-[var(--text)] transition-colors flex items-center gap-1.5"><span>⚡</span> Contest Arena</Link></li>
-              <li><Link to="/contests" className="hover:text-[var(--text)] transition-colors flex items-center gap-1.5"><span>⚔️</span> 1v1 Battle Duels</Link></li>
-              <li><Link to="/dsa-sheet" className="hover:text-[var(--text)] transition-colors flex items-center gap-1.5"><span>🧠</span> DSA Sheets (Pattern-Wise & SBC)</Link></li>
-              <li><Link to="/notes" className="hover:text-[var(--text)] transition-colors flex items-center gap-1.5"><span>📑</span> Notes & Flashcards</Link></li>
-              <li><Link to="/verify" className="hover:text-[var(--text)] transition-colors flex items-center gap-1.5"><span>🏆</span> Credential Hub</Link></li>
-            </ul>
-          </div>
-
-          {/* Column 3: Learning Tracks */}
-          <div className="space-y-3">
-            <h5 className="font-extrabold uppercase tracking-wider text-[var(--text)] text-[11px]">
-              Learning Tracks
-            </h5>
-            <ul className="space-y-2 text-[var(--muted)]">
-              <li><Link to="/courses?level=Beginner" className="hover:text-[var(--text)] transition-colors">Zero to Job-Ready</Link></li>
-              <li><Link to="/courses?level=Advanced" className="hover:text-[var(--text)] transition-colors">Staff & Principal Architect</Link></li>
-              <li><Link to="/contests" className="hover:text-[var(--text)] transition-colors">Weekly Speed Hackathons</Link></li>
-              <li><Link to="/pricing" className="hover:text-[var(--text)] transition-colors">All-Access Pass</Link></li>
-              <li><Link to="/verify" className="hover:text-[var(--text)] transition-colors">Verified Credentials</Link></li>
-            </ul>
-          </div>
-
-          {/* Column 4: Platform & Creator */}
-          <div className="space-y-3">
-            <h5 className="font-extrabold uppercase tracking-wider text-[var(--text)] text-[11px]">
-              Platform & Creator
-            </h5>
-            <ul className="space-y-2 text-[var(--muted)]">
-              <li><Link to="/admin" className="hover:text-[var(--text)] transition-colors">Course Creator Studio</Link></li>
-              <li><Link to="/dashboard" className="hover:text-[var(--text)] transition-colors">Student Dashboard</Link></li>
-              <li><Link to="/signin" className="hover:text-[var(--text)] transition-colors">Sign In (Demo Accounts)</Link></li>
-              <li><Link to="/signup" className="hover:text-[var(--text)] transition-colors">Create Free Account</Link></li>
-              <li><Link to="/pricing" className="hover:text-[var(--text)] transition-colors">Enterprise Pricing</Link></li>
-            </ul>
-          </div>
-
-          {/* Column 5: Trust & Compliance */}
-          <div className="space-y-3">
-            <h5 className="font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 text-[11px]">
-              Trust & Enterprise
-            </h5>
-            <div className="space-y-2 text-[10px] text-[var(--muted)]">
-              <span className="block px-2.5 py-1 rounded-md bg-[var(--surface-soft)] font-mono text-[var(--text)]">
-                🛡️ SOC-2 Type II Certified
-              </span>
-              <span className="block px-2.5 py-1 rounded-md bg-[var(--surface-soft)] font-mono text-[var(--text)]">
-                🔒 ISO 27001 Compliant
-              </span>
-              <span className="block px-2.5 py-1 rounded-md bg-[var(--surface-soft)] font-mono text-[var(--text)]">
-                ⚡ React 19 & LangGraph
-              </span>
-              <p className="text-[10px] pt-1">Enterprise SSO & Corporate Billing ready.</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Tier: Copyright, Socials, Theme Switcher */}
-        <div className="pt-8 border-t border-[var(--border-soft)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--muted)]">
-          <div>
-            <span>© 2026 Astra Academy, Inc. All rights reserved. Master engineering at scale.</span>
-          </div>
-
-          {/* Social Links */}
-          <div className="flex items-center gap-3">
-            <a
-              href="https://twitter.com"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="X (Twitter)"
-              className="w-8 h-8 rounded-full bg-[var(--surface-soft)] border border-[var(--border-soft)] hover:border-[var(--accent)] hover:text-[var(--text)] flex items-center justify-center font-bold transition-all hover:scale-110"
-            >
-              𝕏
-            </a>
-            <a
-              href="https://linkedin.com"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="LinkedIn"
-              className="w-8 h-8 rounded-full bg-[var(--surface-soft)] border border-[var(--border-soft)] hover:border-[var(--accent)] hover:text-[var(--text)] flex items-center justify-center font-bold transition-all hover:scale-110"
-            >
-              in
-            </a>
-            <a
-              href="https://github.com"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="GitHub"
-              className="w-8 h-8 rounded-full bg-[var(--surface-soft)] border border-[var(--border-soft)] hover:border-[var(--accent)] hover:text-[var(--text)] flex items-center justify-center font-bold transition-all hover:scale-110"
-            >
-              ⌘
-            </a>
-            <a
-              href="https://discord.com"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Discord"
-              className="w-8 h-8 rounded-full bg-[var(--surface-soft)] border border-[var(--border-soft)] hover:border-[var(--accent)] hover:text-[var(--text)] flex items-center justify-center font-bold transition-all hover:scale-110"
-            >
-              💬
-            </a>
+        <div className="pt-4 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--muted)]">
+          <span>© 2026 Astra Academy, Inc. All rights reserved.</span>
+          <div className="flex items-center gap-4">
+            <Link to="/courses" className="hover:text-[var(--text)]">Catalog</Link>
+            <Link to="/pricing" className="hover:text-[var(--text)]">Pricing</Link>
+            <Link to="/verify" className="hover:text-[var(--text)]">Verification</Link>
           </div>
         </div>
       </div>
@@ -846,6 +818,10 @@ function SectionHeader({ eyebrow, title, copy }: { eyebrow: string; title: React
 }
 
 export default function App() {
+  return <HomePageView />;
+}
+
+function LegacyLandingBackup() {
   const navigate = useNavigate();
   const { dark } = useTheme();
   const { user, isLoggedIn } = useAuth();
@@ -853,6 +829,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState("ai");
   const [annual, setAnnual] = useState(true);
   const [testimonial, setTestimonial] = useState(0);
+  const [heroSearch, setHeroSearch] = useState("");
   const [previewCourse, setPreviewCourse] = useState<Course | null>(null);
 
   // If logged in, automatically show the appropriate dashboard view!
@@ -874,12 +851,46 @@ export default function App() {
         <section className="hero">
           <div className="hero-orb orb-one" /><div className="hero-orb orb-two" />
           <div className="hero-copy">
-            <Pill><span className="live-dot" /> Master Autonomous AI & Engineering <Icon name="arrow" size={14} /></Pill>
-            <h1>Master in-demand tech skills <span>through interactive building.</span></h1>
-            <p>Astra Academy combines project-based masterclasses with curated pattern-wise DSA sheets, autonomous agent pipelines, and verified certifications.</p>
+            <Pill><span className="live-dot" /> Learn. Practice. Build. Grow. <Icon name="arrow" size={14} /></Pill>
+            <h1>Don&apos;t just learn technology. <span>Build with it.</span></h1>
+            <p>Master in-demand skills through interactive lessons, practical projects, coding challenges, and structured learning paths.</p>
+
+            {/* Technology Search Bar */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                navigate(heroSearch.trim() ? `/courses?q=${encodeURIComponent(heroSearch.trim())}` : "/courses");
+              }}
+              className="max-w-xl mx-auto mt-4 flex items-center gap-2 p-1.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm"
+            >
+              <input
+                type="text"
+                value={heroSearch}
+                onChange={(e) => setHeroSearch(e.target.value)}
+                placeholder="Search DSA, System Design, AI, Java, React, English..."
+                className="flex-1 px-3 py-2 bg-transparent text-xs sm:text-sm outline-none text-[var(--text)]"
+              />
+              <button type="submit" className="px-4 py-2 rounded-xl bg-[#2863F2] text-white text-xs font-bold cursor-pointer">
+                Search
+              </button>
+            </form>
+
+            {/* Popular Technology Tags */}
+            <div className="flex flex-wrap items-center justify-center gap-2 mt-3 text-xs">
+              {["DSA", "System Design", "AI & LLMs", "Java 21", "React 19", "Technical English"].map((tag) => (
+                <Link
+                  key={tag}
+                  to={`/courses?q=${encodeURIComponent(tag)}`}
+                  className="px-3 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)] hover:border-[#2863F2] text-[11px] font-semibold text-[var(--muted)] hover:text-[var(--text)] transition-colors"
+                >
+                  {tag}
+                </Link>
+              ))}
+            </div>
+
             <div className="hero-actions">
-              <button className="button button-lg" onClick={() => navigate("/signup")}>Start Learning Free <Icon name="arrow" /></button>
-              <button className="button-secondary button-lg" onClick={() => navigate("/courses")}><span className="play"><Icon name="play" size={15} /></span> Explore 50+ Courses</button>
+              <button className="button button-lg" onClick={() => navigate("/courses")}>Explore Courses <Icon name="arrow" /></button>
+              <button className="button-secondary button-lg" onClick={() => navigate("/playground")}><span className="play"><Icon name="play" size={15} /></span> Try Playground</button>
             </div>
             <div className="micro-proof"><span><Icon name="check" size={14} /> Free Starter Courses</span><span><Icon name="check" size={14} /> Pattern-Wise DSA Sheet</span><span><Icon name="check" size={14} /> Verified Certificates</span></div>
           </div>
@@ -911,6 +922,69 @@ export default function App() {
 
           {/* Continuous Sliding Alumni Marquee */}
           <AlumniMarquee />
+        </section>
+
+        {/* Technology Categories & Career Learning Paths */}
+        <section className="max-w-7xl mx-auto px-4 py-12 space-y-12">
+          {/* Categories */}
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <span className="text-[11px] font-black uppercase tracking-wider text-[#2863F2]">Technology Categories</span>
+                <h2 className="text-2xl font-black tracking-tight">Choose your engineering track</h2>
+              </div>
+              <Link to="/courses" className="text-xs font-bold text-[#2863F2] hover:underline">
+                View All Categories →
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              {[
+                { label: "DSA & Algorithms", icon: "🧩", q: "DSA" },
+                { label: "System Design", icon: "🏗️", q: "System Design" },
+                { label: "AI & ML", icon: "🤖", q: "AI" },
+                { label: "Java Backend", icon: "☕", q: "Java" },
+                { label: "React & Web", icon: "⚛️", q: "React" },
+                { label: "Tech English", icon: "🗣️", q: "English" },
+              ].map((cat) => (
+                <Link
+                  key={cat.label}
+                  to={`/courses?q=${encodeURIComponent(cat.q)}`}
+                  className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] hover:border-[#2863F2] transition-all space-y-1.5"
+                >
+                  <div className="text-2xl">{cat.icon}</div>
+                  <div className="text-xs font-extrabold">{cat.label}</div>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Astra for Business */}
+          <div className="p-6 sm:p-10 rounded-3xl bg-[var(--surface)] border border-[var(--border)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-8 space-y-3">
+              <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#8466F5]/15 text-[#8466F5]">
+                Astra for Business &amp; Enterprise
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+                Build stronger teams through continuous learning.
+              </h2>
+              <p className="text-sm text-[var(--muted)] max-w-2xl">
+                Onboard engineers faster, assign tailored technical courses per employee, track module completion, and evaluate team readiness from one Enterprise Console.
+              </p>
+              <div className="flex flex-wrap gap-2 text-xs font-semibold pt-1">
+                <span className="px-3 py-1 rounded-lg bg-[var(--surface-soft)]">👥 Up to 50 Team Seats</span>
+                <span className="px-3 py-1 rounded-lg bg-[var(--surface-soft)]">🎯 Per-Employee Course Assignment</span>
+                <span className="px-3 py-1 rounded-lg bg-[var(--surface-soft)]">📊 Progress Analytics</span>
+              </div>
+            </div>
+            <div className="lg:col-span-4 flex lg:justify-end">
+              <Link
+                to="/pricing"
+                className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#2863F2] to-[#8466F5] text-white text-xs font-extrabold shadow-lg"
+              >
+                Explore Business Plans →
+              </Link>
+            </div>
+          </div>
         </section>
 
         {/* Featured Masterclasses Grid */}

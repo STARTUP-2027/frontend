@@ -531,7 +531,7 @@ function ArenaThumbnailGraphic({ type }: { type?: string }) {
   }
 }
 
-export default function ContestArenaPage() {
+export default function ContestArenaPage({ mode }: { mode?: "quizzes" | "hackathons" | "battle" }) {
   const { dark } = useTheme();
   const { user, isLoggedIn, updateUserStats } = useAuth();
   const navigate = useNavigate();
@@ -541,7 +541,11 @@ export default function ContestArenaPage() {
   const tabParam = searchParams.get("tab");
   const roomParam = searchParams.get("room");
   const [activeMainTab, setActiveMainTab] = useState<"catalog" | "hackathon" | "duel">(
-    roomParam || tabParam === "duel" ? "duel" : tabParam === "hackathon" ? "hackathon" : "catalog"
+    mode === "battle" || roomParam || tabParam === "duel"
+      ? "duel"
+      : mode === "hackathons" || tabParam === "hackathon"
+      ? "hackathon"
+      : "catalog"
   );
 
   // Filter States
@@ -853,10 +857,22 @@ export default function ContestArenaPage() {
                 <span className="text-xs text-[var(--muted)] font-mono">Season 4 Active</span>
               </div>
               <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-[var(--text)]">
-                Quiz Playground & Hackathon Arena
+                {mode === "quizzes"
+                  ? "Daily Quizzes & Benchmarks"
+                  : mode === "hackathons"
+                  ? "Speed Hackathons & Scoreboard"
+                  : mode === "battle"
+                  ? "1v1 AI Code Battle Arena"
+                  : "Quiz Playground & Hackathon Arena"}
               </h1>
               <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
-                Compete in daily architectural benchmark quizzes, timed code challenges, and real-time 1v1 code duels to climb the global leaderboard.
+                {mode === "quizzes"
+                  ? "Sharpen your engineering fundamentals with daily architectural and algorithmic quizzes."
+                  : mode === "hackathons"
+                  ? "Compete in timed speed hackathons and climb the global scoreboard."
+                  : mode === "battle"
+                  ? "Challenge the AI or live opponents in real-time 1v1 coding duels."
+                  : "Compete in daily architectural benchmark quizzes, timed code challenges, and real-time 1v1 code duels to climb the global leaderboard."}
               </p>
             </div>
 
@@ -864,21 +880,22 @@ export default function ContestArenaPage() {
             <div className="flex items-center gap-3 bg-[var(--surface-soft)] p-4 rounded-2xl border border-[var(--border-soft)] shadow-sm shrink-0">
               <div className="text-center px-3 border-r border-[var(--border-soft)]">
                 <span className="text-[10px] uppercase font-black text-[var(--muted)] tracking-wider">Your Rank</span>
-                <p className="text-lg font-black text-amber-500">#4</p>
+                <p className="text-lg font-black text-amber-500">{isLoggedIn ? "#4" : "—"}</p>
               </div>
               <div className="text-center px-3 border-r border-[var(--border-soft)]">
                 <span className="text-[10px] uppercase font-black text-[var(--muted)] tracking-wider">Contest XP</span>
-                <p className="text-lg font-black text-blue-600 dark:text-blue-400">{user?.xp || 4900} XP</p>
+                <p className="text-lg font-black text-blue-600 dark:text-blue-400">{user?.xp ?? 0} XP</p>
               </div>
               <div className="text-center px-3">
                 <span className="text-[10px] uppercase font-black text-[var(--muted)] tracking-wider">Win Rate</span>
-                <p className="text-lg font-black text-emerald-600 dark:text-emerald-400">85%</p>
+                <p className="text-lg font-black text-emerald-600 dark:text-emerald-400">{isLoggedIn ? "85%" : "0%"}</p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* ARENA MODE TABS */}
+        {/* ARENA MODE TABS (Shown only when no dedicated mode prop is provided) */}
+        {!mode && (
         <div className="flex border-b border-[var(--border-soft)] gap-2 overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveMainTab("catalog")}
@@ -908,13 +925,18 @@ export default function ContestArenaPage() {
             <span className="text-sm">⚔️</span> Battle Mode (1v1 AI Code Duel)
           </button>
         </div>
+        )}
 
         {/* ================= TAB 1: QUIZZES & BENCHMARKS CATALOG WITH FILTERS ================= */}
         {activeMainTab === "catalog" && (
           <div className="space-y-6">
 
-            {/* STICKY SEARCH & FILTERS HUB (LOCKS BELOW NAVBAR ON SCROLL) */}
-            <div className="sticky top-[86px] sm:top-[90px] z-30 p-4 sm:p-5 rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[var(--border)] shadow-sm space-y-4 transition-all">
+            {/* STICKY SEARCH & FILTERS HUB */}
+            <div
+              className={`sticky z-30 p-4 sm:p-5 rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[var(--border)] shadow-sm space-y-4 transition-all ${
+                isLoggedIn ? "top-14 lg:top-2" : "top-[86px] sm:top-[90px]"
+              }`}
+            >
 
               {/* Row 1: Search + Category + Difficulty + Type */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">

@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import { SiteNav, SiteFooter } from "../../App";
 import { astraApi } from "../../lib/api";
 import SubscriptionUpgradeModal from "../components/SubscriptionUpgradeModal";
+import DsaProblemSolverModal, { type SolverProblem } from "./DsaProblemSolverModal";
 import {
   SearchIcon,
   ChevronDownIcon,
@@ -228,6 +229,7 @@ export default function DsaSheetPage() {
   const [solvedMap, setSolvedMap] = useState<Record<string, boolean>>({});
   const [bookmarkMap, setBookmarkMap] = useState<Record<string, boolean>>({});
   const [notesMap, setNotesMap] = useState<Record<string, string>>({});
+  const [activeSolverProblem, setActiveSolverProblem] = useState<SolverProblem | null>(null);
 
   // Load sheets index from PostgreSQL
   useEffect(() => {
@@ -971,18 +973,31 @@ export default function DsaSheetPage() {
                                                 {probIdx + 1}
                                               </span>
 
-                                              {/* Problem Title */}
-                                              <a
-                                                href={problemUrl}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                                className={`text-xs sm:text-sm font-bold hover:text-blue-600 dark:hover:text-blue-400 transition-colors truncate max-w-xs sm:max-w-md ${isSolved
+                                              {/* Problem Title (Opens Astra In-Platform Code Editor) */}
+                                              <button
+                                                type="button"
+                                                onClick={() => {
+                                                  if ((prob as any).isLocked) {
+                                                    setShowUpgradeModal(true);
+                                                    return;
+                                                  }
+                                                  setActiveSolverProblem({
+                                                    id: prob.id,
+                                                    title: prob.title,
+                                                    difficulty: prob.difficulty,
+                                                    patternName: pattern.name,
+                                                    hints: prob.hints,
+                                                    notes: prob.notes,
+                                                    companies: prob.companies,
+                                                  });
+                                                }}
+                                                className={`text-left text-xs sm:text-sm font-bold hover:text-blue-600 dark:hover:text-blue-400 transition-colors truncate max-w-xs sm:max-w-md cursor-pointer ${isSolved
                                                     ? "line-through text-[var(--muted)]"
                                                     : "text-[var(--text)]"
                                                   }`}
                                               >
                                                 {prob.title}
-                                              </a>
+                                              </button>
 
                                               {/* Difficulty Badge */}
                                               <span
@@ -1086,16 +1101,29 @@ export default function DsaSheetPage() {
                                                 />
                                               </button>
 
-                                              {/* External Problem Link */}
-                                              <a
-                                                href={problemUrl}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                                className="p-1.5 rounded-lg text-[var(--muted)] hover:bg-[var(--surface-soft)] hover:text-[var(--text)] transition-colors"
-                                                title="Open on LeetCode / GeeksForGeeks"
+                                              {/* Solve In-Platform Button */}
+                                              <button
+                                                type="button"
+                                                onClick={() => {
+                                                  if ((prob as any).isLocked) {
+                                                    setShowUpgradeModal(true);
+                                                    return;
+                                                  }
+                                                  setActiveSolverProblem({
+                                                    id: prob.id,
+                                                    title: prob.title,
+                                                    difficulty: prob.difficulty,
+                                                    patternName: pattern.name,
+                                                    hints: prob.hints,
+                                                    notes: prob.notes,
+                                                    companies: prob.companies,
+                                                  });
+                                                }}
+                                                className="px-2.5 py-1 rounded-lg bg-[#2863F2] hover:bg-blue-600 text-white text-[11px] font-bold transition-colors cursor-pointer"
+                                                title="Open in Astra Code Editor"
                                               >
-                                                <ExternalLinkIcon size={15} />
-                                              </a>
+                                                Solve ▶
+                                              </button>
                                             </div>
                                           </div>
 
@@ -1227,6 +1255,18 @@ export default function DsaSheetPage() {
           onClose={() => setActiveNoteProblem(null)}
           onSave={handleSaveNote}
           initialNote={notesMap[activeNoteProblem.id] || ""}
+        />
+      )}
+
+      {/* In-Platform Multi-Language DSA Problem Solver */}
+      {activeSolverProblem && (
+        <DsaProblemSolverModal
+          problem={activeSolverProblem}
+          isSolved={!!solvedMap[activeSolverProblem.id]}
+          onSolved={(pid) => {
+            setSolvedMap((prev) => ({ ...prev, [pid]: true }));
+          }}
+          onClose={() => setActiveSolverProblem(null)}
         />
       )}
 

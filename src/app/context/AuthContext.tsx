@@ -2,6 +2,17 @@
 
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 import { astraApi, setStoredAccessToken, getStoredAccessToken } from "../../lib/api";
+import { resolveUserRole } from "../../config/roles";
+
+function syncRoleCookie(user: UserProfile | null) {
+  if (typeof document === "undefined") return;
+  if (!user) {
+    document.cookie = "astra_role=; path=/; max-age=0; SameSite=Lax";
+    return;
+  }
+  const effectiveRole = resolveUserRole(user);
+  document.cookie = `astra_role=${effectiveRole}; path=/; max-age=604800; SameSite=Lax`;
+}
 
 export type UserRole = "student" | "instructor" | "admin" | "visitor";
 
@@ -30,8 +41,16 @@ export interface AuthContextType {
   role: UserRole;
   isLoggedIn: boolean;
   isLoading: boolean;
-  login: (email: string, pass: string) => Promise<{ success: boolean; message?: string; role?: UserRole }>;
-  register: (name: string, email: string, pass: string) => Promise<{ success: boolean; message?: string }>;
+  login: (
+    email: string,
+    pass: string
+  ) => Promise<{ success: boolean; message?: string; role?: UserRole; redirectTo?: string }>;
+  register: (
+    name: string,
+    email: string,
+    pass: string,
+    accountType?: "student" | "team"
+  ) => Promise<{ success: boolean; message?: string }>;
   logout: () => Promise<void>;
   switchRole: (newRole: "student" | "admin" | "visitor") => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -69,10 +88,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const res = await astraApi.getProfile();
       if (res?.user) {
-        setUser(normalizeUser(res.user));
+        const normalized = normalizeUser(res.user);
+        setUser(normalized);
+        syncRoleCookie(normalized);
       }
     } catch {
       setUser(null);
+      syncRoleCookie(null);
       setStoredAccessToken(null);
     }
   };
@@ -91,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (
     email: string,
     pass: string
-  ): Promise<{ success: boolean; message?: string; role?: UserRole }> => {
+  ): Promise<{ success: boolean; message?: string; role?: UserRole; redirectTo?: string }> => {
     try {
       const res = await astraApi.login({ email: email.trim(), pass: pass.trim() });
       if (res?.accessToken) {
@@ -99,7 +121,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       await refreshProfile();
       const loggedRole = (res?.user?.role_id || res?.user?.role || "student") as UserRole;
-      return { success: true, role: loggedRole };
+      const effectiveRole = resolveUserRole({
+        role: loggedRole,
+        subscriptionTier: res?.user?.subscription_tier || res?.user?.subscriptionTier,
+        enterpriseOwnerId: res?.user?.enterprise_owner_id || res?.user?.enterpriseOwnerId,
+      });
+      const redirectTo =
+        effectiveRole === "admin" ? "/admin" : effectiveRole === "enterprise" ? "/team" : "/dashboard";
+      return { success: true, role: loggedRole, redirectTo };
     } catch (err: any) {
       return {
         success: false,
@@ -111,10 +140,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = async (
     name: string,
     email: string,
-    pass: string
+    pass: string,
+    accountType: "student" | "team" = "student"
   ): Promise<{ success: boolean; message?: string }> => {
     try {
-      const res = await astraApi.register({ name: name.trim(), email: email.trim(), password: pass.trim() });
+      const res = await astraApi.register({
+        name: name.trim(),
+        email: email.trim(),
+        password: pass.trim(),
+        accountType,
+      });
       if (res?.accessToken) {
         setStoredAccessToken(res.accessToken);
       }
@@ -136,6 +171,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     setStoredAccessToken(null);
     setUser(null);
+    syncRoleCookie(null);
   };
 
   const switchRole = async (newRole: "student" | "admin" | "visitor") => {

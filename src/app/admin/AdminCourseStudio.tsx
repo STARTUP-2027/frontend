@@ -1887,6 +1887,39 @@ export default function AdminCourseStudio({
         </div>
       </div>
 
+      {/* 6-Step Course Creation Wizard Bar */}
+      <div className="p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {[
+            { step: "1. Basic Info", action: () => setActiveView("editor") },
+            { step: "2. Structure", action: () => setActiveView("editor") },
+            { step: "3. Content Builder", action: () => setActiveView("editor") },
+            { step: "4. Assessments", action: () => setActiveView("editor") },
+            { step: "5. Preview", action: () => setActiveView("preview"), active: activeView === "preview" },
+            { step: "6. Publish", action: handleSaveAndPublish },
+          ].map((w) => (
+            <button
+              key={w.step}
+              type="button"
+              onClick={w.action}
+              className={`px-3 py-1.5 rounded-xl font-bold transition-colors cursor-pointer ${
+                w.active
+                  ? "bg-[#2863F2] text-white"
+                  : "bg-[var(--surface-soft)] border border-[var(--border)] hover:border-[#2863F2]"
+              }`}
+            >
+              {w.step}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-2 text-[11px] font-semibold text-[var(--muted)]">
+          <span>Structure:</span>
+          <span className="px-2.5 py-1 rounded-lg bg-[#2863F2]/10 text-[#2863F2] font-bold">
+            Module / Hybrid / Video / Test / Docs
+          </span>
+        </div>
+      </div>
+
       {/* ===================================================================== */}
       {/* 1. STUDIO EDITOR VIEW (Clean, spacious, full width) */}
       {/* ===================================================================== */}

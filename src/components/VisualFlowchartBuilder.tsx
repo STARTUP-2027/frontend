@@ -66,6 +66,7 @@ export default function VisualFlowchartBuilder({
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [connectFromId, setConnectFromId] = useState<string | null>(null);
   const [edgeLabelInput, setEdgeLabelInput] = useState<string>("");
+  const [zoomPct, setZoomPct] = useState<number>(100);
 
   const CANVAS_W = 720;
   const CANVAS_H = 380;
@@ -306,8 +307,34 @@ export default function VisualFlowchartBuilder({
         </div>
       )}
 
-      {/* Interactive / Read-Only Canvas */}
-      <div className="overflow-x-auto rounded-2xl border border-inherit">
+      {/* Interactive / Read-Only Canvas with Zoom */}
+      {editable && (
+        <div className="flex items-center justify-end gap-1.5 text-[11px]">
+          <button
+            type="button"
+            onClick={() => setZoomPct((z) => Math.max(60, z - 10))}
+            className="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--surface)] font-bold"
+          >
+            −
+          </button>
+          <span className="font-mono font-bold px-1.5">{zoomPct}%</span>
+          <button
+            type="button"
+            onClick={() => setZoomPct((z) => Math.min(150, z + 10))}
+            className="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--surface)] font-bold"
+          >
+            +
+          </button>
+          <button
+            type="button"
+            onClick={() => setZoomPct(100)}
+            className="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--surface)] text-[10px]"
+          >
+            Reset
+          </button>
+        </div>
+      )}
+      <div className="overflow-auto rounded-2xl border border-inherit">
         <div
           ref={canvasRef}
           onPointerMove={handlePointerMove}
@@ -318,9 +345,9 @@ export default function VisualFlowchartBuilder({
               setConnectFromId(null);
             }
           }}
-          className={`relative select-none ${surfaceCls}`}
+          className={`relative select-none origin-top-left transition-transform ${surfaceCls}`}
           style={{
-            width: "100%",
+            width: `${zoomPct}%`,
             minWidth: "600px",
             aspectRatio: `${CANVAS_W} / ${CANVAS_H}`,
             backgroundImage:
