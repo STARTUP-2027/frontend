@@ -63,17 +63,17 @@ function SectionHeading({
   href,
 }: {
   title: string;
-  subtitle?: string;
+  subtitle: string;
   href?: string;
 }) {
   return (
     <div className="flex items-end justify-between gap-4">
-      <div className="flex items-start gap-3">
-        <span aria-hidden="true" className="w-1 h-6 rounded-full bg-[var(--primary)] mt-0.5 shrink-0" />
-        <div>
-          <h2 className="text-lg font-bold text-[var(--text)] leading-tight">{title}</h2>
-          {subtitle && <p className="text-xs text-[var(--muted)] mt-0.5">{subtitle}</p>}
+      <div>
+        <div className="flex items-center gap-2.5">
+          <span className="h-6 w-1 rounded-full bg-[#4f35e5]" />
+          <h2 className="text-[20px] font-bold tracking-[-0.02em] text-[var(--text)]">{title}</h2>
         </div>
+        <p className="mt-1 pl-[14px] text-[12px] text-[var(--muted)]">{subtitle}</p>
       </div>
       {href && (
         <Link
