@@ -180,11 +180,9 @@ export default function HomePageView() {
                   event.preventDefault();
                   navigate(query.trim() ? `/courses?q=${encodeURIComponent(query.trim())}` : "/courses");
                 }}
-                className="flex items-center gap-2 p-1.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)]"
               >
-                <Search className="w-4 h-4 text-[var(--muted)] ml-2.5 shrink-0" />
+                <Search className="h-4 w-4 shrink-0 text-[var(--muted)]" />
                 <input
-                  type="text"
                   value={query}
                   onFocus={() => setShowSuggestions(true)}
                   onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
