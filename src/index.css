@@ -3330,10 +3330,10 @@ textarea {
 
 @media (max-width: 800px) {
   .nav {
-    min-height: 58px;
+    min-height: 64px;
   }
 
-  .nav-links {
+  .nav .nav-links {
     position: absolute;
     top: 68px;
     left: 24px;
