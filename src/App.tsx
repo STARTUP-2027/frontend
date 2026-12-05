@@ -666,16 +666,35 @@ export function SiteNav() {
 
         {/* Navigation Actions */}
         <div className="nav-actions">
-          <span className="nav-divider hidden sm:block" aria-hidden="true" />
-          <button
-            type="button"
-            onClick={() => setDark(!dark)}
-            className="theme-icon-btn"
-            aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-            title={dark ? "Switch to light mode" : "Switch to dark mode"}
-          >
-            <Icon name={dark ? "sun" : "moon"} size={16} />
-          </button>
+          {!effectiveIsLoggedIn && (
+            <>
+              <button
+                ref={notificationButtonRef}
+                type="button"
+                className="theme-icon-btn "
+                // notification-icon-btn relative
+                aria-label="Notifications"
+                aria-expanded={notificationsOpen}
+                aria-controls="site-notifications-drawer"
+                title="Notifications"
+                onClick={() => setNotificationsOpen((open) => !open)}
+              >
+                <Icon name="bell" size={16} />
+                {!notificationsRead && (
+                  <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-rose-500" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setDark(!dark)}
+                className="theme-icon-btn"
+                aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+                title={dark ? "Switch to light mode" : "Switch to dark mode"}
+              >
+                <Icon name={dark ? "sun" : "moon"} size={16} />
+              </button>
+            </>
+          )}
 
           {!effectiveIsLoggedIn ? (
             <button type="button" className="nav-cta-pill" onClick={() => navigate("/signup")}>
@@ -794,6 +813,134 @@ export function SiteNav() {
           <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation"><i /><i /></button>
         </div>
       </nav>
+
+      <div
+        className={`fixed inset-0 z-[100] transition-opacity duration-300 ${
+          notificationsOpen ? "visible opacity-100" : "invisible pointer-events-none opacity-0"
+        }`}
+        aria-hidden={!notificationsOpen}
+      >
+        <button
+          type="button"
+          tabIndex={notificationsOpen ? 0 : -1}
+          aria-label="Close notifications"
+          className="absolute inset-0 cursor-default bg-slate-950/40 backdrop-blur-[2px]"
+          onClick={() => setNotificationsOpen(false)}
+        />
+        <aside
+          ref={notificationDrawerRef}
+          id="site-notifications-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="site-notifications-title"
+          tabIndex={-1}
+          className={`absolute inset-y-0 right-0 flex h-full w-full max-w-[420px] flex-col border-l border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-2xl outline-none transition-transform duration-300 ease-out ${
+            notificationsOpen ? "translate-x-0" : "translate-x-full"
+          }`}
+        >
+          <div className="border-b border-[var(--border-soft)] bg-gradient-to-br from-[var(--surface)] to-[var(--elevated)] px-5 pb-5 pt-6 sm:px-7">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--primary)]">
+                  <Icon name="bell" size={12} /> YOUR UPDATES
+                </span>
+                <h2 id="site-notifications-title" className="mt-3 text-xl font-extrabold tracking-tight">
+                  Notifications
+                </h2>
+                <p className="mt-1 text-xs text-[var(--muted)]">
+                  Stay up to date with what&apos;s happening at Astra.
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close notifications"
+                onClick={() => setNotificationsOpen(false)}
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
+              >
+                <Icon name="close" size={16} />
+              </button>
+            </div>
+            <div className="mt-5 flex items-center justify-between">
+              <span className="text-xs font-bold">
+                Recent updates
+                {!notificationsRead && (
+                  <span className="ml-2 rounded-full bg-violet-100 px-2 py-0.5 text-[10px] text-violet-700 dark:bg-violet-400/10 dark:text-violet-300">
+                    {PUBLIC_NOTIFICATIONS.length} new
+                  </span>
+                )}
+              </span>
+              <button
+                type="button"
+                onClick={() => setNotificationsRead(true)}
+                disabled={notificationsRead}
+                className="text-[11px] font-semibold text-[var(--primary)] transition hover:underline disabled:cursor-default disabled:text-[var(--muted)] disabled:no-underline"
+              >
+                Mark all as read
+              </button>
+            </div>
+          </div>
+
+          <div className="flex-1 space-y-3 overflow-y-auto p-4 sm:p-5">
+            {PUBLIC_NOTIFICATIONS.map((notification) => (
+              <button
+                key={notification.title}
+                type="button"
+                onClick={() => {
+                  setNotificationsOpen(false);
+                  navigate(notification.href);
+                }}
+                className={`group flex w-full gap-3 rounded-2xl border p-4 text-left transition hover:-translate-y-0.5 hover:border-[var(--primary)] hover:shadow-md ${
+                  notificationsRead
+                    ? "border-[var(--border-soft)] bg-[var(--surface)]"
+                    : "border-[var(--border)] bg-[var(--elevated)]"
+                }`}
+              >
+                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${notification.tone}`}>
+                  <Icon name={notification.icon} size={18} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="text-[13px] font-bold leading-5 group-hover:text-[var(--primary)]">
+                      {notification.title}
+                    </span>
+                    {!notificationsRead && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--primary)]" />}
+                  </span>
+                  <span className="mt-1 block text-xs leading-5 text-[var(--muted)]">
+                    {notification.description}
+                  </span>
+                  <span className="mt-3 flex items-center gap-1.5 text-[10px] font-semibold text-[var(--muted)]">
+                    <Icon name="clock" size={12} /> {notification.time}
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="border-t border-[var(--border-soft)] p-4 sm:p-5">
+            <div className="flex items-center gap-3 rounded-2xl bg-[var(--accent-soft)] p-4">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--surface)] text-[var(--primary)]">
+                <Icon name="graduation" size={18} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold">Make it personal</p>
+                <p className="mt-0.5 text-[10px] leading-4 text-[var(--muted)]">
+                  Sign in to keep track of your learning progress.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setNotificationsOpen(false);
+                  navigate("/signin");
+                }}
+                className="shrink-0 rounded-full bg-[var(--primary)] px-3 py-2 text-[10px] font-bold text-white transition hover:opacity-90"
+              >
+                Sign in
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
     </header>
   );
 }
@@ -807,6 +954,50 @@ export function SiteFooter() {
   }, []);
 
   if (mounted && isLoggedIn) return null;
+
+  const footerGroups = [
+    {
+      title: "Learn",
+      links: [
+        { label: "All Courses", to: "/courses" },
+        { label: "Learning Paths", to: "/learning-paths" },
+        { label: "AI & Machine Learning", to: "/courses?category=ai" },
+        { label: "Full-Stack Development", to: "/courses?category=fullstack" },
+      ],
+    },
+    {
+      title: "Practice",
+      links: [
+        { label: "DSA Sheet", to: "/dsa-sheet" },
+        { label: "Coding Playground", to: "/playground" },
+        { label: "Practice Arena", to: "/arena" },
+        { label: "Quizzes", to: "/quizzes" },
+      ],
+    },
+    {
+      title: "Academy",
+      links: [
+        { label: "Pricing", to: "/pricing" },
+        { label: "Enterprise Learning", to: "/enterprise" },
+        { label: "Verify Certificate", to: "/verify" },
+        { label: "Create Free Account", to: "/signup" },
+      ],
+    },
+    {
+      title: "Support",
+      links: [
+        { label: "Help Center", to: "mailto:support@astra.edu" },
+        { label: "Sign In", to: "/signin" },
+        { label: "Course Catalog", to: "/courses" },
+      ],
+    },
+  ];
+
+  const quickLinks = [
+    { label: "Courses", to: "/courses", icon: "book" },
+    { label: "Playground", to: "/playground", icon: "code" },
+    { label: "Arena", to: "/arena", icon: "trophy" },
+  ] as const;
 
   return (
     <footer className="mt-8 border-t border-[var(--border)] bg-[var(--surface)] text-[var(--text)]">
