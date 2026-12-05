@@ -190,40 +190,39 @@ export default function HomePageView() {
                 />
                 <button type="submit" className="rounded-full bg-[#4f35e5] px-5 py-2.5 text-[12px] font-bold text-white transition hover:bg-[#3d28bd]">
                   Search
-                </Button>
+                </button>
               </form>
-
-              {showSuggestions && suggestions.length > 0 && (
-                <div className="absolute left-0 right-0 top-full mt-2 rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-1.5 z-50 shadow-lg dark:shadow-none">
-                  {suggestions.map((s) => (
-                    <Link
-                      key={s.id}
-                      to={`/courses/${s.id}`}
-                      className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[var(--elevated)] text-sm"
-                    >
-                      <span className="font-medium text-[var(--text)] truncate">{s.title}</span>
-                      <span className="text-xs text-[var(--muted)] shrink-0 ml-3">{s.categoryLabel}</span>
-                    </Link>
-                  ))}
-                </div>
-              )}
+              <div className="flex flex-wrap items-center gap-7 pt-1">
+                {[
+                  { value: "500+", label: "Courses", icon: GraduationCap },
+                  { value: "1M+", label: "Learners", icon: Users },
+                  { value: "10K+", label: "Practice Problems", icon: Code2 },
+                ].map(({ value, label, icon: MetricIcon }) => (
+                  <div key={label} className="flex items-center gap-2">
+                    <span className="grid h-9 w-9 place-items-center rounded-full bg-[#eeecff] text-[#4f35e5]">
+                      <MetricIcon className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <b className="block text-[15px] leading-4">{value}</b>
+                      <small className="text-[11px] text-[var(--muted)]">{label}</small>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            {/* Category Chips */}
-            <div className="flex flex-wrap items-center gap-2">
-              {CATEGORY_CHIPS.map((chip) => (
-                <Link
-                  key={chip.id}
-                  to={chip.href}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-                    chip.id === "all"
-                      ? "bg-[var(--primary)] text-white"
-                      : "bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--text)]"
-                  }`}
-                >
-                  {chip.label}
-                </Link>
-              ))}
+            <div className="relative hidden justify-center lg:col-span-6 lg:flex">
+              <div className="relative w-full max-w-[520px] overflow-hidden rounded-[16px] border border-[var(--border)] bg-[#e9eefc] shadow-[0_12px_30px_rgba(79,53,229,.10)]">
+                <img
+                  src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900"
+                  alt="Developer laptop with code on screen"
+                  className="h-[288px] w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-tr from-indigo-900/25 via-transparent to-white/10" />
+                <span className="absolute bottom-4 right-4 inline-flex items-center gap-1 rounded-full border border-white/70 bg-white/95 px-3 py-1.5 text-[11px] font-bold text-[#4f35e5] shadow-sm">
+                  Your Career Starts Here <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </div>
             </div>
 
             {/* Thin Stats Strip Anchor */}
