@@ -1089,14 +1089,41 @@ export function SiteFooter() {
               ))}
             </div>
           </div>
+
+          {footerGroups.map((group) => (
+            <nav key={group.title} aria-label={`${group.title} footer links`} className="flex min-w-0 flex-col items-start rounded-xl border border-white/10 bg-white/[0.035] p-3.5 sm:border-0 sm:bg-transparent sm:p-0 lg:col-span-2">
+              <h3 className="mb-3 flex items-center gap-2 text-[13px] font-bold tracking-tight text-white sm:mb-4 sm:text-sm">
+                <span className="h-5 w-1 rounded-full bg-gradient-to-b from-cyan-300 to-violet-400" />
+                {group.title}
+              </h3>
+              <ul className="w-full space-y-2.5 text-left">
+                {group.links.map((item) => (
+                  <li key={`${item.label}-${item.to}`}>
+                    {item.to.startsWith("mailto:") ? (
+                      <a href={item.to} className="break-words text-[11px] leading-5 text-white/70 transition hover:text-cyan-100 sm:text-[13px]">
+                        {item.label}
+                      </a>
+                    ) : (
+                      <Link to={item.to} className="break-words text-[11px] leading-5 text-white/70 transition hover:text-cyan-100 sm:text-[13px]">
+                        {item.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
 
-        <div className="pt-4 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--muted)]">
-          <span>© 2026 Astra Academy, Inc. All rights reserved.</span>
-          <div className="flex items-center gap-4">
-            <Link to="/courses" className="hover:text-[var(--text)]">Catalog</Link>
-            <Link to="/pricing" className="hover:text-[var(--text)]">Pricing</Link>
-            <Link to="/verify" className="hover:text-[var(--text)]">Verification</Link>
+        <div className="flex flex-col items-center justify-between gap-4 pt-6 text-center sm:flex-row sm:text-left">
+          <p className="text-xs text-white/65 sm:text-sm">
+            © {new Date().getFullYear()} Astra Academy. All rights reserved.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-white/70">
+            <Link to="/courses" className="transition hover:text-white">Catalog</Link>
+            <Link to="/pricing" className="transition hover:text-white">Pricing</Link>
+            <Link to="/verify" className="transition hover:text-white">Certificates</Link>
+            <a href="mailto:support@astra.edu" className="transition hover:text-white">Contact support</a>
           </div>
         </div>
       </div>
