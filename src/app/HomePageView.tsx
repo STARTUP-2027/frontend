@@ -142,42 +142,17 @@ export default function HomePageView() {
   const { isLoggedIn } = useAuth();
   const { courses, isEnrolled, getCourseProgress } = useCourses();
   const [query, setQuery] = useState("");
-  const [showSuggestions, setShowSuggestions] = useState(false);
-
-  const suggestions = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    return courses
-      .filter(
-        (c) =>
-          c.title.toLowerCase().includes(q) ||
-          c.categoryLabel.toLowerCase().includes(q) ||
-          c.skills.some((s) => s.toLowerCase().includes(q))
-      )
-      .slice(0, 5);
-  }, [courses, query]);
-
-  const continueCourses = useMemo(
-    () => courses.filter((c) => enrolledCourseIds.includes(c.id)),
-    [courses, enrolledCourseIds]
-  );
+  const [language, setLanguage] = useState<keyof typeof PLAYGROUND_SNIPPETS>("java");
+  const [output, setOutput] = useState("Hello Astra!");
 
   const popularCourses = useMemo(
     () => [...courses].sort((a, b) => b.studentsCount - a.studentsCount).slice(0, 4),
-    [courses]
+    [courses],
   );
 
-  const newCourses = useMemo(() => {
-    const popularIds = new Set(popularCourses.map((c) => c.id));
-    return [...courses]
-      .filter((c) => !popularIds.has(c.id))
-      .sort((a, b) => {
-        const aTime = (a as any).createdAt ? new Date((a as any).createdAt).getTime() : 0;
-        const bTime = (b as any).createdAt ? new Date((b as any).createdAt).getTime() : 0;
-        return bTime - aTime;
-      })
-      .slice(0, 6);
-  }, [courses, popularCourses]);
+  const runCode = () => {
+    setOutput(language === "python" ? "Hello Astra!" : "Hello Astra!");
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)]">
