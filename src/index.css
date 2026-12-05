@@ -5746,8 +5746,37 @@ textarea {
     padding: 5px 10px 5px 12px;
   }
 
-  .nav {
-    padding-left: 14px;
+  .nav .logo {
+    gap: 6px;
+    font-size: 14px;
+  }
+
+  .nav .logo svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .nav .nav-actions {
+    gap: 5px;
+  }
+
+  .nav .nav-actions .theme-icon-btn {
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+  }
+
+  .nav .nav-cta-pill {
+    min-height: 34px;
+    min-width: 0;
+    gap: 4px;
+    padding: 8px 9px;
+    font-size: 10px;
+  }
+
+  .menu-button {
+    width: 32px;
+    height: 32px;
   }
 
   .theme-toggle span,
