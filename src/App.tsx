@@ -1000,32 +1000,57 @@ export function SiteFooter() {
   ] as const;
 
   return (
-    <footer className="mt-8 border-t border-[var(--border)] bg-[var(--surface)] text-[var(--text)]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 text-xs">
-          <div className="space-y-2.5">
-            <h5 className="font-bold uppercase tracking-wider text-[var(--text)]">Learn</h5>
-            <ul className="space-y-1.5 text-[var(--muted)]">
-              <li><Link to="/courses" className="hover:text-[var(--text)]">Courses</Link></li>
-              <li><Link to="/learning-paths" className="hover:text-[var(--text)]">Learning Paths</Link></li>
-              <li><Link to="/dsa-sheet" className="hover:text-[var(--text)]">DSA Sheet</Link></li>
-            </ul>
+    <footer className="relative isolate mt-8 overflow-hidden bg-slate-950 text-white">
+      <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+        <img
+          src="/footer-background-mobile.png"
+          alt=""
+          className="h-full w-full object-cover object-center opacity-70 md:hidden"
+        />
+        <img
+          src="/footer-background.png"
+          alt=""
+          className="hidden h-full w-full object-cover object-center opacity-65 md:block"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#07172c]/90 via-[#10102b]/90 to-[#081225]/95" />
+        <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(147,197,253,.28)_1px,transparent_1px)] [background-size:28px_28px]" />
+        <img
+          src="/academy-course-mark.png"
+          alt=""
+          className="absolute -bottom-5 right-[-28px] w-44 opacity-[0.12] mix-blend-screen sm:w-56 lg:bottom-auto lg:right-[4%] lg:top-[8%] lg:w-[min(38vw,460px)] lg:opacity-[0.14]"
+        />
+        <div className="absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-blue-500/15 blur-[100px]" />
+        <div className="absolute right-[20%] top-0 h-64 w-64 rounded-full bg-fuchsia-500/10 blur-[100px]" />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-[1280px] px-4 pb-8 pt-10 sm:px-6 sm:pt-12 lg:px-8">
+        <div className="relative mb-12 flex flex-col gap-6 overflow-hidden rounded-[22px] border border-white/15 bg-gradient-to-r from-blue-950/80 via-indigo-950/70 to-slate-900/75 px-5 py-7 shadow-2xl shadow-black/30 backdrop-blur-xl sm:px-7 sm:py-9 lg:flex-row lg:items-center lg:justify-between lg:px-10">
+          <div className="pointer-events-none absolute -right-10 -top-24 h-64 w-64 rounded-full bg-cyan-400/15 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-28 left-[38%] h-56 w-56 rounded-full bg-violet-500/15 blur-3xl" />
+          <div className="max-w-2xl text-center lg:text-left">
+            <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-cyan-200/20 bg-cyan-300/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-200 sm:text-[11px]">
+              <Icon name="sparkles" size={14} /> Your next chapter starts here
+            </p>
+            <h2 className="text-[22px] font-black leading-tight tracking-tight sm:text-3xl">
+              Turn what you learn into what you can build.
+            </h2>
+            <p className="mt-2 text-[13px] leading-6 text-white/75 sm:text-sm">
+              Pick a course, practice with real challenges, and create projects that move your engineering career forward.
+            </p>
           </div>
-          <div className="space-y-2.5">
-            <h5 className="font-bold uppercase tracking-wider text-[var(--text)]">Practice</h5>
-            <ul className="space-y-1.5 text-[var(--muted)]">
-              <li><Link to="/arena" className="hover:text-[var(--text)]">Arena</Link></li>
-              <li><Link to="/playground" className="hover:text-[var(--text)]">Playground</Link></li>
-              <li><Link to="/verify" className="hover:text-[var(--text)]">Verify Credential</Link></li>
-            </ul>
-          </div>
-          <div className="space-y-2.5">
-            <h5 className="font-bold uppercase tracking-wider text-[var(--text)]">Plans</h5>
-            <ul className="space-y-1.5 text-[var(--muted)]">
-              <li><Link to="/pricing" className="hover:text-[var(--text)]">Pricing</Link></li>
-              <li><Link to="/signup" className="hover:text-[var(--text)]">Create Free Account</Link></li>
-              <li><Link to="/signin" className="hover:text-[var(--text)]">Sign In</Link></li>
-            </ul>
+          <div className="flex shrink-0 flex-col justify-center gap-3 sm:flex-row">
+            <Link
+              to="/courses"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-black/15 transition hover:-translate-y-0.5 hover:bg-cyan-50"
+            >
+              Explore courses <Icon name="arrow" size={16} />
+            </Link>
+            <Link
+              to="/signup"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-white/20"
+            >
+              Start learning free
+            </Link>
           </div>
           <div className="space-y-2.5">
             <h5 className="font-bold uppercase tracking-wider text-[var(--text)]">Astra Academy</h5>
