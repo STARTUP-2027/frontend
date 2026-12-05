@@ -305,40 +305,35 @@ export default function HomePageView() {
                   </select>
                   <span className="text-[10px] text-[#c8c4d8]">{language === "java" ? "Main.java" : language === "python" ? "main.py" : "main.js"}</span>
                 </div>
-                <Badge variant="primary">Interactive Lab</Badge>
+                <pre className="my-4 whitespace-pre-wrap font-mono text-[11px] leading-6">
+                  <code>{PLAYGROUND_SNIPPETS[language]}</code>
+                </pre>
+                <div className="flex justify-end"><button type="button" onClick={runCode} className="rounded-full bg-[#4f35e5] px-4 py-1.5 text-[11px] font-bold text-white">Run</button></div>
               </div>
-              <pre className="p-4 rounded-xl bg-[#0B1020] text-[#E6EAF5] text-xs font-mono leading-relaxed overflow-hidden">
-{`async function buildAgentPipeline(query: string) {
-  const docs = await vectorStore.hybridSearch(query);
-  return graph.invoke({ context: docs, prompt: query });
-}`}
-              </pre>
-              <div className="flex items-center justify-between text-xs text-[var(--muted)]">
-                <span>TypeScript · LangGraph · RAG</span>
-                <Link to="/playground" className="font-semibold text-[var(--primary)] hover:underline">
-                  Open Playground →
-                </Link>
+              <div className="border-t border-[var(--border)] p-4 sm:col-span-4 sm:border-l sm:border-t-0">
+                <p className="border-b border-[var(--border)] pb-2 text-[11px] font-bold text-[var(--muted)]">Output</p>
+                <div className="mt-3 flex items-center gap-1 text-[11px] font-bold text-emerald-600"><span>✓</span>{output}</div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Continue Learning Row (Logged-in with Enrollments) */}
-        {isLoggedIn && continueCourses.length > 0 && (
-          <section className="space-y-4">
-            <SectionHeading
-              title="Continue learning"
-              subtitle="Pick up right where you left off"
-              href="/my-learning"
-            />
-            <div className="flex gap-4 overflow-x-auto pb-2 snap-x md:grid md:grid-cols-2 lg:grid-cols-4 md:overflow-visible">
-              {continueCourses.slice(0, 4).map((c) => (
-                <CompactCourseCard
-                  key={c.id}
-                  course={c}
-                  owned={true}
-                  progressPercent={getCourseProgress(c.id).percentage}
-                />
+        <CareerSkillsSection />
+
+        {/* Projects and arena */}
+        <section id="arena" className="grid gap-6 lg:grid-cols-12">
+          <div className="flex flex-col gap-4 lg:col-span-6">
+            <SectionHeading title="Build Real-World Projects" subtitle="Apply what you learn by building projects" href="/courses" />
+            <div className="grid h-full grid-cols-1 gap-2 sm:grid-cols-3">
+              {[
+                { title: "E-Commerce Website", meta: "Easy • 3h", icon: Layers3, tone: "bg-indigo-50 text-indigo-600" },
+                { title: "AI Chatbot with RAG", meta: "Medium • 5h", icon: Sparkles, tone: "bg-violet-50 text-violet-600" },
+                { title: "Microservices Architecture", meta: "Advanced • 8h", icon: Network, tone: "bg-sky-50 text-sky-600" },
+              ].map(({ title, meta, icon: ProjectIcon, tone }) => (
+                <Link key={title} to="/courses" className="flex min-h-[112px] flex-col justify-between rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-sm transition hover:border-[#9b91ef]">
+                  <span className={`grid h-10 w-10 place-items-center rounded-[10px] ${tone}`}><ProjectIcon className="h-5 w-5" /></span>
+                  <div><b className="block text-[11px]">{title}</b><small className="text-[10px] text-[var(--muted)]">{meta}</small></div>
+                </Link>
               ))}
             </div>
           </section>
