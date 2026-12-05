@@ -155,36 +155,29 @@ export default function HomePageView() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)]">
+    <div className="home-page min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <SiteNav />
 
-      <main
-        className={`flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-20 space-y-10 ${
-          isLoggedIn ? "pt-20" : "pt-24"
-        }`}
-      >
-        {/* Content-First Split Hero */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-4">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--primary)] text-xs font-semibold">
-              <Rocket className="w-3.5 h-3.5" /> Learn. Practice. Grow.
-            </span>
-
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text)] leading-tight">
-              Learn engineering skills.{" "}
-              <span className="block text-[var(--primary)]">Build real systems.</span>
-            </h1>
-
-            <p className="text-sm text-[var(--muted)] max-w-xl">
-              Explore curated courses, practice hands-on DSA patterns, and earn verifiable engineering credentials.
-            </p>
-
-            {/* Search Bar with Live Suggestions */}
-            <div className="relative max-w-xl">
+      <main className="flex w-full max-w-none flex-col gap-10 px-3 pb-16 pt-24 sm:px-4 lg:px-6">
+        {/* Hero */}
+        <section id="top" className="relative overflow-hidden rounded-[18px] border border-[var(--border)] bg-gradient-to-br from-[#f5f2ff] via-[#fcfaff] to-[#eeecff] p-6 lg:p-8 dark:from-[var(--surface)] dark:via-[var(--surface)] dark:to-[var(--elevated)]">
+          <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-violet-300/15 blur-3xl" />
+          <div className="grid items-center gap-8 lg:grid-cols-12">
+            <div className="flex flex-col gap-4 lg:col-span-6">
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#d8d4ff] bg-[#eeecff] px-3 py-1.5 text-[11px] font-bold text-[#4f35e5]">
+                <Sparkles className="h-3.5 w-3.5" /> Learn • Practice • Build
+              </span>
+              <h1 className="text-[32px] font-extrabold leading-[1.12] tracking-[-0.04em] sm:text-[44px]">
+                Learn engineering skills.
+                <span className="block text-[#4f35e5]">Build real systems.</span>
+              </h1>
+              <p className="max-w-xl text-[14px] leading-6 text-[var(--muted)]">
+                Explore curated courses, practice hands-on, and accelerate your career with industry-ready skills.
+              </p>
               <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setShowSuggestions(false);
+                className="flex max-w-xl items-center rounded-full border border-[var(--border)] bg-[var(--surface)] p-1 pl-3 shadow-sm"
+                onSubmit={(event) => {
+                  event.preventDefault();
                   navigate(query.trim() ? `/courses?q=${encodeURIComponent(query.trim())}` : "/courses");
                 }}
                 className="flex items-center gap-2 p-1.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)]"
