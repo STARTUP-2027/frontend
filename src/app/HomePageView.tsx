@@ -224,25 +224,86 @@ export default function HomePageView() {
                 </span>
               </div>
             </div>
+          </div>
+        </section>
 
-            {/* Thin Stats Strip Anchor */}
-            <div className="flex flex-wrap items-center gap-3 pt-1 text-xs font-medium text-[var(--muted)] tabular-nums">
-              <span><strong className="text-[var(--text)]">{courses.length}</strong> courses</span>
-              <span aria-hidden="true">|</span>
-              <span><strong className="text-[var(--text)]">620+</strong> DSA problems</span>
-              <span aria-hidden="true">|</span>
-              <span><strong className="text-[var(--text)]">Verified</strong> credentials</span>
+        {/* Technology grid */}
+        <section id="technologies" className="flex flex-col gap-4">
+          <SectionHeading title="Explore by Technology" subtitle="" href="/courses" />
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 lg:grid-cols-10">
+            {TECHNOLOGIES.map(({ label, icon: TechIcon, to, className }) => (
+              <Link key={label} to={to} className="flex h-[94px] flex-col items-center justify-center gap-2 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] text-center shadow-sm transition hover:-translate-y-0.5 hover:border-[#9b91ef]">
+                <span className={`grid h-10 w-10 place-items-center rounded-[10px] ${className}`}>
+                  <TechIcon className="h-5 w-5" />
+                </span>
+                <span className="text-[11px] font-bold">{label}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* Popular courses */}
+        <section id="courses" className="flex flex-col gap-4">
+          <SectionHeading title="Popular Courses" subtitle="Most loved courses by our learners" href="/courses?sort=popular" />
+          <div className="flex gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:overflow-visible">
+            {popularCourses.map((course) => (
+              <CourseCard key={course.id} course={course} owned={isLoggedIn && isEnrolled(course.id)} />
+            ))}
+          </div>
+        </section>
+
+        {/* Learning paths and playground */}
+        <section id="playground" className="grid gap-6 lg:grid-cols-12">
+          <div className="flex flex-col gap-4 lg:col-span-6">
+            <SectionHeading title="Learning Paths" subtitle="Structured learning journeys to master skills" href="/learning-paths" />
+            <div className="grid h-full grid-cols-12 gap-4 rounded-[16px] border border-[var(--border)] bg-gradient-to-br from-[#f5f2ff] to-[#eeecff] p-4 dark:from-[var(--surface)] dark:to-[var(--elevated)]">
+              <div className="col-span-12 flex flex-col gap-2 sm:col-span-8">
+                {[
+                  { title: "Full-Stack Developer Roadmap", meta: "12 courses • 8 projects", icon: Layers3, to: "/learning-paths" },
+                  { title: "AI & Machine Learning Roadmap", meta: "10 courses • 6 projects", icon: Sparkles, to: "/learning-paths" },
+                  { title: "DevOps Engineer Roadmap", meta: "9 courses • 5 projects", icon: Cloud, to: "/learning-paths" },
+                ].map(({ title, meta, icon: PathIcon, to }) => (
+                  <Link key={title} to={to} className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-sm transition hover:border-[#9b91ef]">
+                    <span className="flex min-w-0 items-center gap-3">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[9px] bg-[#eeecff] text-[#4f35e5]"><PathIcon className="h-4 w-4" /></span>
+                      <span className="min-w-0">
+                        <b className="block truncate text-[12px]">{title}</b>
+                        <small className="text-[10px] text-[var(--muted)]">{meta}</small>
+                      </span>
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--muted)]" />
+                  </Link>
+                ))}
+              </div>
+              <div className="hidden items-center justify-center sm:col-span-4 sm:flex">
+                <svg className="h-44 w-36" viewBox="0 0 140 180" fill="none" aria-hidden="true">
+                  <path d="M25 165C25 130 105 130 105 98C105 68 45 72 45 45C45 25 85 22 98 18" stroke="#C6BFFF" strokeWidth="14" strokeLinecap="round" />
+                  <path d="M25 165C25 130 105 130 105 98C105 68 45 72 45 45C45 25 85 22 98 18" stroke="#4F35E5" strokeWidth="3" strokeDasharray="6 6" strokeLinecap="round" />
+                  <circle cx="25" cy="165" r="7" fill="#4F35E5" /><circle cx="105" cy="98" r="7" fill="#6B4EFF" /><circle cx="45" cy="45" r="7" fill="#4F35E5" />
+                </svg>
+              </div>
             </div>
           </div>
 
-          {/* Right Compact Code Preview Visual */}
-          <div className="hidden lg:block lg:col-span-5">
-            <div className="astra-card p-5 space-y-3 bg-[var(--surface)]">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--danger)]" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--warning)]" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--success)]" />
+          <div className="flex flex-col gap-4 lg:col-span-6">
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2.5"><span className="h-6 w-1 rounded-full bg-[#4f35e5]" /><h2 className="text-[20px] font-bold">Hands-on Coding Playground</h2></div>
+                <p className="mt-1 pl-[14px] text-[12px] text-[var(--muted)]">Code, practice and get instant feedback</p>
+              </div>
+              <Link to="/playground" className="mb-0.5 rounded-full bg-[#4f35e5] px-3 py-1.5 text-[11px] font-bold text-white">Try Playground</Link>
+            </div>
+            <div className="grid h-full min-h-[206px] overflow-hidden rounded-[16px] border border-[var(--border)] bg-[var(--surface)] shadow-sm sm:grid-cols-12">
+              <div className="flex flex-col justify-between bg-[#1e1b38] p-4 text-[#e1e0ff] sm:col-span-8">
+                <div className="flex items-center justify-between">
+                  <select
+                    value={language}
+                    onChange={(event) => setLanguage(event.target.value as keyof typeof PLAYGROUND_SNIPPETS)}
+                    className="rounded-md border border-[#474556] bg-[#272840] px-2 py-1 text-[10px] text-white"
+                  >
+                    <option value="java">Java</option><option value="python">Python</option><option value="js">JavaScript</option>
+                  </select>
+                  <span className="text-[10px] text-[#c8c4d8]">{language === "java" ? "Main.java" : language === "python" ? "main.py" : "main.js"}</span>
                 </div>
                 <Badge variant="primary">Interactive Lab</Badge>
               </div>
