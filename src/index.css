@@ -3292,9 +3292,9 @@ textarea {
 }
 
 @media (max-width: 1050px) {
-  .nav-links {
-    margin-left: 10px;
-    gap: 16px;
+  .nav .nav-links {
+    margin-left: 12px;
+    gap: 0;
   }
 
   .browser {
