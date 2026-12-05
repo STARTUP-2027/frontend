@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense, type ReactNode } from "react";
+import { useState, useEffect, useRef, Suspense, type ReactNode } from "react";
 import LoggedInSidebar from "./components/LoggedInSidebar";
 import { Link, useNavigate } from "react-router";
 import { usePathname } from "next/navigation";
@@ -20,12 +20,14 @@ import AstraLogoMark from "./app/components/AstraLogoMark";
 type IconName =
   | "arrow"
   | "award"
+  | "bell"
   | "bolt"
   | "book"
   | "chart"
   | "check"
   | "chevron"
   | "clock"
+  | "close"
   | "code"
   | "file"
   | "globe"
