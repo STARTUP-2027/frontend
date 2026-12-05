@@ -381,67 +381,39 @@ export default function HomePageView() {
             </div>
           </div>
 
-        {/* Learning Paths & DSA Sheets (Equal Height) */}
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-          <div className="flex flex-col space-y-4">
-            <SectionHeading
-              title="Learning Paths"
-              subtitle="Structured learning journeys to master skills"
-              href="/learning-paths"
-            />
-            <div className="flex-1 flex flex-col justify-between gap-2.5">
-              {LEARNING_PATHS.map((p) => (
-                <Link
-                  key={p.id}
-                  to={p.href}
-                  className="astra-card p-4 flex-1 flex items-center justify-between gap-3 hover:border-[var(--primary)] transition-colors group"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--primary)] flex items-center justify-center shrink-0">
-                      {p.icon}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold text-[var(--text)] truncate group-hover:text-[var(--primary)]">
-                        {p.title}
-                      </div>
-                      <div className="text-xs text-[var(--muted)] tabular-nums">{p.meta}</div>
-                    </div>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-[var(--muted)] shrink-0" />
-                </Link>
-              ))}
+          <div className="flex flex-col gap-4 lg:col-span-6">
+            <SectionHeading title="Certifications & Achievements" subtitle="Showcase your skills with verified certificates" href="/profile" />
+            <div className="flex h-full items-center justify-between rounded-[16px] border border-[var(--border)] bg-gradient-to-br from-[#f5f2ff] to-[#eeecff] p-6 dark:from-[var(--surface)] dark:to-[var(--elevated)]">
+              <div className="flex items-center gap-4">
+                <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-700"><GraduationCap className="h-8 w-8" /></span>
+                <div><h3 className="text-[18px] font-bold leading-6">Complete Courses.<br />Earn Certificates.</h3><p className="mt-1 text-[10px] text-[var(--muted)]">Stand out in your resume and career.</p></div>
+              </div>
+              <div className="hidden w-44 flex-col items-center rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-4 text-center shadow-sm sm:flex">
+                <b className="text-[12px]">Certificate</b><small className="text-[10px] text-[var(--muted)]">of Completion</small><span className="mt-2 h-1 w-16 rounded-full bg-[#eeecff]" /><Trophy className="mt-2 h-5 w-5 text-amber-500" />
+              </div>
             </div>
           </div>
+        </section>
 
-          <div className="flex flex-col space-y-4">
-            <SectionHeading
-              title="DSA Sheets"
-              subtitle="Practice with curated problem sets"
-              href="/dsa-sheet"
-            />
-            <div className="flex-1 flex flex-col justify-between gap-2.5">
-              {DSA_SHEETS.map((s) => (
-                <Link
-                  key={s.id}
-                  to={s.href}
-                  className="astra-card p-4 flex-1 flex items-center justify-between gap-3 hover:border-[var(--primary)] transition-colors group"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--primary)] flex items-center justify-center shrink-0">
-                      {s.icon}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold text-[var(--text)] truncate group-hover:text-[var(--primary)]">
-                        {s.title}
-                      </div>
-                      <div className="text-xs text-[var(--muted)] tabular-nums">{s.problems}</div>
-                    </div>
-                  </div>
-                  <span className="px-3 py-1 rounded-lg bg-[var(--accent-soft)] text-[var(--primary)] text-xs font-semibold shrink-0">
-                    Start Practice
-                  </span>
-                </Link>
-              ))}
+        {/* Enterprise and community */}
+        <section id="enterprise" className="grid gap-6 lg:grid-cols-12">
+          <div className="grid items-center gap-4 overflow-hidden rounded-[16px] border border-[var(--border)] bg-gradient-to-r from-[#f5f2ff] to-[#eeecff] p-6 sm:grid-cols-12 lg:col-span-7 dark:from-[var(--surface)] dark:to-[var(--elevated)]">
+            <div className="flex flex-col items-start gap-3 sm:col-span-7">
+              <h2 className="text-[18px] font-bold leading-6">Upskill your engineering team with Astra Academy</h2>
+              <p className="text-[11px] text-[var(--muted)]">Track progress, conduct assessments and build a skilled workforce.</p>
+              <Link to="/enterprise" className="inline-flex items-center gap-1 rounded-full bg-[#4f35e5] px-4 py-2 text-[11px] font-bold text-white">Explore Enterprise Solutions <ArrowRight className="h-3.5 w-3.5" /></Link>
+            </div>
+            <img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=700" alt="Engineering team collaborating" className="h-36 w-full rounded-[12px] object-cover sm:col-span-5" />
+          </div>
+          <div className="flex items-center justify-between gap-4 rounded-[16px] border border-[var(--border)] bg-gradient-to-r from-[#f5f2ff] to-[#eeecff] p-6 lg:col-span-5 dark:from-[var(--surface)] dark:to-[var(--elevated)]">
+            <div className="flex flex-col items-start gap-3">
+              <h2 className="text-[18px] font-bold">Join Our Developer Community</h2>
+              <p className="text-[11px] text-[var(--muted)]">Ask questions, share projects and grow together.</p>
+              <Link to="/arena" className="inline-flex items-center gap-1 rounded-full bg-[#4f35e5] px-4 py-2 text-[11px] font-bold text-white">Join Community <ArrowRight className="h-3.5 w-3.5" /></Link>
+            </div>
+            <div className="hidden flex-col items-end gap-2 sm:flex">
+              <div className="flex -space-x-2">{["AS", "PV", "RM"].map((name, index) => <span key={name} className="grid h-9 w-9 place-items-center rounded-full border-2 border-white text-[8px] font-bold text-white" style={{ background: ["#22c55e", "#f97316", "#6366f1"][index] }}>{name}</span>)}</div>
+              <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[9px] font-bold">10K+ Members</span>
             </div>
           </div>
         </section>
