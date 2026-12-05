@@ -97,13 +97,14 @@ function CourseCard({ course, owned }: { course: Course; owned: boolean }) {
             alt={course.title}
             className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
           />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
           {course.featured && (
-            <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-bold">
-              🔥 Bestseller
+            <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-1 text-[9px] font-bold text-amber-900">
+              <Star className="h-3 w-3 fill-amber-500" /> Bestseller
             </span>
           )}
-          <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md bg-slate-950/80 text-white text-[10px] font-semibold inline-flex items-center gap-1 tabular-nums">
-            <Clock className="w-3 h-3" /> {course.duration}
+          <span className="absolute bottom-3 right-3 rounded-full bg-slate-950/90 px-2 py-1 text-[9px] font-bold text-white">
+            {course.duration}
           </span>
         </div>
 
