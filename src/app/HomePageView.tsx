@@ -76,33 +76,19 @@ function SectionHeading({
         <p className="mt-1 pl-[14px] text-[12px] text-[var(--muted)]">{subtitle}</p>
       </div>
       {href && (
-        <Link
-          to={href}
-          className="text-xs font-semibold text-[var(--primary)] hover:underline inline-flex items-center gap-1 shrink-0"
-        >
-          View all <ArrowRight className="w-3.5 h-3.5" />
+        <Link to={href} className="mb-0.5 inline-flex shrink-0 items-center gap-1 text-[12px] font-bold text-[#4f35e5] hover:underline">
+          View all <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       )}
     </div>
   );
 }
 
-function CompactCourseCard({
-  course,
-  owned,
-  progressPercent,
-}: {
-  course: Course;
-  owned: boolean;
-  progressPercent: number;
-}) {
-  const skills = course.skills.slice(0, 3);
-  const extraSkills = Math.max(0, course.skills.length - 3);
-
+function CourseCard({ course, owned }: { course: Course; owned: boolean }) {
   return (
     <Link
       to={owned ? `/learn/${course.id}` : `/courses/${course.id}`}
-      className="astra-card overflow-hidden flex flex-col justify-between min-w-[260px] sm:min-w-0 snap-start hover:border-[var(--primary)] transition-colors group"
+      className="group flex min-w-[235px] flex-col justify-between overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)] shadow-[0_1px_3px_rgba(15,23,42,.06)] transition sm:min-w-0 hover:-translate-y-0.5 hover:border-[#9b91ef]"
     >
       <div>
         <div className="relative aspect-video bg-[var(--elevated)] overflow-hidden">
