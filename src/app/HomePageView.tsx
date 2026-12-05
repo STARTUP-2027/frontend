@@ -125,13 +125,12 @@ function CourseCard({ course, owned }: { course: Course; owned: boolean }) {
           </div>
         </div>
       </div>
-
-      <div className="px-4 pb-4 pt-2 border-t border-[var(--border-soft)] flex items-center justify-between gap-2">
-        <span className="px-3 py-1 rounded-full border border-[var(--primary)] text-[var(--primary)] text-xs font-semibold">
-          {owned ? `Continue (${progressPercent}%)` : "Enroll"}
+      <div className="flex items-center justify-between px-4 pb-4">
+        <span className="rounded-full bg-[#4f35e5] px-3 py-1.5 text-[11px] font-bold text-white">
+          {owned ? "Continue" : "Enroll"}
         </span>
-        <span className="text-xs font-semibold text-[var(--muted)] group-hover:text-[var(--primary)] inline-flex items-center gap-1">
-          View details <ArrowRight className="w-3 h-3" />
+        <span className="flex items-center gap-1 text-[11px] font-bold text-[var(--text)] group-hover:text-[#4f35e5]">
+          View Details <ArrowRight className="h-3 w-3" />
         </span>
       </div>
     </Link>
@@ -141,7 +140,7 @@ function CourseCard({ course, owned }: { course: Course; owned: boolean }) {
 export default function HomePageView() {
   const navigate = useNavigate();
   const { isLoggedIn } = useAuth();
-  const { courses, enrolledCourseIds, isEnrolled, getCourseProgress } = useCourses();
+  const { courses, isEnrolled, getCourseProgress } = useCourses();
   const [query, setQuery] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
 
