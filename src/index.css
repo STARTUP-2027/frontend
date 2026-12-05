@@ -5484,7 +5484,7 @@ textarea {
     box-shadow: var(--shadow);
   }
 
-  .nav-links.open {
+  .nav .nav-links.open {
     display: flex;
   }
 
@@ -5498,7 +5498,7 @@ textarea {
     width: 100%;
   }
 
-  .nav-trigger {
+  .nav .nav-trigger {
     justify-content: space-between;
     width: 100%;
     padding: 5px 0;
