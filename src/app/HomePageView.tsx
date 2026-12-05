@@ -107,38 +107,22 @@ function CourseCard({ course, owned }: { course: Course; owned: boolean }) {
             {course.duration}
           </span>
         </div>
-
-        <div className="p-4 space-y-2.5">
-          <div className="flex items-center justify-between gap-2 text-xs text-[var(--muted)] tabular-nums">
-            <span className="inline-flex items-center gap-1">
-              <Star className="w-3.5 h-3.5 text-[var(--warning)] fill-current" />
-              <strong className="text-[var(--text)]">{course.rating}</strong>
-              <span>({course.studentsCount.toLocaleString()} learners)</span>
-            </span>
-            <Badge variant={course.price === 0 ? "success" : "neutral"}>
-              {course.price === 0 ? "Free" : `$${course.price}`}
-            </Badge>
+        <div className="p-4">
+          <div className="flex items-center gap-1 text-[11px]">
+            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+            <b>{course.rating}</b>
+            <span className="text-[var(--muted)]">({course.studentsCount.toLocaleString()} learners)</span>
           </div>
-
-          <h3 className="text-sm font-bold text-[var(--text)] line-clamp-2 group-hover:text-[var(--primary)] transition-colors">
+          <h3 className="mt-2 line-clamp-2 min-h-[40px] text-[14px] font-bold leading-[20px] text-[var(--text)] group-hover:text-[#4f35e5]">
             {course.title}
           </h3>
-
-          {skills.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              {skills.map((s) => (
-                <span
-                  key={s}
-                  className="px-2 py-0.5 rounded-md bg-[var(--elevated)] border border-[var(--border)] text-[11px] font-medium text-[var(--muted)]"
-                >
-                  {s}
-                </span>
-              ))}
-              {extraSkills > 0 && (
-                <span className="text-[11px] font-medium text-[var(--muted)]">+{extraSkills}</span>
-              )}
-            </div>
-          )}
+          <div className="mt-2 flex flex-wrap gap-1">
+            {course.skills.slice(0, 3).map((skill) => (
+              <span key={skill} className="rounded-full bg-[var(--elevated)] px-2 py-1 text-[9px] text-[var(--muted)]">
+                {skill}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 
