@@ -336,62 +336,50 @@ export default function HomePageView() {
                 </Link>
               ))}
             </div>
-          </section>
-        )}
-
-        {/* Popular Courses */}
-        <section className="space-y-4">
-          <SectionHeading
-            title="Popular Courses"
-            subtitle="Most loved courses by our learners"
-            href="/courses?sort=popular"
-          />
-          <div className="flex gap-4 overflow-x-auto pb-2 snap-x md:grid md:grid-cols-2 lg:grid-cols-4 md:overflow-visible">
-            {popularCourses.map((c) => (
-              <CompactCourseCard
-                key={c.id}
-                course={c}
-                owned={isLoggedIn && isEnrolled(c.id)}
-                progressPercent={getCourseProgress(c.id).percentage}
-              />
-            ))}
+          </div>
+          <div className="flex flex-col gap-4 lg:col-span-6">
+            <SectionHeading title="Practice Arena" subtitle="Challenge yourself with daily problems & contests" href="/arena" />
+            <div className="grid h-full min-h-[112px] grid-cols-12 gap-2 rounded-[16px] border border-[var(--border)] bg-[var(--elevated)] p-4">
+              <Link to="/arena" className="col-span-12 flex items-center gap-3 rounded-[12px] bg-gradient-to-r from-[#4f35e5] to-[#522ee7] p-4 text-white sm:col-span-8">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[10px] bg-amber-100 text-amber-800"><Trophy className="h-6 w-6" /></span>
+                <div><b className="block text-[13px]">Daily Coding Challenge</b><small className="text-[10px] text-white/80">Solve today&apos;s problem and maintain your streak!</small></div>
+              </Link>
+              <div className="col-span-12 grid grid-cols-2 gap-2 sm:col-span-4 sm:grid-cols-1">
+                {[{ value: "15", label: "Day Streak", icon: Zap }, { value: "Top 5%", label: "Leaderboard", icon: BarChart3 }].map(({ value, label, icon: ArenaIcon }) => (
+                  <div key={label} className="flex items-center gap-2 rounded-[9px] border border-[var(--border)] bg-[var(--surface)] p-2">
+                    <ArenaIcon className="h-4 w-4 text-[#4f35e5]" /><div><b className="block text-[11px]">{value}</b><small className="text-[9px] text-[var(--muted)]">{label}</small></div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* New Courses (Compact 2-Column List Cards, Distinct from Popular) */}
-        {newCourses.length > 0 && (
-          <section className="space-y-4">
-            <SectionHeading
-              title="New Courses"
-              subtitle="Discover the latest courses added to our platform"
-              href="/courses?sort=newest"
-            />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {newCourses.map((c) => (
-                <Link
-                  key={c.id}
-                  to={`/courses/${c.id}`}
-                  className="astra-card p-3.5 flex items-center justify-between gap-3 hover:border-[var(--primary)] transition-colors group"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--primary)] flex items-center justify-center shrink-0">
-                      <BookOpen className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold text-[var(--text)] truncate group-hover:text-[var(--primary)]">
-                        {c.title}
-                      </div>
-                      <div className="text-xs text-[var(--muted)] tabular-nums">
-                        {c.level} · {c.duration} · {c.price === 0 ? "Free" : `$${c.price}`}
-                      </div>
-                    </div>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-[var(--muted)] group-hover:text-[var(--primary)] shrink-0" />
-                </Link>
-              ))}
+        {/* DSA and certificates */}
+        <section id="dsa" className="grid gap-6 lg:grid-cols-12">
+          <div className="flex flex-col gap-4 lg:col-span-6">
+            <SectionHeading title="DSA Sheets & Interview Preparation" subtitle="Follow structured sheets for interviews" href="/dsa-sheet" />
+            <div className="grid h-full grid-cols-12 gap-4 rounded-[16px] border border-[var(--border)] bg-[var(--elevated)] p-4">
+              <div className="col-span-12 space-y-2 sm:col-span-8">
+                {[
+                  { title: "Blind 75 Sheet", meta: "75 Problems", icon: Braces },
+                  { title: "Striver's DSA Sheet", meta: "191 Questions", icon: BarChart3 },
+                  { title: "Pattern-wise DSA", meta: "450+ Problems", icon: Network },
+                ].map(({ title, meta, icon: SheetIcon }) => (
+                  <Link key={title} to="/dsa-sheet" className="flex items-center justify-between rounded-[9px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-sm">
+                    <span className="flex items-center gap-3"><span className="grid h-8 w-8 place-items-center rounded-[8px] bg-[#eeecff] text-[#4f35e5]"><SheetIcon className="h-4 w-4" /></span><span><b className="block text-[11px]">{title}</b><small className="text-[9px] text-[var(--muted)]">{meta}</small></span></span>
+                    <ArrowRight className="h-3.5 w-3.5 text-[var(--muted)]" />
+                  </Link>
+                ))}
+              </div>
+              <div className="hidden items-center justify-center sm:col-span-4 sm:flex">
+                <svg className="h-32 w-32" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                  <rect x="16" y="72" width="16" height="32" rx="4" fill="#C6BFFF" /><rect x="42" y="54" width="16" height="50" rx="4" fill="#8C80FF" /><rect x="68" y="34" width="16" height="70" rx="4" fill="#6B4EFF" />
+                  <path d="M16 58L48 34L66 42L96 14" stroke="#4F35E5" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /><path d="M82 14H96V28" stroke="#4F35E5" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
             </div>
-          </section>
-        )}
+          </div>
 
         {/* Learning Paths & DSA Sheets (Equal Height) */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
