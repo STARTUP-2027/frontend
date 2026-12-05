@@ -479,12 +479,14 @@ export function SiteNav() {
               </div>
 
               <Link to="/courses" className={`nav-pill-link ${isActivePath("/courses") ? "nav-link-active" : ""}`}>
-                <Icon name="file" size={15} />
+                <Icon name="book" size={15} />
                 <span>Courses</span>
+                <span className="nav-chevron inline-flex"><Icon name="chevron" size={13} /></span>
               </Link>
               <Link to="/dsa-sheet" className={`nav-pill-link ${isActivePath("/dsa-sheet") ? "nav-link-active" : ""}`}>
-                <Icon name="code" size={15} />
-                <span>DSA Sheet</span>
+                <Icon name="check" size={15} />
+                <span>DSA Sheets</span>
+                <span className="nav-chevron inline-flex"><Icon name="chevron" size={13} /></span>
               </Link>
               <div className="nav-item">
                 <button
