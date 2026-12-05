@@ -91,11 +91,11 @@ function CourseCard({ course, owned }: { course: Course; owned: boolean }) {
       className="group flex min-w-[235px] flex-col justify-between overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)] shadow-[0_1px_3px_rgba(15,23,42,.06)] transition sm:min-w-0 hover:-translate-y-0.5 hover:border-[#9b91ef]"
     >
       <div>
-        <div className="relative aspect-video bg-[var(--elevated)] overflow-hidden">
+        <div className="relative h-[160px] overflow-hidden bg-slate-950">
           <img
-            src={course.thumbnailUrl || "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600"}
+            src={course.thumbnailUrl || "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=700"}
             alt={course.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
           />
           {course.featured && (
             <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-bold">
