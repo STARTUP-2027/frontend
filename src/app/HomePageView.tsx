@@ -4,17 +4,24 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import {
   ArrowRight,
-  BookOpen,
-  ChevronRight,
-  Clock,
-  Code,
-  Layers,
-  Map,
-  Rocket,
+  BarChart3,
+  Braces,
+  Cloud,
+  Code2,
+  Cpu,
+  FlaskConical,
+  GraduationCap,
+  Layers3,
+  Leaf,
+  LockKeyhole,
+  Network,
   Search,
+  Shield,
   Sparkles,
   Star,
   Trophy,
+  Users,
+  Zap,
 } from "lucide-react";
 import { useAuth } from "./context/AuthContext";
 import { useCourses, type Course } from "./context/CourseContext";
