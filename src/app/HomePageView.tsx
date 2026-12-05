@@ -184,17 +184,11 @@ export default function HomePageView() {
                 <Search className="h-4 w-4 shrink-0 text-[var(--muted)]" />
                 <input
                   value={query}
-                  onFocus={() => setShowSuggestions(true)}
-                  onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setShowSuggestions(true);
-                  }}
+                  onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search courses... (e.g. React, System Design, AI)"
-                  aria-label="Search courses"
-                  className="flex-1 bg-transparent px-2 py-1.5 text-sm text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none"
+                  className="min-w-0 flex-1 bg-transparent px-2.5 text-[13px] outline-none placeholder:text-[var(--muted)]"
                 />
-                <Button type="submit" size="sm">
+                <button type="submit" className="rounded-full bg-[#4f35e5] px-5 py-2.5 text-[12px] font-bold text-white transition hover:bg-[#3d28bd]">
                   Search
                 </Button>
               </form>
