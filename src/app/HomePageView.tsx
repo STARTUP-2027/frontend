@@ -26,35 +26,36 @@ import {
 import { useAuth } from "./context/AuthContext";
 import { useCourses, type Course } from "./context/CourseContext";
 import { SiteFooter, SiteNav } from "../App";
-import { Badge, Button } from "../components/ui";
+import CourseAdventureBanner from "./components/CourseAdventureBanner";
+import CareerSkillsSection from "./components/CareerSkillsSection";
 
-const CATEGORY_CHIPS = [
-  { id: "all", label: "All", href: "/courses" },
-  { id: "system-design", label: "System Design", href: "/courses?q=System%20Design" },
-  { id: "ai", label: "AI", href: "/courses?category=ai" },
-  { id: "web", label: "Web Dev", href: "/courses?category=fullstack" },
-  { id: "cloud", label: "Cloud", href: "/courses?category=devops" },
-  { id: "security", label: "Cybersecurity", href: "/courses?category=security" },
-  { id: "english", label: "English", href: "/courses?q=English" },
+const TECHNOLOGIES = [
+  { label: "Java", icon: CoffeeIcon, to: "/courses?q=Java", className: "bg-rose-50 text-rose-600" },
+  { label: "Python", icon: Braces, to: "/courses?q=Python", className: "bg-indigo-50 text-indigo-600" },
+  { label: "JavaScript", icon: Code2, to: "/courses?q=JavaScript", className: "bg-amber-50 text-amber-700" },
+  { label: "React", icon: Zap, to: "/courses?q=React", className: "bg-violet-50 text-violet-600" },
+  { label: "Angular", icon: Shield, to: "/courses?q=Angular", className: "bg-red-50 text-red-600" },
+  { label: "Spring Boot", icon: Leaf, to: "/courses?q=Spring%20Boot", className: "bg-emerald-50 text-emerald-700" },
+  { label: "Docker", icon: Layers3, to: "/courses?q=Docker", className: "bg-blue-50 text-blue-600" },
+  { label: "Kubernetes", icon: Network, to: "/courses?q=Kubernetes", className: "bg-indigo-50 text-indigo-600" },
+  { label: "AI/ML", icon: Cpu, to: "/courses?category=ai", className: "bg-violet-50 text-violet-600" },
+  { label: "Cloud", icon: Cloud, to: "/courses?category=devops", className: "bg-sky-50 text-sky-600" },
 ];
 
-const LEARNING_PATHS = [
-  { id: "ai-engineer", title: "AI & Autonomous Agents", meta: "4 courses · 48h", href: "/learning-paths", icon: <Code className="w-4 h-4" /> },
-  { id: "fullstack-architect", title: "Full-Stack & Distributed Systems", meta: "5 courses · 62h", href: "/learning-paths", icon: <Layers className="w-4 h-4" /> },
-  { id: "cloud-security", title: "Cloud, Kubernetes & Zero Trust", meta: "4 courses · 44h", href: "/learning-paths", icon: <Map className="w-4 h-4" /> },
-];
+const PLAYGROUND_SNIPPETS = {
+  java: `1  public class Hello {\n2    public static void main(String[] args) {\n3      System.out.println("Hello Astra!");\n4    }\n5  }`,
+  python: `1  def greet(name: str) -> None:\n2      print(f"Hello {name}!")\n3  \n4  greet("Astra")`,
+  js: `1  function greet(name) {\n2    console.log(\`Hello \${name}!\`);\n3  }\n4  greet("Astra");`,
+};
 
-const DSA_SHEETS = [
-  { id: "pattern-wise", title: "Pattern-wise 620+ Sheet", problems: "620+ Problems", href: "/dsa-sheet", icon: <Code className="w-4 h-4" /> },
-  { id: "blind-75", title: "Blind 75 Roadmap", problems: "75 Handpicked Questions", href: "/dsa-sheet", icon: <Trophy className="w-4 h-4" /> },
-  { id: "striver-a2z", title: "Striver's DSA Sheet", problems: "191 Questions", href: "/dsa-sheet", icon: <Sparkles className="w-4 h-4" /> },
-];
-
-const TESTIMONIALS = [
-  { quote: "The platform is super helpful for both beginners and experienced developers. Highly recommended!", author: "Aman Sharma", initials: "AS", role: "SDE @ Google" },
-  { quote: "Amazing courses and great community. Helped me crack my dream job!", author: "Priya Verma", initials: "PV", role: "Software Engineer" },
-  { quote: "A perfect platform to upgrade skills and stay ahead in this fast-changing tech world.", author: "Rohan Mehta", initials: "RM", role: "SDE @ Microsoft" },
-];
+function CoffeeIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={className} aria-hidden="true">
+      <path d="M5 8h11v7a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5V8Z" />
+      <path d="M16 10h2a3 3 0 0 1 0 6h-3M8 3v2M12 3v2" />
+    </svg>
+  );
+}
 
 function SectionHeading({
   title,
