@@ -355,11 +355,34 @@ export function SiteNav() {
   const pathname = usePathname() || "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notificationsRead, setNotificationsRead] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const notificationButtonRef = useRef<HTMLButtonElement>(null);
+  const notificationDrawerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (!notificationsOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setNotificationsOpen(false);
+    };
+
+    document.body.style.overflow = "hidden";
+    notificationDrawerRef.current?.focus();
+    window.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+      notificationButtonRef.current?.focus();
+    };
+  }, [notificationsOpen]);
 
   const effectiveIsLoggedIn = mounted && isLoggedIn;
   const effectiveUser = mounted ? user : null;
