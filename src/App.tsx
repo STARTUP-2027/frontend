@@ -1052,11 +1052,42 @@ export function SiteFooter() {
               Start learning free
             </Link>
           </div>
-          <div className="space-y-2.5">
-            <h5 className="font-bold uppercase tracking-wider text-[var(--text)]">Astra Academy</h5>
-            <p className="text-[var(--muted)] leading-relaxed">
-              Interactive engineering courses, DSA practice, and verified credentials.
+        </div>
+
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 border-b border-white/15 pb-10 sm:gap-x-6 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+          <div className="col-span-2 flex flex-col items-center text-center md:items-start md:text-left lg:col-span-4">
+            <Link to="/" className="mb-4 inline-flex items-center gap-3" aria-label="Astra Academy home">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl border border-white/20 bg-gradient-to-tr from-blue-500 via-indigo-500 to-cyan-400 p-2 shadow-lg shadow-blue-500/25">
+                <img src="/academy-course-mark.png" alt="" className="h-full w-full object-contain" />
+              </span>
+              <span>
+                <span className="block text-xl font-black tracking-tight">Astra Academy</span>
+                <span className="block text-xs font-semibold tracking-wide text-cyan-200">Learn. Practice. Build.</span>
+              </span>
+            </Link>
+            <p className="max-w-md text-sm leading-6 text-white/75">
+              Practical engineering courses, structured learning paths, coding challenges, and verified credentials—all in one place.
             </p>
+            <div className="my-5 flex flex-wrap justify-center gap-2 md:justify-start">
+              {["Project-based courses", "Hands-on labs", "Career-ready skills"].map((item) => (
+                <span key={item} className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-medium text-white/85">
+                  {item}
+                </span>
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              {quickLinks.map((item) => (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  aria-label={item.label}
+                  title={item.label}
+                  className="grid h-10 w-10 place-items-center rounded-xl border border-white/15 bg-white/10 text-cyan-100 shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:border-cyan-200/40 hover:bg-cyan-300/15 hover:text-white"
+                >
+                  <Icon name={item.icon} size={18} />
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
 
