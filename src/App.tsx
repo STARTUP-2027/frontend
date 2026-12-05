@@ -497,7 +497,7 @@ export function SiteNav() {
                       : ""
                   }`}
                 >
-                  <Icon name="bolt" size={15} />
+                  <Icon name="trophy" size={15} />
                   <span>Arena</span>
                   <span className="nav-chevron inline-flex">
                     <Icon name="chevron" size={13} />
@@ -532,8 +532,9 @@ export function SiteNav() {
                 </div>
               </div>
               <Link to="/pricing" className={`nav-pill-link ${isActivePath("/pricing") ? "nav-link-active" : ""}`}>
-                <Icon name="sparkles" size={15} />
+                <Icon name="award" size={15} />
                 <span>Pricing</span>
+                <span className="nav-chevron inline-flex"><Icon name="chevron" size={13} /></span>
               </Link>
             </>
           ) : effectiveUser?.role === "admin" ? (
