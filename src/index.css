@@ -6083,6 +6083,48 @@ textarea {
   }
 }
 
+@media (max-width: 360px) {
+  .nav {
+    padding-right: 7px;
+    padding-left: 8px;
+  }
+
+  .nav .logo {
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  .nav .logo svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .nav .nav-actions {
+    gap: 3px;
+  }
+
+  .nav .nav-actions .theme-icon-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .nav .nav-cta-pill {
+    min-height: 30px;
+    min-width: 0;
+    padding: 6px 7px;
+    font-size: 9px;
+  }
+
+  .nav-cta-arrow {
+    display: none;
+  }
+
+  .menu-button {
+    width: 28px;
+    height: 28px;
+  }
+}
+
 /* ==========================================================================
    DEDICATED PRODUCT PAGES (Analytics, AI Automations, Integrations, Security)
    ========================================================================== */
