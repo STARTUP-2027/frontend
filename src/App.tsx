@@ -404,7 +404,6 @@ export function SiteNav() {
           <Link to="/" aria-label="Astra Academy home" className="hover:opacity-90 transition-opacity">
             <Logo />
           </Link>
-          <span className="nav-divider hidden lg:block" aria-hidden="true" />
         </div>
 
         {/* Navigation Links */}
@@ -416,7 +415,7 @@ export function SiteNav() {
                   type="button"
                   className={`nav-trigger ${isActivePath("/courses") ? "nav-link-active" : ""}`}
                 >
-                  <Icon name="grid" size={15} />
+                  <Icon name="globe" size={15} />
                   <span>Course Domains</span>
                   <span className="nav-chevron inline-flex">
                     <Icon name="chevron" size={13} />
@@ -478,8 +477,6 @@ export function SiteNav() {
                   </div>
                 </div>
               </div>
-
-              <span className="nav-divider hidden xl:block" aria-hidden="true" />
 
               <Link to="/courses" className={`nav-pill-link ${isActivePath("/courses") ? "nav-link-active" : ""}`}>
                 <Icon name="file" size={15} />
