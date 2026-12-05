@@ -418,29 +418,27 @@ export default function HomePageView() {
           </div>
         </section>
 
-        {/* Short Testimonials Strip */}
-        <section className="space-y-4">
-          <SectionHeading title="Trusted by Engineers" />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {TESTIMONIALS.map((t) => (
-              <div key={t.author} className="astra-card p-5 flex flex-col justify-between gap-4">
-                <p className="text-xs text-[var(--text)] leading-relaxed">&ldquo;{t.quote}&rdquo;</p>
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-soft)]">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-7 h-7 rounded-full bg-[var(--primary)] text-white text-[11px] font-bold flex items-center justify-center">
-                      {t.initials}
-                    </span>
-                    <div>
-                      <div className="text-xs font-bold text-[var(--text)]">{t.author}</div>
-                      <div className="text-[11px] text-[var(--muted)]">{t.role}</div>
-                    </div>
-                  </div>
-                  <span className="text-xs text-[var(--warning)] font-bold">★★★★★</span>
+        {/* Testimonials */}
+        <section className="flex flex-col gap-4">
+          <SectionHeading title="What Our Learners Say" subtitle="Real stories from our amazing community" href="/community" />
+          <div className="grid gap-4 md:grid-cols-3">
+            {[
+              { quote: "Astra Academy helped me crack FAANG interviews. The content is amazing!", name: "Aman Sharma", role: "SDE @ Google", initials: "AS" },
+              { quote: "The React and system design courses took my skills to the next level.", name: "Priya Verma", role: "Full Stack Engineer", initials: "PV" },
+              { quote: "Structured learning paths and daily practice made preparation simple.", name: "Rohan Mehta", role: "SDE @ Microsoft", initials: "RM" },
+            ].map((review) => (
+              <article key={review.name} className="flex h-full flex-col justify-between gap-4 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+                <p className="text-[12px] leading-5 text-[var(--text)]">&ldquo;{review.quote}&rdquo;</p>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2"><span className="grid h-10 w-10 place-items-center rounded-full bg-[#eeecff] text-[10px] font-bold text-[#4f35e5]">{review.initials}</span><div><b className="block text-[11px]">{review.name}</b><small className="text-[10px] text-[var(--muted)]">{review.role}</small></div></div>
+                  <span className="text-[10px] tracking-[1px] text-amber-400">★★★★★</span>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </section>
+
+        <CourseAdventureBanner />
       </main>
 
       <SiteFooter />
