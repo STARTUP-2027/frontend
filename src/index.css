@@ -309,12 +309,12 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  max-width: 1220px;
-  min-height: 60px;
-  margin: auto;
-  padding: 6px 10px 6px 18px;
+  width: 100%;
+  min-height: 92px;
+  margin: 0;
+  padding: 8px clamp(16px, 3.2vw, 64px);
   border: 1px solid var(--border);
-  border-radius: 9999px;
+  border-radius: 0;
   background: var(--nav-bg);
   box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
   backdrop-filter: blur(20px);
