@@ -1,0 +1,101 @@
+.footer-fog-layer-1 {
+  animation: footerFogDrift 24s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.footer-fog-layer-2 {
+  animation: footerFogDriftReverse 30s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.footer-fog-layer-3 {
+  animation: footerFogBreath 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.footer-fog-wisp {
+  animation: footerWispFloat 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.footer-cta-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: footerCtaShimmer 6.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.dark .footer-cta-shimmer::after {
+  background: linear-gradient(90deg, transparent, rgba(165, 180, 252, 0.14), transparent);
+}
+
+@keyframes footerFogDrift {
+  0%,
+  100% {
+    transform: translate3d(-6%, 0, 0) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(8%, -14px, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes footerFogDriftReverse {
+  0%,
+  100% {
+    transform: translate3d(6%, 8px, 0) scale(1.04);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(-8%, -10px, 0) scale(0.96);
+    opacity: 0.95;
+  }
+}
+
+@keyframes footerFogBreath {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translateY(-10px) scaleY(1.08);
+    opacity: 0.95;
+  }
+}
+
+@keyframes footerWispFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.15);
+    opacity: 0.85;
+  }
+}
+
+@keyframes footerCtaShimmer {
+  0%,
+  65% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(140%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-fog-layer-1,
+  .footer-fog-layer-2,
+  .footer-fog-layer-3,
+  .footer-fog-wisp,
+  .footer-cta-shimmer::after {
+    animation: none;
+  }
+}

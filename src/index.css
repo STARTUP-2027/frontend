@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap");
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -342,7 +342,7 @@ textarea {
 .nav .nav-links a.nav-pill-link,
 .nav .nav-trigger {
   gap: 7px;
-  padding: 10px 9px;
+  padding: 9px 11px;
   font-size: 16px;
 }
 
@@ -405,16 +405,16 @@ textarea {
   }
 
   .nav .nav-links {
-    gap: 0;
+    gap: 2px;
     margin-left: 12px;
   }
 
   .nav .nav-links a.nav-pill-link,
   .nav .nav-trigger {
     gap: 5px;
-    padding-right: 5px;
-    padding-left: 5px;
-    font-size: 12px;
+    padding-right: 8px;
+    padding-left: 8px;
+    font-size: 12.5px;
   }
 
   .nav .nav-actions {
@@ -520,7 +520,7 @@ textarea {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   margin-left: 12px;
 }
 
@@ -530,31 +530,16 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 8px 13px;
+  padding: 8px 11px;
   border: 0;
-  border-radius: 9999px;
+  border-radius: 10px;
   color: var(--muted);
   background: transparent;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
-}
-
-.nav-links a.nav-pill-link::after,
-.nav-trigger::after {
-  content: "";
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 2px;
-  height: 2.5px;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, #2563eb, #6366f1);
-  transform: scaleX(0);
-  transform-origin: center;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color 0.18s ease, background-color 0.18s ease;
 }
 
 .nav-links a.nav-pill-link:hover,
@@ -562,8 +547,9 @@ textarea {
 .nav-item:focus-within .nav-trigger,
 .nav-links a.nav-link-active,
 .nav-trigger.nav-link-active {
-  color: var(--accent);
-  background: rgba(37, 99, 235, 0.08);
+  color: #5022c3;
+  background: #f3f2f7;
+  border: 0;
 }
 
 .dark .nav-links a.nav-pill-link:hover,
@@ -571,16 +557,9 @@ textarea {
 .dark .nav-item:focus-within .nav-trigger,
 .dark .nav-links a.nav-link-active,
 .dark .nav-trigger.nav-link-active {
-  color: #60a5fa;
-  background: rgba(56, 139, 253, 0.14);
-}
-
-.nav-links a.nav-pill-link:hover::after,
-.nav-item:hover .nav-trigger::after,
-.nav-item:focus-within .nav-trigger::after,
-.nav-links a.nav-link-active::after,
-.nav-trigger.nav-link-active::after {
-  transform: scaleX(1);
+  color: #a78bfa;
+  background: rgba(148, 163, 184, 0.16);
+  border: 0;
 }
 
 .nav-links a svg,
