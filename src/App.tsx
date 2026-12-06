@@ -23,12 +23,14 @@ type IconName =
   | "bell"
   | "bolt"
   | "book"
+  | "braces"
   | "chart"
   | "check"
   | "chevron"
   | "clock"
   | "close"
   | "code"
+  | "compass"
   | "file"
   | "globe"
   | "graduation"
@@ -41,6 +43,8 @@ type IconName =
   | "plus"
   | "sparkles"
   | "sun"
+  | "tag"
+  | "terminal"
   | "trophy"
   | "users"
   | "wrench";
@@ -51,12 +55,14 @@ const iconPaths: Record<IconName, ReactNode> = {
   bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>,
   bolt: <path d="m13 2-8 11h7l-1 9 8-12h-7l1-8Z" />,
   book: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" /></>,
+  braces: <><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1" /><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1" /></>,
   chart: <><path d="M4 19V9m6 10V5m6 14v-7m4 7H2" /></>,
   check: <path d="m5 12 4 4L19 6" />,
   chevron: <path d="m8 10 4 4 4-4" />,
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   close: <><path d="m18 6-12 12M6 6l12 12" /></>,
   code: <><path d="m8 9-3 3 3 3m8-6 3 3-3 3m-3-8-2 10" /></>,
+  compass: <><circle cx="12" cy="12" r="9" /><polygon points="15.5 8.5 13.8 13.8 8.5 15.5 10.2 10.2 15.5 8.5" /></>,
   file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6M8 13h8M8 17h5" /></>,
   globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" /></>,
   graduation: <><path d="m2 10 10-5 10 5-10 5-10-5Z" /><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" /></>,
@@ -69,6 +75,8 @@ const iconPaths: Record<IconName, ReactNode> = {
   plus: <path d="M12 5v14M5 12h14" />,
   sparkles: <><path d="m12 3 1.3 3.7L17 8l-3.7 1.3L12 13l-1.3-3.7L7 8l3.7-1.3L12 3Z" /><path d="m19 14 .7 2.3L22 17l-2.3.7L19 20l-.7-2.3L16 17l2.3-.7L19 14ZM5 14l.7 1.3L7 16l-1.3.7L5 18l-.7-1.3L3 16l1.3-.7L5 14Z" /></>,
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
+  tag: <><path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l9 9a2 2 0 0 0 2.82 0l7.17-7.17a2 2 0 0 0 0-2.82l-9-9Z" /><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" /></>,
+  terminal: <><rect x="3" y="4" width="18" height="16" rx="3" /><path d="m7 9 3 3-3 3M13 15h4" /></>,
   trophy: <><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M6 4h12v6a6 6 0 0 1-12 0V4Z" /><path d="M12 16v4M8 20h8" /></>,
   users: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" /></>,
   wrench: <path d="M14.7 6.3a4.5 4.5 0 0 0-6 6l-5.4 5.4a1.5 1.5 0 0 0 2.1 2.1l5.4-5.4a4.5 4.5 0 0 0 6-6l-2.3 2.3-2.1-2.1 2.3-2.3Z" />,
@@ -415,7 +423,7 @@ export function SiteNav() {
                   type="button"
                   className={`nav-trigger ${isActivePath("/courses") ? "nav-link-active" : ""}`}
                 >
-                  <Icon name="globe" size={15} />
+                  <Icon name="compass" size={15} />
                   <span>Course Domains</span>
                   <span className="nav-chevron inline-flex">
                     <Icon name="chevron" size={13} />
@@ -455,7 +463,7 @@ export function SiteNav() {
 
               <div className="nav-item">
                 <button type="button" className="nav-trigger">
-                  <Icon name="layers" size={15} />
+                  <Icon name="terminal" size={15} />
                   <span>Interactive Hubs</span>
                   <span className="nav-chevron inline-flex">
                     <Icon name="chevron" size={13} />
@@ -479,12 +487,12 @@ export function SiteNav() {
               </div>
 
               <Link to="/courses" className={`nav-pill-link ${isActivePath("/courses") ? "nav-link-active" : ""}`}>
-                <Icon name="book" size={15} />
+                <Icon name="graduation" size={15} />
                 <span>Courses</span>
                 <span className="nav-chevron inline-flex"><Icon name="chevron" size={13} /></span>
               </Link>
               <Link to="/dsa-sheet" className={`nav-pill-link ${isActivePath("/dsa-sheet") ? "nav-link-active" : ""}`}>
-                <Icon name="check" size={15} />
+                <Icon name="braces" size={15} />
                 <span>DSA Sheets</span>
                 <span className="nav-chevron inline-flex"><Icon name="chevron" size={13} /></span>
               </Link>
@@ -532,7 +540,7 @@ export function SiteNav() {
                 </div>
               </div>
               <Link to="/pricing" className={`nav-pill-link ${isActivePath("/pricing") ? "nav-link-active" : ""}`}>
-                <Icon name="award" size={15} />
+                <Icon name="tag" size={15} />
                 <span>Pricing</span>
                 <span className="nav-chevron inline-flex"><Icon name="chevron" size={13} /></span>
               </Link>
@@ -945,7 +953,7 @@ export function SiteNav() {
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ flushTop = false }: { flushTop?: boolean } = {}) {
   const { isLoggedIn } = useAuth();
   const [mounted, setMounted] = useState(false);
 
@@ -993,118 +1001,160 @@ export function SiteFooter() {
     },
   ];
 
-  const quickLinks = [
-    { label: "Courses", to: "/courses", icon: "book" },
-    { label: "Playground", to: "/playground", icon: "code" },
-    { label: "Arena", to: "/arena", icon: "trophy" },
-  ] as const;
+  const featuredCourses = [
+    {
+      title: "Full-Stack React & Next.js",
+      meta: "42 Lessons • Hands-on Projects",
+      badge: "Bestseller",
+      to: "/courses?q=React",
+      accent:
+        "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-400/30 dark:bg-indigo-500/20 dark:text-cyan-200",
+    },
+    {
+      title: "System Design & Scalability",
+      meta: "36 Lessons • Architecture Labs",
+      badge: "Popular",
+      to: "/courses?q=System%20Design",
+      accent:
+        "border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-400/30 dark:bg-violet-500/20 dark:text-violet-200",
+    },
+    {
+      title: "GenAI, LLMs & RAG Pipelines",
+      meta: "28 Lessons • Production AI",
+      badge: "Trending",
+      to: "/courses?category=ai",
+      accent:
+        "border-cyan-200 bg-cyan-50 text-cyan-700 dark:border-cyan-400/30 dark:bg-cyan-500/20 dark:text-emerald-200",
+    },
+    {
+      title: "DSA & Coding Interview Sheet",
+      meta: "190+ Problems • Step-by-Step",
+      badge: "Free Track",
+      to: "/dsa-sheet",
+      accent:
+        "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-amber-300/30 dark:bg-amber-500/20 dark:text-amber-200",
+    },
+  ];
 
   return (
-    <footer className="relative isolate mt-8 overflow-hidden bg-slate-950 text-white">
-      <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
-        <img
-          src="/footer-background-mobile.png"
-          alt=""
-          className="h-full w-full object-cover object-center opacity-70 md:hidden"
-        />
-        <img
-          src="/footer-background.png"
-          alt=""
-          className="hidden h-full w-full object-cover object-center opacity-65 md:block"
-        />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#07172c]/90 via-[#10102b]/90 to-[#081225]/95" />
-        <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(147,197,253,.28)_1px,transparent_1px)] [background-size:28px_28px]" />
-        <img
-          src="/academy-course-mark.png"
-          alt=""
-          className="absolute -bottom-5 right-[-28px] w-44 opacity-[0.12] mix-blend-screen sm:w-56 lg:bottom-auto lg:right-[4%] lg:top-[8%] lg:w-[min(38vw,460px)] lg:opacity-[0.14]"
-        />
-        <div className="absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-blue-500/15 blur-[100px]" />
-        <div className="absolute right-[20%] top-0 h-64 w-64 rounded-full bg-fuchsia-500/10 blur-[100px]" />
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-[1280px] px-4 pb-8 pt-10 sm:px-6 sm:pt-12 lg:px-8">
-        <div className="relative mb-12 flex flex-col gap-6 overflow-hidden rounded-[22px] border border-white/15 bg-gradient-to-r from-blue-950/80 via-indigo-950/70 to-slate-900/75 px-5 py-7 shadow-2xl shadow-black/30 backdrop-blur-xl sm:px-7 sm:py-9 lg:flex-row lg:items-center lg:justify-between lg:px-10">
-          <div className="pointer-events-none absolute -right-10 -top-24 h-64 w-64 rounded-full bg-cyan-400/15 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-28 left-[38%] h-56 w-56 rounded-full bg-violet-500/15 blur-3xl" />
+    <footer
+      className={`relative isolate border-t border-slate-200 bg-white text-slate-900 dark:border-white/10 dark:bg-[#0b1024] dark:text-white ${
+        flushTop ? "mt-0" : "mt-8"
+      }`}
+    >
+      <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-10 sm:px-6 sm:pt-12 lg:px-8">
+        {/* Top Student CTA Banner */}
+        <div className="mb-10 flex flex-col gap-6 rounded-[20px] border border-slate-200 bg-slate-50/80 px-5 py-7 dark:border-white/15 dark:bg-white/[0.04] sm:px-7 sm:py-8 lg:flex-row lg:items-center lg:justify-between lg:px-10">
           <div className="max-w-2xl text-center lg:text-left">
-            <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-cyan-200/20 bg-cyan-300/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-200 sm:text-[11px]">
-              <Icon name="sparkles" size={14} /> Your next chapter starts here
-            </p>
-            <h2 className="text-[22px] font-black leading-tight tracking-tight sm:text-3xl">
+            <h2 className="text-[22px] font-black leading-tight tracking-tight text-slate-900 dark:text-white sm:text-3xl">
               Turn what you learn into what you can build.
             </h2>
-            <p className="mt-2 text-[13px] leading-6 text-white/75 sm:text-sm">
-              Pick a course, practice with real challenges, and create projects that move your engineering career forward.
+            <p className="mt-2 text-[13px] leading-6 text-slate-600 dark:text-indigo-100/80 sm:text-sm">
+              Pick a course, practice in live coding sandboxes, and ship portfolio-ready projects that move your engineering career forward.
             </p>
           </div>
           <div className="flex shrink-0 flex-col justify-center gap-3 sm:flex-row">
             <Link
               to="/courses"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-black/15 transition hover:-translate-y-0.5 hover:bg-cyan-50"
+              style={{ color: "#ffffff" }}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#4f35e5] px-5 py-3 text-sm font-extrabold shadow-sm hover:bg-[#432bc9]"
             >
-              Explore courses <Icon name="arrow" size={16} />
+              <span className="text-white">Explore courses</span>
+              <span className="inline-flex text-white"><Icon name="arrow" size={16} /></span>
             </Link>
             <Link
               to="/signup"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-white/20"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-900 hover:border-[#4f35e5] hover:text-[#4f35e5] dark:border-white/25 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
             >
-              Start learning free
+              <span className="text-slate-900 dark:text-white">Start learning free</span>
             </Link>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 border-b border-white/15 pb-10 sm:gap-x-6 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+        {/* Popular Student Courses Strip inside Footer */}
+        <div className="mb-10">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="h-5 w-1 rounded-full bg-[#4f35e5]" />
+              <h3 className="text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:text-base">
+                Popular Courses &amp; Student Tracks
+              </h3>
+            </div>
+            <Link
+              to="/courses"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#4f35e5] hover:underline dark:text-cyan-200"
+            >
+              <span className="text-[#4f35e5] dark:text-cyan-200">Browse all 500+ courses</span>
+              <span className="inline-flex text-[#4f35e5] dark:text-cyan-200"><Icon name="arrow" size={14} /></span>
+            </Link>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {featuredCourses.map((course) => (
+              <Link
+                key={course.title}
+                to={course.to}
+                className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-xs hover:border-[#4f35e5] dark:border-white/15 dark:bg-white/[0.05] dark:hover:border-cyan-300/45"
+              >
+                <div>
+                  <span
+                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${course.accent}`}
+                  >
+                    {course.badge}
+                  </span>
+                  <h4 className="mt-2.5 text-sm font-bold leading-snug text-slate-900 group-hover:text-[#4f35e5] dark:text-white dark:group-hover:text-cyan-200">
+                    {course.title}
+                  </h4>
+                  <p className="mt-1 text-[11.5px] text-slate-600 dark:text-indigo-100/70">{course.meta}</p>
+                </div>
+                <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-[#4f35e5] dark:text-cyan-300">
+                  <span>Start learning</span>
+                  <span className="inline-flex"><Icon name="arrow" size={13} /></span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 border-b border-slate-200 pb-10 dark:border-white/15 sm:gap-x-6 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           <div className="col-span-2 flex flex-col items-center text-center md:items-start md:text-left lg:col-span-4">
             <Link to="/" className="mb-4 inline-flex items-center gap-3" aria-label="Astra Academy home">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl border border-white/20 bg-gradient-to-tr from-blue-500 via-indigo-500 to-cyan-400 p-2 shadow-lg shadow-blue-500/25">
-                <img src="/academy-course-mark.png" alt="" className="h-full w-full object-contain" />
-              </span>
+              <AstraLogoMark size={42} />
               <span>
-                <span className="block text-xl font-black tracking-tight">Astra Academy</span>
-                <span className="block text-xs font-semibold tracking-wide text-cyan-200">Learn. Practice. Build.</span>
+                <span className="block text-xl font-black tracking-tight text-slate-900 dark:text-white">Astra Academy</span>
+                <span className="block text-xs font-semibold tracking-wide text-[#4f35e5] dark:text-cyan-200">Learn. Practice. Build.</span>
               </span>
             </Link>
-            <p className="max-w-md text-sm leading-6 text-white/75">
-              Practical engineering courses, structured learning paths, coding challenges, and verified credentials—all in one place.
+            <p className="max-w-md text-sm leading-6 text-slate-600 dark:text-white/75">
+              Designed for students and lifelong learners: master real-world engineering through structured learning paths, hands-on coding challenges, guided projects, and verified certificates—all in one place.
             </p>
-            <div className="my-5 flex flex-wrap justify-center gap-2 md:justify-start">
-              {["Project-based courses", "Hands-on labs", "Career-ready skills"].map((item) => (
-                <span key={item} className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-medium text-white/85">
-                  {item}
-                </span>
-              ))}
-            </div>
-            <div className="flex items-center gap-2">
-              {quickLinks.map((item) => (
-                <Link
-                  key={item.label}
-                  to={item.to}
-                  aria-label={item.label}
-                  title={item.label}
-                  className="grid h-10 w-10 place-items-center rounded-xl border border-white/15 bg-white/10 text-cyan-100 shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:border-cyan-200/40 hover:bg-cyan-300/15 hover:text-white"
-                >
-                  <Icon name={item.icon} size={18} />
-                </Link>
-              ))}
-            </div>
           </div>
 
           {footerGroups.map((group) => (
-            <nav key={group.title} aria-label={`${group.title} footer links`} className="flex min-w-0 flex-col items-start rounded-xl border border-white/10 bg-white/[0.035] p-3.5 sm:border-0 sm:bg-transparent sm:p-0 lg:col-span-2">
-              <h3 className="mb-3 flex items-center gap-2 text-[13px] font-bold tracking-tight text-white sm:mb-4 sm:text-sm">
-                <span className="h-5 w-1 rounded-full bg-gradient-to-b from-cyan-300 to-violet-400" />
+            <nav
+              key={group.title}
+              aria-label={`${group.title} footer links`}
+              className="flex min-w-0 flex-col items-start rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 sm:border-0 sm:bg-transparent sm:p-0 lg:col-span-2 dark:border-white/10 dark:bg-white/[0.035] dark:sm:bg-transparent"
+            >
+              <h3 className="mb-3 flex items-center gap-2 text-[13px] font-bold tracking-tight text-slate-900 dark:text-white sm:mb-4 sm:text-sm">
+                <span className="h-5 w-1 rounded-full bg-[#4f35e5]" />
                 {group.title}
               </h3>
               <ul className="w-full space-y-2.5 text-left">
                 {group.links.map((item) => (
                   <li key={`${item.label}-${item.to}`}>
                     {item.to.startsWith("mailto:") ? (
-                      <a href={item.to} className="break-words text-[11px] leading-5 text-white/70 transition hover:text-cyan-100 sm:text-[13px]">
+                      <a
+                        href={item.to}
+                        className="break-words text-[11px] font-medium leading-5 text-slate-600 hover:text-[#4f35e5] dark:text-white/70 dark:hover:text-cyan-100 sm:text-[13px]"
+                      >
                         {item.label}
                       </a>
                     ) : (
-                      <Link to={item.to} className="break-words text-[11px] leading-5 text-white/70 transition hover:text-cyan-100 sm:text-[13px]">
+                      <Link
+                        to={item.to}
+                        className="break-words text-[11px] font-medium leading-5 text-slate-600 hover:text-[#4f35e5] dark:text-white/70 dark:hover:text-cyan-100 sm:text-[13px]"
+                      >
                         {item.label}
                       </Link>
                     )}
@@ -1116,14 +1166,14 @@ export function SiteFooter() {
         </div>
 
         <div className="flex flex-col items-center justify-between gap-4 pt-6 text-center sm:flex-row sm:text-left">
-          <p className="text-xs text-white/65 sm:text-sm">
+          <p className="text-xs text-slate-500 dark:text-white/65 sm:text-sm">
             © {new Date().getFullYear()} Astra Academy. All rights reserved.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-white/70">
-            <Link to="/courses" className="transition hover:text-white">Catalog</Link>
-            <Link to="/pricing" className="transition hover:text-white">Pricing</Link>
-            <Link to="/verify" className="transition hover:text-white">Certificates</Link>
-            <a href="mailto:support@astra.edu" className="transition hover:text-white">Contact support</a>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-600 dark:text-white/70">
+            <Link to="/courses" className="font-medium hover:text-[#4f35e5] dark:hover:text-white">Catalog</Link>
+            <Link to="/pricing" className="font-medium hover:text-[#4f35e5] dark:hover:text-white">Pricing</Link>
+            <Link to="/verify" className="font-medium hover:text-[#4f35e5] dark:hover:text-white">Certificates</Link>
+            <a href="mailto:support@astra.edu" className="font-medium hover:text-[#4f35e5] dark:hover:text-white">Contact support</a>
           </div>
         </div>
       </div>
