@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import {
   ArrowLeft,
@@ -39,6 +39,7 @@ import CourseAdventureBanner from "./components/CourseAdventureBanner";
 import CareerSkillsSection from "./components/CareerSkillsSection";
 import HomeHeroSection from "./components/HomeHeroSection";
 import PromoShowcaseBanner from "./components/PromoShowcaseBanner";
+import UpcomingCoursesFallback from "./components/UpcomingCoursesFallback";
 
 const TECHNOLOGIES = [
   { label: "Java", icon: CoffeeIcon, to: "/courses?q=Java", className: "bg-rose-50 text-rose-600" },
@@ -63,24 +64,63 @@ const TECHNOLOGIES = [
   { label: "UI/UX Design", icon: Palette, to: "/courses?category=design", className: "bg-pink-50 text-pink-600" },
 ];
 
+const ENTERPRISE_SLIDES = [
+  {
+    badge: "Astra for Teams",
+    title: "Upskill your engineering team with Astra Academy",
+    desc: "Track cohort progress, run role-based skill assessments, and close critical architecture gaps faster.",
+    statLabel: "94% Completion",
+    statSub: "Across 120+ orgs",
+    cta: "Explore Enterprise Solutions",
+    to: "/enterprise",
+    image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    badge: "Live Assessments",
+    title: "Benchmark React, System Design & AI readiness",
+    desc: "Auto-graded coding sandboxes and interview scorecards built for fast-scaling engineering teams.",
+    statLabel: "10K+ Labs",
+    statSub: "Real-world scenarios",
+    cta: "View Assessment Suite",
+    to: "/enterprise",
+    image: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    badge: "Dedicated Mentors",
+    title: "Custom AI, Cloud & Kubernetes bootcamps",
+    desc: "Tailored 6-week sprint tracks with live code reviews and verified enterprise certifications.",
+    statLabel: "24/7 Support",
+    statSub: "Dedicated solutions team",
+    cta: "Book Team Demo",
+    to: "/enterprise",
+    image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80",
+  },
+];
+
 const LEARNER_REVIEWS = [
   {
     quote: "Astra Academy helped me crack FAANG interviews. The content is amazing!",
     name: "Aman Sharma",
     role: "SDE @ Google",
-    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=80",
+    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&h=240&q=80",
   },
   {
     quote: "The React and system design courses took my skills to the next level.",
     name: "Priya Verma",
     role: "Full Stack Engineer",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&h=120&q=80",
+    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=240&h=240&q=80",
   },
   {
     quote: "Structured learning paths and daily practice made preparation simple.",
     name: "Rohan Mehta",
     role: "SDE @ Microsoft",
-    avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=120&h=120&q=80",
+    avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=240&h=240&q=80",
+  },
+  {
+    quote: "Hands-on coding labs and mock sheets gave me real interview confidence.",
+    name: "Neha Kapoor",
+    role: "Frontend Lead @ Razorpay",
+    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=240&h=240&q=80",
   },
 ];
 
@@ -380,53 +420,81 @@ function SectionHeading({
   );
 }
 
-function CourseCard({ course, owned }: { course: Course; owned: boolean }) {
+const COURSE_HOVER_PREVIEWS = [
+  "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1504639725590-34d0984388bd?auto=format&fit=crop&w=900&q=80",
+];
+
+function CourseCard({ course, owned, index = 0 }: { course: Course; owned: boolean; index?: number }) {
+  const primaryImage = course.thumbnailUrl || "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=700";
+  const hoverImage = COURSE_HOVER_PREVIEWS[index % COURSE_HOVER_PREVIEWS.length];
+
   return (
     <Link
       to={owned ? `/learn/${course.id}` : `/courses/${course.id}`}
-      className="group flex min-w-[235px] flex-col justify-between overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)] shadow-[0_1px_3px_rgba(15,23,42,.06)] transition sm:min-w-0 hover:-translate-y-0.5 hover:border-[#9b91ef]"
+      className="group isolate flex min-w-[245px] flex-col justify-between overflow-hidden rounded-[16px] border border-[var(--border)] bg-[var(--surface)] shadow-sm transition-all duration-300 sm:min-w-0 hover:-translate-y-1 hover:border-[#7c6ef2] hover:shadow-[0_14px_32px_rgba(79,53,229,0.12)]"
     >
       <div>
-        <div className="relative h-[160px] overflow-hidden bg-slate-950">
+        <div className="relative isolate h-[168px] overflow-hidden rounded-t-[15px] bg-slate-950 [transform:translateZ(0)]">
           <img
-            src={course.thumbnailUrl || "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=700"}
+            src={primaryImage}
             alt={course.title}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+            className="h-full w-full object-cover transition-all duration-500 ease-out group-hover:-translate-x-3 group-hover:-translate-y-1 group-hover:scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
+          {/* Secondary preview image sliding in from bottom to left on hover */}
+          <img
+            src={hoverImage}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full translate-x-6 translate-y-full object-cover opacity-0 transition-all duration-500 ease-out group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent" />
           {course.featured && (
-            <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-1 text-[9px] font-bold text-amber-900">
-              <Star className="h-3 w-3 fill-amber-500" /> Bestseller
+            <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-amber-100/95 px-2.5 py-1 text-[9.5px] font-bold text-amber-900 shadow-sm">
+              <Star className="h-3 w-3 fill-amber-500 text-amber-500" /> Bestseller
             </span>
           )}
-          <span className="absolute bottom-3 right-3 rounded-full bg-slate-950/90 px-2 py-1 text-[9px] font-bold text-white">
+          <span className="absolute bottom-3 left-3 rounded-full bg-white/15 px-2.5 py-0.5 text-[9.5px] font-semibold text-white backdrop-blur-md opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+            Preview Course
+          </span>
+          <span className="absolute bottom-3 right-3 rounded-full bg-slate-950/85 px-2.5 py-1 text-[9.5px] font-bold text-white backdrop-blur-sm">
             {course.duration}
           </span>
         </div>
         <div className="p-4">
-          <div className="flex items-center gap-1 text-[11px]">
-            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-            <b>{course.rating}</b>
-            <span className="text-[var(--muted)]">({course.studentsCount.toLocaleString()} learners)</span>
+          <div className="flex items-center justify-between gap-2 text-[11px]">
+            <span className="inline-flex items-center gap-1">
+              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+              <b>{course.rating}</b>
+              <span className="text-[var(--muted)]">({course.studentsCount.toLocaleString()})</span>
+            </span>
+            <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide text-[#4f35e5] dark:bg-indigo-500/15 dark:text-indigo-300">
+              {course.level}
+            </span>
           </div>
-          <h3 className="mt-2 line-clamp-2 min-h-[40px] text-[14px] font-bold leading-[20px] text-[var(--text)] group-hover:text-[#4f35e5]">
+          <h3 className="mt-2 line-clamp-2 min-h-[40px] text-[14px] font-bold leading-[20px] text-[var(--text)] transition-colors group-hover:text-[#4f35e5]">
             {course.title}
           </h3>
-          <div className="mt-2 flex flex-wrap gap-1">
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
             {course.skills.slice(0, 3).map((skill) => (
-              <span key={skill} className="rounded-full bg-[var(--elevated)] px-2 py-1 text-[9px] text-[var(--muted)]">
+              <span key={skill} className="rounded-full border border-[var(--border)] bg-[var(--elevated)] px-2.5 py-0.5 text-[9.5px] font-medium text-[var(--muted)]">
                 {skill}
               </span>
             ))}
           </div>
         </div>
       </div>
-      <div className="flex items-center justify-between px-4 pb-4">
-        <span className="rounded-full bg-[#4f35e5] px-3 py-1.5 text-[11px] font-bold text-white">
-          {owned ? "Continue" : "Enroll"}
+      <div className="flex items-center justify-between border-t border-[var(--border)] px-4 py-3">
+        <span
+          style={{ color: "#ffffff" }}
+          className="rounded-full bg-[#4f35e5] px-3.5 py-1.5 text-[11px] font-bold text-white transition group-hover:bg-[#4029c7]"
+        >
+          {owned ? "Continue" : "Enroll Now"}
         </span>
-        <span className="flex items-center gap-1 text-[11px] font-bold text-[var(--text)] group-hover:text-[#4f35e5]">
-          View Details <ArrowRight className="h-3 w-3" />
+        <span className="flex items-center gap-1 text-[11px] font-bold text-[var(--text)] transition-colors group-hover:text-[#4f35e5]">
+          View Details <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
         </span>
       </div>
     </Link>
@@ -438,6 +506,15 @@ export default function HomePageView() {
   const { courses, isEnrolled } = useCourses();
   const testimonialTrackRef = useRef<HTMLDivElement>(null);
   const [activeReviewIndex, setActiveReviewIndex] = useState(0);
+  const [enterpriseSlide, setEnterpriseSlide] = useState(0);
+  const activeEnterprise = ENTERPRISE_SLIDES[enterpriseSlide];
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setEnterpriseSlide((s) => (s + 1) % ENTERPRISE_SLIDES.length);
+    }, 10000);
+    return () => window.clearInterval(id);
+  }, []);
   const [activeRoadmapId, setActiveRoadmapId] = useState<(typeof LEARNING_ROADMAPS)[number]["id"]>("fullstack");
   const [language, setLanguage] = useState<keyof typeof PLAYGROUND_SNIPPETS>("js");
   const [outputLines, setOutputLines] = useState<string[]>(PLAYGROUND_SNIPPETS.js.output);
@@ -486,7 +563,7 @@ export default function HomePageView() {
 
   const copySnippet = () => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(currentSnippet.plainCode).catch(() => {});
+      navigator.clipboard.writeText(currentSnippet.plainCode).catch(() => { });
     }
     setCopiedCode(true);
     window.setTimeout(() => setCopiedCode(false), 1400);
@@ -496,8 +573,12 @@ export default function HomePageView() {
     <div className="home-page min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <SiteNav />
 
-      <main className="flex w-full max-w-none flex-col gap-10 px-3 pb-10 pt-24 sm:px-4 lg:px-6">
-        <HomeHeroSection />
+      <div className="w-full pt-[72px]">
+        <HomeHeroSection seamless />
+        <PromoShowcaseBanner />
+      </div>
+
+      <main className="mx-auto flex w-full max-w-[1340px] flex-col gap-10 px-4 py-10 sm:px-6 lg:px-8">
 
         {/* Technology grid */}
         <section id="technologies" className="flex flex-col gap-4">
@@ -517,11 +598,19 @@ export default function HomePageView() {
         {/* Popular courses */}
         <section id="courses" className="flex flex-col gap-4">
           <SectionHeading title="Popular Courses" subtitle="Most loved courses by our learners" href="/courses?sort=popular" />
-          <div className="flex gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:overflow-visible">
-            {popularCourses.map((course) => (
-              <CourseCard key={course.id} course={course} owned={isLoggedIn && isEnrolled(course.id)} />
-            ))}
-          </div>
+          {popularCourses.length > 0 ? (
+            <div className="flex gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:overflow-visible">
+              {popularCourses.map((course, idx) => (
+                <CourseCard key={course.id} course={course} owned={isLoggedIn && isEnrolled(course.id)} index={idx} />
+              ))}
+            </div>
+          ) : (
+            <UpcomingCoursesFallback
+              browseHref="/courses?sort=popular"
+              heading="Popular courses are loading soon"
+              subtext="Preview our upcoming flagship tracks or explore the full Astra Academy catalog."
+            />
+          )}
         </section>
 
         {/* Learning paths and playground */}
@@ -539,19 +628,17 @@ export default function HomePageView() {
                       to={roadmap.to}
                       onMouseEnter={() => setActiveRoadmapId(roadmap.id)}
                       onFocus={() => setActiveRoadmapId(roadmap.id)}
-                      className={`group flex items-center justify-between gap-3 rounded-[12px] border bg-[var(--surface)] p-3 shadow-xs transition ${
-                        isActive
-                          ? "border-[#4f35e5] ring-2 ring-[#4f35e5]/10"
-                          : "border-[var(--border)] hover:border-[#9b91ef]"
-                      }`}
+                      className={`group flex items-center justify-between gap-3 rounded-[12px] border bg-[var(--surface)] p-3 shadow-xs transition ${isActive
+                        ? "border-[#4f35e5] ring-2 ring-[#4f35e5]/10"
+                        : "border-[var(--border)] hover:border-[#9b91ef]"
+                        }`}
                     >
                       <span className="flex min-w-0 items-center gap-3">
                         <span
-                          className={`grid h-9 w-9 shrink-0 place-items-center rounded-[10px] transition ${
-                            isActive
-                              ? "bg-[#4f35e5] text-white"
-                              : "bg-[#eeecff] text-[#4f35e5] dark:bg-indigo-500/20 dark:text-indigo-300"
-                          }`}
+                          className={`grid h-9 w-9 shrink-0 place-items-center rounded-[10px] transition ${isActive
+                            ? "bg-[#4f35e5] text-white"
+                            : "bg-[#eeecff] text-[#4f35e5] dark:bg-indigo-500/20 dark:text-indigo-300"
+                            }`}
                         >
                           <PathIcon className="h-4 w-4" />
                         </span>
@@ -561,9 +648,8 @@ export default function HomePageView() {
                         </span>
                       </span>
                       <ArrowRight
-                        className={`h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 ${
-                          isActive ? "text-[#4f35e5]" : "text-[var(--muted)]"
-                        }`}
+                        className={`h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 ${isActive ? "text-[#4f35e5]" : "text-[var(--muted)]"
+                          }`}
                       />
                     </Link>
                   );
@@ -611,11 +697,10 @@ export default function HomePageView() {
                             role="tab"
                             aria-selected={active}
                             onClick={() => handleLanguageChange(langKey)}
-                            className={`rounded-md px-2.5 py-1 text-[10.5px] font-bold transition ${
-                              active
-                                ? "bg-[#4f35e5] text-white shadow-xs"
-                                : "text-slate-400 hover:text-white"
-                            }`}
+                            className={`rounded-md px-2.5 py-1 text-[10.5px] font-bold transition ${active
+                              ? "bg-[#4f35e5] text-white shadow-xs"
+                              : "text-slate-400 hover:text-white"
+                              }`}
                           >
                             {PLAYGROUND_SNIPPETS[langKey].label}
                           </button>
@@ -743,31 +828,80 @@ export default function HomePageView() {
         {/* Projects and arena */}
         <section id="arena" className="grid gap-6 lg:grid-cols-12">
           <div className="flex flex-col gap-4 lg:col-span-6">
-            <SectionHeading title="Build Real-World Projects" subtitle="Apply what you learn by building projects" href="/courses" />
-            <div className="grid h-full grid-cols-1 gap-2 sm:grid-cols-3">
+            <SectionHeading title="Build Real-World Projects" subtitle="Apply what you learn by building production apps" href="/courses" />
+            <div className="grid h-full grid-cols-1 gap-3 sm:grid-cols-3">
               {[
-                { title: "E-Commerce Website", meta: "Easy • 3h", icon: Layers3, tone: "bg-indigo-50 text-indigo-600" },
-                { title: "AI Chatbot with RAG", meta: "Medium • 5h", icon: Sparkles, tone: "bg-violet-50 text-violet-600" },
-                { title: "Microservices Architecture", meta: "Advanced • 8h", icon: Network, tone: "bg-sky-50 text-sky-600" },
-              ].map(({ title, meta, icon: ProjectIcon, tone }) => (
-                <Link key={title} to="/courses" className="flex min-h-[112px] flex-col justify-between rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-sm transition hover:border-[#9b91ef]">
-                  <span className={`grid h-10 w-10 place-items-center rounded-[10px] ${tone}`}><ProjectIcon className="h-5 w-5" /></span>
-                  <div><b className="block text-[11px]">{title}</b><small className="text-[10px] text-[var(--muted)]">{meta}</small></div>
+                { title: "E-Commerce Website", stack: "React · Stripe", badge: "Easy", meta: "3h", icon: Layers3, tone: "bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300", badgeTone: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300" },
+                { title: "AI Chatbot with RAG", stack: "Python · OpenAI", badge: "Medium", meta: "5h", icon: Sparkles, tone: "bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300", badgeTone: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300" },
+                { title: "Microservices Architecture", stack: "Docker · Redis", badge: "Advanced", meta: "8h", icon: Network, tone: "bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300", badgeTone: "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300" },
+              ].map(({ title, stack, badge, meta, icon: ProjectIcon, tone, badgeTone }) => (
+                <Link
+                  key={title}
+                  to="/courses"
+                  className="group flex flex-col justify-between gap-4 rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#7c6ef2] hover:shadow-md"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className={`grid h-10 w-10 place-items-center rounded-[11px] ${tone}`}>
+                      <ProjectIcon className="h-5 w-5" />
+                    </span>
+                    <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-bold ${badgeTone}`}>
+                      {badge}
+                    </span>
+                  </div>
+                  <div>
+                    <b className="block text-[12.5px] leading-snug text-[var(--text)] group-hover:text-[#4f35e5]">{title}</b>
+                    <small className="mt-1 block text-[10.5px] text-[var(--muted)]">{stack} · {meta}</small>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-[var(--border)] pt-2.5 text-[10.5px] font-semibold text-[#4f35e5]">
+                    <span>Build Project</span>
+                    <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                  </div>
                 </Link>
               ))}
             </div>
           </div>
+
           <div className="flex flex-col gap-4 lg:col-span-6">
             <SectionHeading title="Practice Arena" subtitle="Challenge yourself with daily problems & contests" href="/arena" />
-            <div className="grid h-full min-h-[112px] grid-cols-12 gap-2 rounded-[16px] border border-[var(--border)] bg-[var(--elevated)] p-4">
-              <Link to="/arena" className="col-span-12 flex items-center gap-3 rounded-[12px] bg-gradient-to-r from-[#4f35e5] to-[#522ee7] p-4 text-white sm:col-span-8">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[10px] bg-amber-100 text-amber-800"><Trophy className="h-6 w-6" /></span>
-                <div><b className="block text-[13px]">Daily Coding Challenge</b><small className="text-[10px] text-white/80">Solve today&apos;s problem and maintain your streak!</small></div>
+            <div className="grid h-full grid-cols-12 gap-3 rounded-[16px] border border-[var(--border)] bg-[var(--elevated)] p-4">
+              <Link
+                to="/arena"
+                style={{ color: "#ffffff" }}
+                className="group relative col-span-12 flex flex-col justify-between overflow-hidden rounded-[14px] bg-gradient-to-br from-[#4f35e5] via-[#522ee7] to-[#3730a3] p-5 text-white shadow-md sm:col-span-8"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    Daily Challenge
+                  </span>
+                  <span className="text-[10.5px] font-semibold text-white/90">15 mins</span>
+                </div>
+                <div className="my-3 flex items-center gap-3.5">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[12px] bg-amber-100 text-amber-800 shadow-sm">
+                    <Trophy className="h-6 w-6" />
+                  </span>
+                  <div>
+                    <b style={{ color: "#ffffff" }} className="block text-[14px] leading-snug text-white">Daily Coding Challenge</b>
+                    <small style={{ color: "rgba(255,255,255,0.88)" }} className="mt-0.5 block text-[11px] text-white/90">Solve today&apos;s problem and keep your streak alive.</small>
+                  </div>
+                </div>
+                <span style={{ color: "#ffffff" }} className="inline-flex items-center gap-1.5 text-[11px] font-bold text-white">
+                  Solve Now <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                </span>
               </Link>
-              <div className="col-span-12 grid grid-cols-2 gap-2 sm:col-span-4 sm:grid-cols-1">
-                {[{ value: "15", label: "Day Streak", icon: Zap }, { value: "Top 5%", label: "Leaderboard", icon: BarChart3 }].map(({ value, label, icon: ArenaIcon }) => (
-                  <div key={label} className="flex items-center gap-2 rounded-[9px] border border-[var(--border)] bg-[var(--surface)] p-2">
-                    <ArenaIcon className="h-4 w-4 text-[#4f35e5]" /><div><b className="block text-[11px]">{value}</b><small className="text-[9px] text-[var(--muted)]">{label}</small></div>
+              <div className="col-span-12 grid grid-cols-2 gap-3 sm:col-span-4 sm:grid-cols-1">
+                {[
+                  { value: "15 Days", label: "Active Streak", icon: Zap, tone: "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300" },
+                  { value: "Top 5%", label: "Global Rank", icon: BarChart3, tone: "bg-indigo-50 text-[#4f35e5] dark:bg-indigo-500/15 dark:text-indigo-300" },
+                ].map(({ value, label, icon: ArenaIcon, tone }) => (
+                  <div key={label} className="flex items-center gap-3 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-xs">
+                    <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-[10px] ${tone}`}>
+                      <ArenaIcon className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <b className="block text-[13px] font-bold text-[var(--text)]">{value}</b>
+                      <small className="text-[10px] text-[var(--muted)]">{label}</small>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -778,76 +912,245 @@ export default function HomePageView() {
         {/* DSA and certificates */}
         <section id="dsa" className="grid gap-6 lg:grid-cols-12">
           <div className="flex flex-col gap-4 lg:col-span-6">
-            <SectionHeading title="DSA Sheets & Interview Preparation" subtitle="Follow structured sheets for interviews" href="/dsa-sheet" />
-            <div className="grid h-full grid-cols-12 gap-4 rounded-[16px] border border-[var(--border)] bg-[var(--elevated)] p-4">
-              <div className="col-span-12 space-y-2 sm:col-span-8">
+            <SectionHeading title="DSA Sheets & Interview Preparation" subtitle="Follow structured sheets for top tech interviews" href="/dsa-sheet" />
+            <div className="grid h-full grid-cols-12 items-stretch gap-4 rounded-[16px] border border-[var(--border)] bg-[var(--elevated)] p-4">
+              <div className="col-span-12 flex flex-col justify-between gap-2.5 sm:col-span-7">
                 {[
-                  { title: "Blind 75 Sheet", meta: "75 Problems", icon: Braces },
-                  { title: "Striver's DSA Sheet", meta: "191 Questions", icon: BarChart3 },
-                  { title: "Pattern-wise DSA", meta: "450+ Problems", icon: Network },
-                ].map(({ title, meta, icon: SheetIcon }) => (
-                  <Link key={title} to="/dsa-sheet" className="flex items-center justify-between rounded-[9px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-sm">
-                    <span className="flex items-center gap-3"><span className="grid h-8 w-8 place-items-center rounded-[8px] bg-[#eeecff] text-[#4f35e5]"><SheetIcon className="h-4 w-4" /></span><span><b className="block text-[11px]">{title}</b><small className="text-[9px] text-[var(--muted)]">{meta}</small></span></span>
-                    <ArrowRight className="h-3.5 w-3.5 text-[var(--muted)]" />
+                  { title: "Blind 75 Sheet", meta: "75 Problems · Must-Do", pct: "78%", icon: Braces },
+                  { title: "Striver's DSA Sheet", meta: "191 Questions · Complete", pct: "64%", icon: BarChart3 },
+                  { title: "Pattern-wise DSA", meta: "450+ Problems · Curated", pct: "52%", icon: Network },
+                ].map(({ title, meta, pct, icon: SheetIcon }) => (
+                  <Link
+                    key={title}
+                    to="/dsa-sheet"
+                    className="group flex flex-col gap-2 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-xs transition hover:-translate-y-0.5 hover:border-[#7c6ef2]"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-3 min-w-0">
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[9px] bg-[#eeecff] text-[#4f35e5] dark:bg-indigo-500/15 dark:text-indigo-300">
+                          <SheetIcon className="h-4 w-4" />
+                        </span>
+                        <span className="min-w-0">
+                          <b className="block truncate text-[12px] text-[var(--text)] group-hover:text-[#4f35e5]">{title}</b>
+                          <small className="block truncate text-[10px] text-[var(--muted)]">{meta}</small>
+                        </span>
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[#4f35e5]" />
+                    </div>
+                    <div className="h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
+                      <div className="h-full rounded-full bg-gradient-to-r from-[#4f35e5] to-cyan-500" style={{ width: pct }} />
+                    </div>
                   </Link>
                 ))}
               </div>
-              <div className="hidden items-center justify-center sm:col-span-4 sm:flex">
-                <svg className="h-32 w-32" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-                  <rect x="16" y="72" width="16" height="32" rx="4" fill="#C6BFFF" /><rect x="42" y="54" width="16" height="50" rx="4" fill="#8C80FF" /><rect x="68" y="34" width="16" height="70" rx="4" fill="#6B4EFF" />
-                  <path d="M16 58L48 34L66 42L96 14" stroke="#4F35E5" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /><path d="M82 14H96V28" stroke="#4F35E5" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+              <div className="group hidden flex-col justify-between rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs sm:col-span-5 sm:flex">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">DSA Momentum</span>
+                    <b className="text-[13px] text-[var(--text)]">Readiness Score</b>
+                  </div>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-bold text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300">
+                    +84%
+                  </span>
+                </div>
+
+                <div className="relative my-3 flex h-28 items-end justify-between gap-2 border-b border-[var(--border)] px-1 pb-1 pt-6">
+                  {/* Subtle horizontal chart gridlines */}
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-6 border-t border-dashed border-[var(--border)]/70" />
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-[var(--border)]/70" />
+
+                  {[
+                    { h: "34%", color: "from-indigo-200 to-indigo-300 dark:from-indigo-500/30 dark:to-indigo-400/50", delay: "0ms" },
+                    { h: "50%", color: "from-indigo-300 to-indigo-400 dark:from-indigo-500/45 dark:to-indigo-400/65", delay: "120ms" },
+                    { h: "66%", color: "from-indigo-400 to-violet-500", delay: "240ms" },
+                    { h: "80%", color: "from-[#6B4EFF] to-[#4f35e5]", delay: "360ms" },
+                    { h: "96%", color: "from-[#4f35e5] to-cyan-500", delay: "480ms" },
+                  ].map((bar, i) => (
+                    <div key={i} className="relative z-10 flex h-full flex-1 items-end">
+                      <div
+                        className={`w-full rounded-t-md bg-gradient-to-t ${bar.color} transition-all duration-500 group-hover:brightness-110`}
+                        style={{ height: bar.h, animation: `pulse 2.2s ease-in-out ${bar.delay} infinite` }}
+                      />
+                    </div>
+                  ))}
+                  {/* Rising curve overlay */}
+                  <svg viewBox="0 0 120 40" className="pointer-events-none absolute inset-x-1 top-1 h-9 w-[calc(100%-8px)] overflow-visible" fill="none" aria-hidden="true">
+                    <path
+                      d="M4 34 Q 34 26, 58 20 T 112 4"
+                      stroke="#4f35e5"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeDasharray="4 3"
+                    />
+                    <circle cx="112" cy="4" r="3.5" fill="#06b6d4" stroke="#ffffff" strokeWidth="1.5" />
+                  </svg>
+                </div>
+
+                <div className="flex items-center justify-between text-[10px] font-semibold text-[var(--muted)]">
+                  <span>FAANG Track</span>
+                  <span className="font-mono text-[#4f35e5] dark:text-indigo-300">716+ Problems</span>
+                </div>
               </div>
             </div>
           </div>
 
           <div className="flex flex-col gap-4 lg:col-span-6">
             <SectionHeading title="Certifications & Achievements" subtitle="Showcase your skills with verified certificates" href="/profile" />
-            <div className="flex h-full items-center justify-between rounded-[16px] border border-[var(--border)] bg-gradient-to-br from-[#f5f2ff] to-[#eeecff] p-6 dark:from-[var(--surface)] dark:to-[var(--elevated)]">
-              <div className="flex items-center gap-4">
-                <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-700"><GraduationCap className="h-8 w-8" /></span>
-                <div><h3 className="text-[18px] font-bold leading-6">Complete Courses.<br />Earn Certificates.</h3><p className="mt-1 text-[10px] text-[var(--muted)]">Stand out in your resume and career.</p></div>
+            <div className="flex h-full items-center justify-between gap-4 rounded-[16px] border border-[var(--border)] bg-gradient-to-br from-[#f5f2ff] via-[#f8f7ff] to-[#eeecff] p-6 dark:from-[var(--surface)] dark:to-[var(--elevated)]">
+              <div className="flex items-start gap-4">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-amber-100 text-amber-700 shadow-xs">
+                  <GraduationCap className="h-7 w-7" />
+                </span>
+                <div>
+                  <span className="inline-block rounded-full bg-indigo-100 px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-[#4f35e5] dark:bg-indigo-500/20 dark:text-indigo-300">
+                    Verified Credential
+                  </span>
+                  <h3 className="mt-1.5 text-[18px] font-extrabold leading-snug text-[var(--text)]">
+                    Complete Courses.
+                    <br />
+                    Earn Certificates.
+                  </h3>
+                  <p className="mt-1 text-[11px] text-[var(--muted)]">
+                    Stand out in your resume and LinkedIn profile.
+                  </p>
+                  <Link
+                    to="/profile"
+                    className="mt-3 inline-flex items-center gap-1 text-[11.5px] font-bold text-[#4f35e5] hover:underline"
+                  >
+                    View Certificates <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
               </div>
-              <div className="hidden w-44 flex-col items-center rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-4 text-center shadow-sm sm:flex">
-                <b className="text-[12px]">Certificate</b><small className="text-[10px] text-[var(--muted)]">of Completion</small><span className="mt-2 h-1 w-16 rounded-full bg-[#eeecff]" /><Trophy className="mt-2 h-5 w-5 text-amber-500" />
+              <div className="hidden w-48 shrink-0 flex-col items-center rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-4 text-center shadow-md sm:flex">
+                <span className="mb-2 h-1.5 w-12 rounded-full bg-gradient-to-r from-[#4f35e5] to-indigo-400" />
+                <Trophy className="h-6 w-6 text-amber-500" />
+                <b className="mt-2 text-[12.5px] text-[var(--text)]">Certificate</b>
+                <small className="text-[10px] text-[var(--muted)]">of Completion</small>
+                <span className="mt-3 w-full border-t border-dashed border-[var(--border)] pt-2 font-mono text-[9px] font-semibold text-[#4f35e5]">
+                  ASTRA ACADEMY
+                </span>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Enterprise and community */}
+        {/* Enterprise Carousel & Developer Community */}
         <section id="enterprise" className="grid gap-6 lg:grid-cols-12">
-          <div className="grid items-center gap-4 overflow-hidden rounded-[16px] border border-[var(--border)] bg-gradient-to-r from-[#f5f2ff] to-[#eeecff] p-6 sm:grid-cols-12 lg:col-span-7 dark:from-[var(--surface)] dark:to-[var(--elevated)]">
-            <div className="flex flex-col items-start gap-3 sm:col-span-7">
-              <h2 className="text-[18px] font-bold leading-6">Upskill your engineering team with Astra Academy</h2>
-              <p className="text-[11px] text-[var(--muted)]">Track progress, conduct assessments and build a skilled workforce.</p>
-              <Link to="/enterprise" className="inline-flex items-center gap-1 rounded-full bg-[#4f35e5] px-4 py-2 text-[11px] font-bold text-white">Explore Enterprise Solutions <ArrowRight className="h-3.5 w-3.5" /></Link>
+          <div className="relative flex min-h-[260px] flex-col justify-center overflow-hidden rounded-[20px] border border-[var(--border)] bg-gradient-to-br from-[#f5f2ff] via-[#f9f8ff] to-[#ebe7ff] p-6 shadow-sm sm:p-7 lg:col-span-7 dark:from-[var(--surface)] dark:to-[var(--elevated)]">
+            <div className="grid items-center gap-6 sm:grid-cols-12">
+              <div className="flex flex-col items-start gap-3 sm:col-span-6">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#4f35e5] dark:border-indigo-400/25 dark:bg-indigo-500/15 dark:text-indigo-300">
+                    <Sparkles className="h-3 w-3" aria-hidden="true" />
+                    {activeEnterprise.badge}
+                  </span>
+                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-500/15 dark:text-emerald-300">
+                    {activeEnterprise.statLabel}
+                  </span>
+                </div>
+                <h2 className="text-[20px] font-extrabold leading-7 tracking-[-0.02em] text-[var(--text)] sm:text-[22px]">
+                  {activeEnterprise.title}
+                </h2>
+                <p className="text-[12.5px] leading-relaxed text-[var(--muted)]">
+                  {activeEnterprise.desc}
+                </p>
+                <Link
+                  to={activeEnterprise.to}
+                  style={{ color: "#ffffff" }}
+                  className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-[#4f35e5] px-5 py-2.5 text-[11.5px] font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#4029c7]"
+                >
+                  {activeEnterprise.cta} <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+
+                {/* Auto-advance indicator dots (10s interval) */}
+                <div className="mt-1.5 flex items-center gap-1.5">
+                  {ENTERPRISE_SLIDES.map((slide, idx) => (
+                    <button
+                      key={slide.title}
+                      type="button"
+                      aria-label={`Show slide ${idx + 1}: ${slide.badge}`}
+                      onClick={() => setEnterpriseSlide(idx)}
+                      className={`h-1.5 rounded-full transition-all duration-300 ${enterpriseSlide === idx ? "w-7 bg-[#4f35e5]" : "w-2 bg-indigo-200 hover:bg-indigo-300 dark:bg-white/20"}`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="relative isolate overflow-hidden rounded-[16px] border border-[var(--border)] bg-[var(--surface)] shadow-md [transform:translateZ(0)] sm:col-span-6">
+                <img
+                  key={activeEnterprise.image}
+                  src={activeEnterprise.image}
+                  alt={activeEnterprise.title}
+                  className="h-52 w-full object-cover sm:h-[236px]"
+                />
+              </div>
             </div>
-            <img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=700" alt="Engineering team collaborating" className="h-36 w-full rounded-[12px] object-cover sm:col-span-5" />
           </div>
-          <div className="flex items-center justify-between gap-4 rounded-[16px] border border-[var(--border)] bg-gradient-to-r from-[#f5f2ff] to-[#eeecff] p-6 lg:col-span-5 dark:from-[var(--surface)] dark:to-[var(--elevated)]">
-            <div className="flex flex-col items-start gap-3">
-              <h2 className="text-[18px] font-bold">Join Our Developer Community</h2>
-              <p className="text-[11px] text-[var(--muted)]">Ask questions, share projects and grow together.</p>
-              <Link to="/arena" className="inline-flex items-center gap-1 rounded-full bg-[#4f35e5] px-4 py-2 text-[11px] font-bold text-white">Join Community <ArrowRight className="h-3.5 w-3.5" /></Link>
+
+          <div className="flex min-h-[260px] flex-col justify-between rounded-[20px] border border-[var(--border)] bg-gradient-to-br from-[#f5f2ff] via-[#f9f8ff] to-[#ebe7ff] p-6 shadow-sm sm:p-7 lg:col-span-5 dark:from-[var(--surface)] dark:to-[var(--elevated)]">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-col items-start gap-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#4f35e5] dark:border-indigo-400/25 dark:bg-indigo-500/15 dark:text-indigo-300">
+                  Community Hub
+                </span>
+                <h2 className="text-[20px] font-extrabold leading-7 tracking-[-0.02em] text-[var(--text)] sm:text-[22px]">
+                  Join Our Developer Community
+                </h2>
+                <p className="text-[12.5px] leading-relaxed text-[var(--muted)]">
+                  Ask questions, ship open-source projects, and join live weekly code reviews together.
+                </p>
+              </div>
             </div>
-            <div className="hidden flex-col items-end gap-2 sm:flex">
-              <div className="flex -space-x-2">{["AS", "PV", "RM"].map((name, index) => <span key={name} className="grid h-9 w-9 place-items-center rounded-full border-2 border-white text-[8px] font-bold text-white" style={{ background: ["#22c55e", "#f97316", "#6366f1"][index] }}>{name}</span>)}</div>
-              <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[9px] font-bold">10K+ Members</span>
+
+            <div className="my-4 grid grid-cols-3 gap-2.5">
+              {[
+                { val: "10K+", label: "Members" },
+                { val: "240+", label: "Weekly PRs" },
+                { val: "45+", label: "Study Groups" },
+              ].map((stat) => (
+                <div key={stat.label} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2.5 text-center shadow-xs">
+                  <b className="block text-[14px] font-extrabold text-[#4f35e5] dark:text-indigo-300">{stat.val}</b>
+                  <small className="text-[10px] text-[var(--muted)]">{stat.label}</small>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-indigo-200/60 pt-3.5 dark:border-white/10">
+              <Link
+                to="/arena"
+                style={{ color: "#ffffff" }}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#4f35e5] px-5 py-2.5 text-[11.5px] font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#4029c7]"
+              >
+                Join Community <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <div className="flex items-center gap-2">
+                <div className="flex -space-x-2">
+                  {["AS", "PV", "RM", "NK"].map((name, index) => (
+                    <span
+                      key={name}
+                      className="grid h-8 w-8 place-items-center rounded-full border-2 border-white text-[9px] font-bold text-white shadow-xs dark:border-slate-900"
+                      style={{ background: ["#22c55e", "#f97316", "#6366f1", "#06b6d4"][index] }}
+                    >
+                      {name}
+                    </span>
+                  ))}
+                </div>
+                <span className="text-[10.5px] font-semibold text-[var(--muted)]">Active now</span>
+              </div>
             </div>
           </div>
         </section>
 
         {/* Testimonials */}
         <section className="flex flex-col">
-          <div className="relative mb-8 text-center">
+          <div className="relative mb-10 text-center">
             <h2
-              className="text-xl font-extrabold tracking-[-0.03em] text-slate-900"
+              className="text-xl font-extrabold tracking-[-0.03em] text-[var(--text)]"
               style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif" }}
             >
               What Our Learners Say
             </h2>
-            <p className="mt-1 text-xs text-slate-500">Real stories from our amazing community</p>
+            <p className="mt-1 text-xs text-[var(--muted)]">Real stories from our amazing community</p>
             <Link
               to="/community"
               className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#4f35e5] hover:underline md:absolute md:right-0 md:top-1/2 md:mt-0 md:-translate-y-1/2"
@@ -863,34 +1166,34 @@ export default function HomePageView() {
               const card = track.querySelector<HTMLElement>("[data-review-card]");
               if (card) setActiveReviewIndex(Math.round(track.scrollLeft / (card.offsetWidth + 16)));
             }}
-            className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-3 md:overflow-visible"
+            className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2 pt-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-2 lg:grid-cols-4 md:overflow-visible"
             aria-label="Learner testimonials"
           >
             {LEARNER_REVIEWS.map((review) => (
               <article
                 key={review.name}
                 data-review-card
-                className="relative flex min-h-[150px] min-w-full snap-center flex-col items-center rounded-2xl border border-slate-200 bg-white px-5 pb-5 pt-8 text-center shadow-sm transition hover:-translate-y-1 hover:shadow-md md:min-w-0"
+                className="group relative flex min-h-[185px] min-w-full snap-center flex-col items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-5 pb-5 pt-10 text-center shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#8b7ff0] hover:shadow-[0_12px_28px_rgba(79,53,229,0.10)] md:min-w-0"
               >
-                <span
-                  className="absolute -top-5 h-10 w-10 overflow-hidden rounded-full ring-4 ring-white shadow-md"
-                >
+                <span className="absolute -top-6 h-12 w-12 overflow-hidden rounded-full bg-slate-100 ring-4 ring-[var(--surface)] shadow-md">
                   <img
                     src={review.avatar}
-                    alt={`${review.name}`}
+                    alt={review.name}
                     loading="lazy"
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover object-top"
                   />
                 </span>
-                <span className="text-[11px] tracking-[1px] text-amber-400" role="img" aria-label="5 out of 5 stars">
-                  ★★★★★
-                </span>
-                <blockquote className="mt-2 text-xs leading-relaxed text-slate-700">
-                  &ldquo;{review.quote}&rdquo;
-                </blockquote>
-                <footer className="mt-3">
-                  <p className="text-xs font-bold text-slate-900">{review.name}</p>
-                  <p className="mt-0.5 text-[10px] text-slate-500">{review.role}</p>
+                <div className="flex flex-col items-center">
+                  <span className="text-[11px] tracking-[1.5px] text-amber-400" role="img" aria-label="5 out of 5 stars">
+                    ★★★★★
+                  </span>
+                  <blockquote className="mt-2.5 text-[12.5px] leading-relaxed text-[var(--muted)]">
+                    &ldquo;{review.quote}&rdquo;
+                  </blockquote>
+                </div>
+                <footer className="mt-4 w-full border-t border-[var(--border)] pt-3">
+                  <p className="text-xs font-bold text-[var(--text)]">{review.name}</p>
+                  <p className="mt-0.5 text-[10.5px] font-medium text-[#4f35e5] dark:text-indigo-300">{review.role}</p>
                 </footer>
               </article>
             ))}
@@ -901,7 +1204,7 @@ export default function HomePageView() {
               type="button"
               aria-label="Previous testimonial"
               onClick={() => scrollToReview((activeReviewIndex + LEARNER_REVIEWS.length - 1) % LEARNER_REVIEWS.length)}
-              className="grid h-8 w-8 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-[#4f35e5] hover:text-[#4f35e5]"
+              className="grid h-8 w-8 place-items-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-sm transition hover:border-[#4f35e5] hover:text-[#4f35e5]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -913,9 +1216,8 @@ export default function HomePageView() {
                   aria-label={`Show testimonial ${index + 1}`}
                   aria-current={activeReviewIndex === index ? "true" : undefined}
                   onClick={() => scrollToReview(index)}
-                  className={`h-1.5 rounded-full transition-all ${
-                    activeReviewIndex === index ? "w-5 bg-[#4f35e5]" : "w-1.5 bg-slate-300"
-                  }`}
+                  className={`h-1.5 rounded-full transition-all ${activeReviewIndex === index ? "w-5 bg-[#4f35e5]" : "w-1.5 bg-slate-300"
+                    }`}
                 />
               ))}
             </div>
@@ -923,7 +1225,7 @@ export default function HomePageView() {
               type="button"
               aria-label="Next testimonial"
               onClick={() => scrollToReview((activeReviewIndex + 1) % LEARNER_REVIEWS.length)}
-              className="grid h-8 w-8 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-[#4f35e5] hover:text-[#4f35e5]"
+              className="grid h-8 w-8 place-items-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-sm transition hover:border-[#4f35e5] hover:text-[#4f35e5]"
             >
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -932,9 +1234,9 @@ export default function HomePageView() {
 
       </main>
 
-      <PromoShowcaseBanner />
-
-      <CourseAdventureBanner />
+      <div className="w-full overflow-hidden border-t border-[var(--border)]">
+        <CourseAdventureBanner />
+      </div>
 
       <SiteFooter flushTop />
     </div>
