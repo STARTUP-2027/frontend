@@ -1038,33 +1038,53 @@ export function SiteFooter({ flushTop = false }: { flushTop?: boolean } = {}) {
 
   return (
     <footer
-      className={`relative isolate border-t border-slate-200 bg-white text-slate-900 dark:border-white/10 dark:bg-[#0b1024] dark:text-white ${
+      className={`relative isolate overflow-hidden border-t border-indigo-100/90 bg-gradient-to-b from-[#faf9ff] via-white to-[#f4f2ff] text-slate-900 dark:border-white/10 dark:bg-gradient-to-b dark:from-[#0b1024] dark:via-[#080d1c] dark:to-[#050814] dark:text-white ${
         flushTop ? "mt-0" : "mt-8"
       }`}
     >
+      {/* Subtle decorative ambient glow */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 overflow-hidden">
+        <div className="absolute -top-24 left-1/4 h-64 w-64 rounded-full bg-[#4f35e5]/10 blur-3xl dark:bg-[#4f35e5]/20" />
+        <div className="absolute -top-20 right-1/4 h-64 w-64 rounded-full bg-sky-400/10 blur-3xl dark:bg-cyan-500/15" />
+      </div>
+
       <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-10 sm:px-6 sm:pt-12 lg:px-8">
         {/* Top Student CTA Banner */}
-        <div className="mb-10 flex flex-col gap-6 rounded-[20px] border border-slate-200 bg-slate-50/80 px-5 py-7 dark:border-white/15 dark:bg-white/[0.04] sm:px-7 sm:py-8 lg:flex-row lg:items-center lg:justify-between lg:px-10">
-          <div className="max-w-2xl text-center lg:text-left">
-            <h2 className="text-[22px] font-black leading-tight tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+        <div className="relative mb-12 overflow-hidden rounded-[24px] border border-indigo-200/80 bg-gradient-to-br from-[#f6f4ff] via-white to-[#eef6ff] px-6 py-8 shadow-[0_16px_42px_-16px_rgba(79,53,229,0.16)] dark:border-indigo-400/20 dark:bg-gradient-to-br dark:from-[#121936] dark:via-[#0f172a] dark:to-[#131f3b] dark:shadow-[0_20px_50px_-16px_rgba(0,0,0,0.65)] sm:px-8 sm:py-9 lg:flex lg:items-center lg:justify-between lg:px-10">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-[#4f35e5]/10 blur-3xl dark:bg-[#4f35e5]/25"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-16 left-1/3 h-48 w-48 rounded-full bg-sky-400/10 blur-3xl dark:bg-cyan-400/15"
+          />
+
+          <div className="relative z-10 max-w-2xl text-center lg:text-left">
+            <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-indigo-200/90 bg-indigo-50/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#4f35e5] dark:border-indigo-400/30 dark:bg-indigo-500/15 dark:text-indigo-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              Start Building Today
+            </span>
+            <h2 className="text-[22px] font-black leading-tight tracking-tight text-slate-900 dark:text-white sm:text-[30px]">
               Turn what you learn into what you can build.
             </h2>
-            <p className="mt-2 text-[13px] leading-6 text-slate-600 dark:text-indigo-100/80 sm:text-sm">
+            <p className="mt-2 text-[13px] leading-6 text-slate-600 dark:text-slate-300 sm:text-sm">
               Pick a course, practice in live coding sandboxes, and ship portfolio-ready projects that move your engineering career forward.
             </p>
           </div>
-          <div className="flex shrink-0 flex-col justify-center gap-3 sm:flex-row">
+
+          <div className="relative z-10 mt-6 flex shrink-0 flex-col justify-center gap-3 sm:flex-row lg:mt-0">
             <Link
               to="/courses"
               style={{ color: "#ffffff" }}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#4f35e5] px-5 py-3 text-sm font-extrabold shadow-sm hover:bg-[#432bc9]"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#4f35e5] to-[#6366f1] px-5 py-3 text-sm font-extrabold text-white shadow-[0_10px_24px_-6px_rgba(79,53,229,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:from-[#432bc9] hover:to-[#4f35e5]"
             >
-              <span className="text-white">Explore courses</span>
-              <span className="inline-flex text-white"><Icon name="arrow" size={16} /></span>
+              <span style={{ color: "#ffffff" }}>Explore courses</span>
+              <span className="inline-flex" style={{ color: "#ffffff" }}><Icon name="arrow" size={16} /></span>
             </Link>
             <Link
               to="/signup"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-900 hover:border-[#4f35e5] hover:text-[#4f35e5] dark:border-white/25 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300/90 bg-white px-5 py-3 text-sm font-bold text-slate-900 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#4f35e5] hover:text-[#4f35e5] dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
             >
               <span className="text-slate-900 dark:text-white">Start learning free</span>
             </Link>
@@ -1072,29 +1092,29 @@ export function SiteFooter({ flushTop = false }: { flushTop?: boolean } = {}) {
         </div>
 
         {/* Popular Student Courses Strip inside Footer */}
-        <div className="mb-10">
+        <div className="mb-12">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <span className="h-5 w-1 rounded-full bg-[#4f35e5]" />
-              <h3 className="text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:text-base">
+              <span className="h-5 w-1 rounded-full bg-gradient-to-b from-[#4f35e5] to-sky-500" />
+              <h3 className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-base">
                 Popular Courses &amp; Student Tracks
               </h3>
             </div>
             <Link
               to="/courses"
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#4f35e5] hover:underline dark:text-cyan-200"
+              className="group inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white px-3.5 py-1.5 text-xs font-bold text-[#4f35e5] shadow-xs transition-all hover:border-[#4f35e5] hover:bg-indigo-50/70 dark:border-white/15 dark:bg-white/[0.06] dark:text-cyan-200 dark:hover:border-cyan-300/45"
             >
-              <span className="text-[#4f35e5] dark:text-cyan-200">Browse all 500+ courses</span>
-              <span className="inline-flex text-[#4f35e5] dark:text-cyan-200"><Icon name="arrow" size={14} /></span>
+              <span>Browse all 500+ courses</span>
+              <span className="inline-flex transition-transform duration-200 group-hover:translate-x-0.5"><Icon name="arrow" size={13} /></span>
             </Link>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
             {featuredCourses.map((course) => (
               <Link
                 key={course.title}
                 to={course.to}
-                className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-xs hover:border-[#4f35e5] dark:border-white/15 dark:bg-white/[0.05] dark:hover:border-cyan-300/45"
+                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white/90 p-4 shadow-xs backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#4f35e5]/45 hover:shadow-[0_14px_30px_-10px_rgba(79,53,229,0.2)] dark:border-white/12 dark:bg-white/[0.04] dark:hover:border-cyan-300/45 dark:hover:bg-white/[0.07]"
               >
                 <div>
                   <span
@@ -1102,42 +1122,47 @@ export function SiteFooter({ flushTop = false }: { flushTop?: boolean } = {}) {
                   >
                     {course.badge}
                   </span>
-                  <h4 className="mt-2.5 text-sm font-bold leading-snug text-slate-900 group-hover:text-[#4f35e5] dark:text-white dark:group-hover:text-cyan-200">
+                  <h4 className="mt-3 text-sm font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#4f35e5] dark:text-white dark:group-hover:text-cyan-200">
                     {course.title}
                   </h4>
-                  <p className="mt-1 text-[11.5px] text-slate-600 dark:text-indigo-100/70">{course.meta}</p>
+                  <p className="mt-1 text-[11.5px] text-slate-500 dark:text-indigo-100/70">{course.meta}</p>
                 </div>
-                <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-[#4f35e5] dark:text-cyan-300">
+                <span className="mt-4 inline-flex items-center gap-1.5 text-[11.5px] font-bold text-[#4f35e5] dark:text-cyan-300">
                   <span>Start learning</span>
-                  <span className="inline-flex"><Icon name="arrow" size={13} /></span>
+                  <span className="inline-flex transition-transform duration-200 group-hover:translate-x-1"><Icon name="arrow" size={13} /></span>
                 </span>
               </Link>
             ))}
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 border-b border-slate-200 pb-10 dark:border-white/15 sm:gap-x-6 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+        {/* Main Footer Grid */}
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 border-b border-slate-200/80 pb-10 dark:border-white/10 sm:gap-x-6 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           <div className="col-span-2 flex flex-col items-center text-center md:items-start md:text-left lg:col-span-4">
             <Link to="/" className="mb-4 inline-flex items-center gap-3" aria-label="Astra Academy home">
-              <AstraLogoMark size={42} />
+              <AstraLogoMark size={44} />
               <span>
                 <span className="block text-xl font-black tracking-tight text-slate-900 dark:text-white">Astra Academy</span>
-                <span className="block text-xs font-semibold tracking-wide text-[#4f35e5] dark:text-cyan-200">Learn. Practice. Build.</span>
+                <span className="block text-xs font-bold tracking-wide text-[#4f35e5] dark:text-cyan-300">Learn. Practice. Build.</span>
               </span>
             </Link>
-            <p className="max-w-md text-sm leading-6 text-slate-600 dark:text-white/75">
+            <p className="max-w-md text-[13.5px] leading-6 text-slate-600 dark:text-white/75">
               Designed for students and lifelong learners: master real-world engineering through structured learning paths, hands-on coding challenges, guided projects, and verified certificates—all in one place.
             </p>
+            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200/90 bg-emerald-50/90 px-3 py-1 text-[11px] font-semibold text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300">
+              <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.2)]" />
+              All learning sandboxes operational
+            </div>
           </div>
 
           {footerGroups.map((group) => (
             <nav
               key={group.title}
               aria-label={`${group.title} footer links`}
-              className="flex min-w-0 flex-col items-start rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 sm:border-0 sm:bg-transparent sm:p-0 lg:col-span-2 dark:border-white/10 dark:bg-white/[0.035] dark:sm:bg-transparent"
+              className="flex min-w-0 flex-col items-start rounded-2xl border border-slate-200/80 bg-white/70 p-4 sm:border-0 sm:bg-transparent sm:p-0 lg:col-span-2 dark:border-white/10 dark:bg-white/[0.03] dark:sm:bg-transparent"
             >
-              <h3 className="mb-3 flex items-center gap-2 text-[13px] font-bold tracking-tight text-slate-900 dark:text-white sm:mb-4 sm:text-sm">
-                <span className="h-5 w-1 rounded-full bg-[#4f35e5]" />
+              <h3 className="mb-3.5 flex items-center gap-2 text-[13px] font-extrabold tracking-tight text-slate-900 dark:text-white sm:mb-4 sm:text-sm">
+                <span className="h-4 w-1 rounded-full bg-gradient-to-b from-[#4f35e5] to-sky-500" />
                 {group.title}
               </h3>
               <ul className="w-full space-y-2.5 text-left">
@@ -1146,14 +1171,14 @@ export function SiteFooter({ flushTop = false }: { flushTop?: boolean } = {}) {
                     {item.to.startsWith("mailto:") ? (
                       <a
                         href={item.to}
-                        className="break-words text-[11px] font-medium leading-5 text-slate-600 hover:text-[#4f35e5] dark:text-white/70 dark:hover:text-cyan-100 sm:text-[13px]"
+                        className="inline-block break-words text-[12px] font-medium leading-5 text-slate-600 transition-all duration-150 hover:translate-x-0.5 hover:text-[#4f35e5] dark:text-white/70 dark:hover:text-cyan-200 sm:text-[13px]"
                       >
                         {item.label}
                       </a>
                     ) : (
                       <Link
                         to={item.to}
-                        className="break-words text-[11px] font-medium leading-5 text-slate-600 hover:text-[#4f35e5] dark:text-white/70 dark:hover:text-cyan-100 sm:text-[13px]"
+                        className="inline-block break-words text-[12px] font-medium leading-5 text-slate-600 transition-all duration-150 hover:translate-x-0.5 hover:text-[#4f35e5] dark:text-white/70 dark:hover:text-cyan-200 sm:text-[13px]"
                       >
                         {item.label}
                       </Link>
@@ -1165,15 +1190,16 @@ export function SiteFooter({ flushTop = false }: { flushTop?: boolean } = {}) {
           ))}
         </div>
 
+        {/* Bottom Copyright & Quick Links */}
         <div className="flex flex-col items-center justify-between gap-4 pt-6 text-center sm:flex-row sm:text-left">
-          <p className="text-xs text-slate-500 dark:text-white/65 sm:text-sm">
+          <p className="text-xs font-medium text-slate-500 dark:text-white/60 sm:text-[13px]">
             © {new Date().getFullYear()} Astra Academy. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-600 dark:text-white/70">
-            <Link to="/courses" className="font-medium hover:text-[#4f35e5] dark:hover:text-white">Catalog</Link>
-            <Link to="/pricing" className="font-medium hover:text-[#4f35e5] dark:hover:text-white">Pricing</Link>
-            <Link to="/verify" className="font-medium hover:text-[#4f35e5] dark:hover:text-white">Certificates</Link>
-            <a href="mailto:support@astra.edu" className="font-medium hover:text-[#4f35e5] dark:hover:text-white">Contact support</a>
+            <Link to="/courses" className="font-semibold transition-colors hover:text-[#4f35e5] dark:hover:text-white">Catalog</Link>
+            <Link to="/pricing" className="font-semibold transition-colors hover:text-[#4f35e5] dark:hover:text-white">Pricing</Link>
+            <Link to="/verify" className="font-semibold transition-colors hover:text-[#4f35e5] dark:hover:text-white">Certificates</Link>
+            <a href="mailto:support@astra.edu" className="font-semibold transition-colors hover:text-[#4f35e5] dark:hover:text-white">Contact support</a>
           </div>
         </div>
       </div>
