@@ -216,7 +216,7 @@ export default function PromoShowcaseBanner() {
       </div>
 
       {/* Left Content Container */}
-      <div className="relative z-10 flex max-w-7xl flex-col justify-start px-6 py-6 sm:px-10 sm:py-8 lg:h-full lg:flex-row lg:items-center lg:justify-start lg:px-14 lg:py-0">
+      <div className="relative z-10 mx-auto flex max-w-[1340px] flex-col justify-start px-4 py-8 sm:px-6 sm:py-10 lg:h-full lg:flex-row lg:items-center lg:justify-start lg:px-8 lg:py-0">
         <div className="relative flex w-full max-w-[900px] flex-col items-start lg:max-w-[540px]">
           {/* Main Headline */}
           <h2
@@ -241,7 +241,10 @@ export default function PromoShowcaseBanner() {
           </h2>
 
           {/* Subtitle */}
-          <p className="mt-7 max-w-[520px] text-[15.5px] leading-[1.6] text-[#1E293B] sm:mt-9 sm:text-[16px] lg:mt-7">
+          <p
+            style={{ marginTop: "28px" }}
+            className="mt-7 max-w-[520px] text-[15.5px] leading-[1.6] text-[#1E293B] sm:mt-9 sm:text-[16px] lg:mt-7"
+          >
             Explore expert-led courses, get certified,
             <br className="hidden sm:inline" /> and grow your career with Astra Academy.
           </p>
@@ -257,65 +260,65 @@ export default function PromoShowcaseBanner() {
             </span>
           </div>
 
-       <div className="mt-8">
-           {/* Primary CTA Button */}
-          <div className="">
-            <Link
-              to="/courses"
-              style={{ color: "#ffffff" }}
-              className="group inline-flex items-center gap-3.5 rounded-full bg-[#0066FF] py-2 pl-6 pr-2 text-[15px] font-bold shadow-[0_10px_24px_rgba(0,102,255,0.3)] transition hover:-translate-y-0.5 hover:bg-[#0052CC]"
-            >
-              <span className="text-white">Browse Courses</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#0066FF] transition-transform group-hover:translate-x-0.5">
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.6">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                </svg>
-              </span>
-            </Link>
+          <div className="mt-8">
+            {/* Primary CTA Button */}
+            <div className="">
+              <Link
+                to="/courses"
+                style={{ color: "#ffffff" }}
+                className="group inline-flex items-center gap-3.5 rounded-full bg-[#0066FF] py-2 pl-6 pr-2 text-[15px] font-bold shadow-[0_10px_24px_rgba(0,102,255,0.3)] transition hover:-translate-y-0.5 hover:bg-[#0052CC]"
+              >
+                <span className="text-white">Browse Courses</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#0066FF] transition-transform group-hover:translate-x-0.5">
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.6">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                  </svg>
+                </span>
+              </Link>
+            </div>
+
+            {/* Bottom Trust Row */}
+            <div className="mt-5 flex flex-wrap items-center gap-7 text-[13px] font-semibold text-[#0F172A] sm:gap-8">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E6F0FF] text-[#0066FF]">
+                  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"
+                    />
+                  </svg>
+                </span>
+                <span className="leading-tight">
+                  Lifetime
+                  <br />
+                  Access
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E6F0FF] text-[#0066FF]">
+                  <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2a7 7 0 00-4.5 12.35V22l4.5-2.25L16.5 22v-7.65A7 7 0 0012 2zm0 9.5l-2.1 1.1.4-2.34-1.7-1.66 2.35-.34L12 6.1l1.05 2.16 2.35.34-1.7 1.66.4 2.34L12 11.5z" />
+                  </svg>
+                </span>
+                <span>Get Certified</span>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E6F0FF] text-[#0066FF]">
+                  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M4 13v-2a8 8 0 0116 0v2m-14 0a2 2 0 00-2 2v1a2 2 0 002 2h1v-5H6zm12 0h-1v5h1a2 2 0 002-2v-1a2 2 0 00-2-2zm-6 7h3a2 2 0 002-2v-1"
+                    />
+                  </svg>
+                </span>
+                <span>24/7 Support</span>
+              </div>
+            </div>
           </div>
-
-          {/* Bottom Trust Row */}
-          <div className="mt-5 flex flex-wrap items-center gap-7 text-[13px] font-semibold text-[#0F172A] sm:gap-8">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E6F0FF] text-[#0066FF]">
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"
-                  />
-                </svg>
-              </span>
-              <span className="leading-tight">
-                Lifetime
-                <br />
-                Access
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E6F0FF] text-[#0066FF]">
-                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 2a7 7 0 00-4.5 12.35V22l4.5-2.25L16.5 22v-7.65A7 7 0 0012 2zm0 9.5l-2.1 1.1.4-2.34-1.7-1.66 2.35-.34L12 6.1l1.05 2.16 2.35.34-1.7 1.66.4 2.34L12 11.5z" />
-                </svg>
-              </span>
-              <span>Get Certified</span>
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E6F0FF] text-[#0066FF]">
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M4 13v-2a8 8 0 0116 0v2m-14 0a2 2 0 00-2 2v1a2 2 0 002 2h1v-5H6zm12 0h-1v5h1a2 2 0 002-2v-1a2 2 0 00-2-2zm-6 7h3a2 2 0 002-2v-1"
-                  />
-                </svg>
-              </span>
-              <span>24/7 Support</span>
-            </div>
-          </div>
-       </div>
         </div>
 
         {/* Mobile/Tablet Right Visual Fallback */}
