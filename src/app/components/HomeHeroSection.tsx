@@ -20,14 +20,18 @@ const TRENDING_TOPICS = [
   { label: "DSA Sheet", to: "/dsa-sheet" },
 ];
 
-export default function HomeHeroSection() {
+export default function HomeHeroSection({ seamless = false }: { seamless?: boolean }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
 
   return (
     <section
       id="top"
-      className="relative overflow-hidden rounded-[22px] border border-[var(--border)] bg-gradient-to-br from-[#f6f3ff] via-[#fdfcff] to-[#eceaff] p-6 shadow-[0_14px_40px_rgba(79,53,229,.08)] dark:from-[#0f1629] dark:via-[#121a31] dark:to-[#181f3a] dark:shadow-none lg:p-9"
+      className={`relative overflow-hidden bg-gradient-to-br from-[#f6f3ff] via-[#fdfcff] to-[#eceaff] dark:from-[#0f1629] dark:via-[#121a31] dark:to-[#181f3a] ${
+        seamless
+          ? "w-full px-4 py-8 sm:px-6 lg:px-8 lg:py-12"
+          : "rounded-[22px] border border-[var(--border)] p-6 shadow-[0_14px_40px_rgba(79,53,229,.08)] dark:shadow-none lg:p-9"
+      }`}
     >
       {/* Animated background grid & ambient gradient orbs */}
       <div
@@ -43,7 +47,7 @@ export default function HomeHeroSection() {
         className="hero-orb-drift-reverse pointer-events-none absolute -bottom-28 left-1/3 h-72 w-72 rounded-full bg-cyan-300/20 blur-3xl dark:bg-cyan-500/15"
       />
 
-      <div className="relative z-10 grid items-center gap-8 lg:grid-cols-12">
+      <div className={`relative z-10 grid items-center gap-8 lg:grid-cols-12 ${seamless ? "mx-auto max-w-[1340px]" : ""}`}>
         {/* Left Column: Copy, Search, Trending Chips & Animated Metrics */}
         <div className="hero-fade-in-up flex flex-col gap-4 lg:col-span-6">
           <h1 className="text-[32px] font-extrabold leading-[1.1] tracking-[-0.04em] text-[var(--text)] sm:text-[44px] xl:text-[48px]">
