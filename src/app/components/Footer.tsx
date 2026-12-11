@@ -55,9 +55,9 @@ export default function Footer() {
         <img
           src="/images/footer-bg-full.jpg"
           alt=""
-          className="h-full w-full object-cover object-center opacity-35 dark:opacity-15"
+          className="h-full w-full object-cover object-center opacity-75 dark:opacity-35"
         />
-        <div className="absolute inset-0 bg-white/35 dark:bg-[#0C0E15]/65" />
+        <div className="absolute inset-0 bg-gradient-to-b from-white/55 via-white/20 to-white/40 dark:from-[#0C0E15]/75 dark:via-[#0C0E15]/55 dark:to-[#0C0E15]/75" />
       </div>
 
       {/* Ambient Background Waves (matching reference composition) */}
