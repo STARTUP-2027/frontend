@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap");
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -10175,4 +10175,19 @@ textarea {
 .dark .faq-item.open {
   border-color: var(--accent);
   background: rgba(15, 23, 42, 0.95);
+}
+
+@keyframes footer-sparkle {
+  0%, 100% {
+    transform: scale(0.9) rotate(-8deg);
+    opacity: 0.82;
+  }
+  50% {
+    transform: scale(1.18) rotate(10deg);
+    opacity: 1;
+  }
+}
+
+.footer-sparkle-anim {
+  animation: footer-sparkle 2s ease-in-out infinite;
 }
