@@ -1,15 +1,11 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useState } from "react";
-import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
+import React, { createContext, useCallback, useContext } from "react";
+import { GraduationCap } from "lucide-react";
+import { ToastContainer, toast as toastify } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
-type ToastType = "success" | "error" | "info";
-
-interface ToastItem {
-  id: string;
-  message: string;
-  type: ToastType;
-}
+type ToastType = "success" | "error" | "warning" | "info";
 
 interface ToastContextValue {
   toast: (message: string, type?: ToastType) => void;
@@ -18,47 +14,47 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<ToastItem[]>([]);
-
-  const dismiss = useCallback((id: string) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
-  }, []);
-
   const toast = useCallback((message: string, type: ToastType = "info") => {
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    setItems((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => {
-      setItems((prev) => prev.filter((item) => item.id !== id));
-    }, 3500);
+    if (type === "success") {
+      toastify.success(message);
+    } else if (type === "error") {
+      toastify.error(message);
+    } else if (type === "warning") {
+      toastify.warning(message);
+    } else {
+      toastify.info(message);
+    }
   }, []);
 
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
-      <div
-        aria-live="polite"
-        className="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"
-      >
-        {items.map((item) => (
-          <div
-            key={item.id}
-            className="pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-sm text-[var(--text)] shadow-md dark:shadow-none"
-          >
-            {item.type === "success" && <CheckCircle2 className="w-4 h-4 text-[var(--success)] shrink-0" />}
-            {item.type === "error" && <AlertCircle className="w-4 h-4 text-[var(--danger)] shrink-0" />}
-            {item.type === "info" && <Info className="w-4 h-4 text-[var(--primary)] shrink-0" />}
-            <span className="flex-1 text-xs font-medium">{item.message}</span>
-            <button
-              type="button"
-              onClick={() => dismiss(item.id)}
-              aria-label="Dismiss notification"
-              className="text-[var(--muted)] hover:text-[var(--text)] p-0.5 rounded cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        ))}
-      </div>
+      <ToastContainer
+        position="top-center"
+        autoClose={3500}
+        hideProgressBar={false}
+        newestOnTop
+        closeOnClick
+        closeButton={false}
+        pauseOnHover
+        draggable
+        theme="colored"
+        icon={
+          <span className="w-8 h-8 mr-3 rounded-full bg-white/25 border border-white/40 flex items-center justify-center shrink-0 shadow-sm">
+            <GraduationCap className="w-4 h-4 text-white" />
+          </span>
+        }
+        style={{ width: "auto", maxWidth: "460px" }}
+        toastStyle={{
+          borderRadius: "14px",
+          padding: "14px 18px",
+          boxShadow: "0 12px 30px rgba(15, 23, 42, 0.16)",
+          fontSize: "13.5px",
+          fontWeight: 600,
+          lineHeight: 1.45,
+          gap: "10px",
+        }}
+      />
     </ToastContext.Provider>
   );
 }
