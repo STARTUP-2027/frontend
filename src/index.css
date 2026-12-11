@@ -34,7 +34,8 @@
   height: 0px !important;
 }
 
-html, body {
+html,
+body {
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
 }
@@ -74,11 +75,11 @@ body::-webkit-scrollbar {
   --text: #0F172A;
   --foreground: #0F172A;
   --muted: #64748B;
-  --primary: #6366F1;
-  --primary-hover: #7C83FF;
-  --accent: #6366F1;
+  --primary: #123E8A;
+  --primary-hover: #1B52B0;
+  --accent: #123E8A;
   --accent-cyan: #0891B2;
-  --accent-bright: #4F46E5;
+  --accent-bright: #123E8A;
   --accent-soft: rgba(99, 102, 241, 0.12);
   --success: #059669;
   --warning: #D97706;
@@ -103,8 +104,8 @@ body::-webkit-scrollbar {
   --text: #E6EAF5;
   --foreground: #E6EAF5;
   --muted: #9AA6C4;
-  --primary: #6366F1;
-  --primary-hover: #7C83FF;
+  --primary: #123E8A;
+  --primary-hover: #1B52B0;
   --accent: #6366F1;
   --accent-cyan: #22D3EE;
   --accent-purple: #7C83FF;
@@ -124,9 +125,12 @@ body::-webkit-scrollbar {
    GITHUB DARK MODE BORDER-GLOW & SMOOTH MICRO-ANIMATIONS
    ========================================================================== */
 @keyframes borderGlowPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 0 0 1px rgba(88, 166, 255, 0.14), 0 8px 30px rgba(1, 4, 9, 0.45);
   }
+
   50% {
     box-shadow: 0 0 0 1px rgba(163, 113, 247, 0.28), 0 12px 36px rgba(56, 139, 253, 0.14);
   }
@@ -137,6 +141,7 @@ body::-webkit-scrollbar {
     opacity: 0;
     transform: translateY(12px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -614,15 +619,18 @@ textarea {
 
 /* Logged-in Left Collapsible Sidebar Layout */
 @media (min-width: 1024px) {
+
   body.astra-sidebar-open .subpage,
   body.astra-sidebar-open .admin-shell {
     padding-left: 260px;
     transition: padding-left 0.2s ease;
   }
+
   body.astra-sidebar-open.astra-sidebar-collapsed .subpage,
   body.astra-sidebar-open.astra-sidebar-collapsed .admin-shell {
     padding-left: 76px;
   }
+
   body.astra-sidebar-open main.pt-24,
   body.astra-sidebar-open main.pt-28,
   body.astra-sidebar-open main.pt-32 {
@@ -1197,7 +1205,7 @@ textarea {
   border-radius: 10px;
   border: 0;
   color: white;
-  background: var(--accent);
+  background: #123E8A;
   font-size: 13px;
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -1586,7 +1594,7 @@ textarea {
   place-items: center;
   border-radius: 50%;
   color: white;
-  background: var(--accent);
+  background: #123E8A;
   font-size: 7px;
   font-weight: 700;
 }
@@ -1823,7 +1831,7 @@ textarea {
   display: grid;
   place-items: center;
   color: white;
-  background: var(--accent);
+  background: #123E8A;
 }
 
 .float-icon {
@@ -2325,7 +2333,7 @@ textarea {
   height: 82px;
   place-items: center;
   color: white;
-  background: var(--accent);
+  background: #123E8A;
   clip-path: polygon(50% 0, 92% 18%, 85% 70%, 50% 100%, 15% 70%, 8% 18%);
   transform: translate(-50%, -50%);
   filter: drop-shadow(0 4px 10px rgba(37, 99, 235, .2));
@@ -2691,7 +2699,7 @@ textarea {
   place-items: center;
   border-radius: 50%;
   color: white;
-  background: var(--accent);
+  background: #123E8A;
   font-size: 11px;
   font-weight: 700;
 }
@@ -2889,7 +2897,7 @@ textarea {
   padding: 6px 16px;
   border-radius: 0 0 8px 8px;
   color: white;
-  background: var(--accent);
+  background: #123E8A;
   font-size: 8px;
   font-weight: 800;
   letter-spacing: .06em;
@@ -3297,7 +3305,7 @@ textarea {
   border: 0;
   border-radius: 9px;
   color: white;
-  background: var(--accent);
+  background: #123E8A;
   cursor: pointer;
   transition: opacity 0.2s;
 }
@@ -4005,7 +4013,7 @@ textarea {
   border: 0;
   border-radius: 10px;
   color: white;
-  background: var(--accent);
+  background: #123E8A;
   box-shadow: 0 1px 3px rgba(0, 0, 0, .1);
   font-size: 10px;
   font-weight: 700;
@@ -4136,7 +4144,7 @@ textarea {
   padding: 9px 16px;
   border-radius: 8px;
   color: white;
-  background: var(--accent);
+  background: #123E8A;
 }
 
 .sales-layout {
@@ -4284,7 +4292,7 @@ textarea {
   place-items: center;
   border-radius: 50%;
   color: white;
-  background: var(--accent);
+  background: #123E8A;
   font-size: 7px;
   font-weight: 700;
 }
@@ -4470,7 +4478,7 @@ textarea {
   padding: 9px 16px;
   border-radius: 8px;
   color: white;
-  background: var(--accent);
+  background: #123E8A;
   box-shadow: 0 1px 3px rgba(0, 0, 0, .1);
   font-size: 9px;
   font-weight: 700;
@@ -4920,7 +4928,7 @@ textarea {
   padding: 6px 14px;
   border-radius: 0 0 8px 8px;
   color: white;
-  background: var(--accent);
+  background: #123E8A;
   font-size: 6px;
   font-weight: 800;
   letter-spacing: .08em;
@@ -5338,7 +5346,7 @@ textarea {
   border: 1px solid rgba(255, 255, 255, .6);
   border-radius: 50%;
   color: white;
-  background: var(--accent);
+  background: #123E8A;
   box-shadow: 0 4px 16px rgba(37, 99, 235, .3);
   transform: translate(-50%, -50%);
 }
@@ -5489,7 +5497,7 @@ textarea {
 
 .dark .detail-pricing .featured>a {
   color: white;
-  background: var(--accent);
+  background: #123E8A;
 }
 
 .dark .detail-pricing li span {
@@ -10178,10 +10186,13 @@ textarea {
 }
 
 @keyframes footer-sparkle {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: scale(0.9) rotate(-8deg);
     opacity: 0.82;
   }
+
   50% {
     transform: scale(1.18) rotate(10deg);
     opacity: 1;
