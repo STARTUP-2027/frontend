@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Eye, EyeOff, Mail, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Award, BookOpen, CheckCircle2, ChevronDown, ChevronUp, Code2, Eye, EyeOff, GraduationCap, Mail } from "lucide-react";
 import { useAuth } from "./context/AuthContext";
 import AstraLogoMark from "./components/AstraLogoMark";
 import { Badge, Button, useToast } from "../components/ui";
@@ -43,6 +43,43 @@ export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
 
   const [verifyStep, setVerifyStep] = useState(false);
   const [verifyCode, setVerifyCode] = useState("");
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [isAtBottom, setIsAtBottom] = useState(false);
+  const formRef = useRef<HTMLFormElement | null>(null);
+
+  const courseSlides = [
+    {
+      title: "Learn smarter. Not harder.",
+      subtitle: "With Interactive Code Labs & Courses",
+      brandColor: "#124189",
+      boxColor: "#ECF1FF",
+      contColor: "#CAD8FF",
+      image: "/auth-course-1.jpg",
+    },
+    {
+      title: "Master 620+ DSA Patterns",
+      subtitle: "& Multi-Language Execution in Seconds",
+      brandColor: "#7C3AED",
+      boxColor: "#ECE3FF",
+      contColor: "#D9C9FF",
+      image: "/auth-course-2.jpg",
+    },
+    {
+      title: "Earn Verified Credentials",
+      subtitle: "Open Badges 3.0 Ready for LinkedIn",
+      brandColor: "#2563EB",
+      boxColor: "#DEEEFF",
+      contColor: "#B8D9FF",
+      image: "/auth-course-3.jpg",
+    },
+  ];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev === courseSlides.length - 1 ? 0 : prev + 1));
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [courseSlides.length]);
 
   const strength = useMemo(() => getPasswordStrength(password), [password]);
 
@@ -82,7 +119,9 @@ export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
           setVerifyStep(true);
           toast("Account created! Please verify your email.", "success");
         } else {
-          setServerError(res.message || "Unable to create account.");
+          const msg = res.message || "Unable to create account.";
+          setServerError(msg);
+          toast(msg, "error");
         }
       } else {
         const res = await login(email.trim(), password);
@@ -90,11 +129,18 @@ export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
           if (!rememberMe && typeof window !== "undefined") {
             sessionStorage.setItem("astra_session_only", "1");
           }
+          toast("Signed in successfully!", "success");
           navigate(res.redirectTo || "/dashboard");
         } else {
-          setServerError(res.message || "Invalid email or password.");
+          const msg = res.message || "Invalid email or password.";
+          setServerError(msg);
+          toast(msg, "error");
         }
       }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Something went wrong. Please try again.";
+      setServerError(msg);
+      toast(msg, "error");
     } finally {
       setSubmitting(false);
     }
@@ -110,90 +156,100 @@ export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
     "Open Badges 3.0 credentials ready for LinkedIn verification",
   ];
 
+  const activeSlide = courseSlides[currentSlide];
+
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-[var(--bg)] text-[var(--text)]">
-      {/* Left Panel (50% on desktop, hidden on mobile) */}
-      <section
-        className="hidden lg:flex flex-col justify-between p-12 xl:p-16 text-[#E6EAF5] relative overflow-hidden"
-        style={{
-          background: "linear-gradient(145deg, #0B1020 0%, #121A2E 55%, #1A2440 100%)",
-        }}
+    <div className="min-h-screen w-full flex items-center justify-center p-2.5 sm:p-3 lg:h-screen xl:p-4 bg-[var(--bg)]">
+      <div
+        className="relative w-full h-full rounded-2xl p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 transition-colors duration-500 overflow-hidden"
+        style={{ backgroundColor: activeSlide.boxColor }}
       >
-        {/* Subtle Indigo Glow */}
-        <div
-          aria-hidden="true"
-          className="absolute -top-24 -left-24 w-96 h-96 rounded-full pointer-events-none"
-          style={{ background: "radial-gradient(circle, rgba(99,102,241,0.28) 0%, transparent 70%)" }}
-        />
-
-        {/* Top Logo */}
-        <div className="relative z-10">
-          <Link to="/" className="inline-flex items-center gap-2.5">
-            <AstraLogoMark size={32} />
-            <span className="font-bold text-lg tracking-tight text-[#E6EAF5]">
-              Astra <span className="text-[#7C83FF]">Academy</span>
-            </span>
-          </Link>
-        </div>
-
-        {/* Middle Headline & 3 Benefits */}
-        <div className="relative z-10 space-y-6 max-w-md my-auto py-8">
-          <Badge variant="accent">Engineering &amp; AI Platform</Badge>
-          <h1 className="text-3xl xl:text-4xl font-bold tracking-tight text-[#E6EAF5] leading-tight">
-            {isSignup
-              ? "Build real systems. Ship with confidence."
-              : "Welcome back to your engineering workspace."}
-          </h1>
-          <ul className="space-y-3 text-sm text-[#9AA6C4]">
-            {benefits.map((b) => (
-              <li key={b} className="flex items-start gap-2.5">
-                <span className="w-5 h-5 rounded-full bg-[#6366F1]/20 text-[#34D399] flex items-center justify-center shrink-0 mt-0.5">
-                  <Check className="w-3.5 h-3.5" />
-                </span>
-                <span className="leading-relaxed text-[#E6EAF5]/90">{b}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Testimonial pinned at bottom */}
-        <blockquote className="relative z-10 p-5 rounded-2xl bg-[#121A2E]/90 border border-[#26314F] max-w-md space-y-3">
-          <p className="text-sm text-[#E6EAF5] leading-relaxed">
-            &ldquo;Astra Academy replaced five scattered bootcamps. The hands-on RAG labs and DSA sheet helped me land a Staff AI role.&rdquo;
-          </p>
-          <footer className="flex items-center gap-3">
-            <span className="w-8 h-8 rounded-full bg-[#6366F1] text-white text-xs font-bold flex items-center justify-center">
-              AV
-            </span>
+        <Link
+          to="/"
+          aria-label="Back to home"
+          title="Back to home"
+          className="absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-700 hover:text-slate-950 shadow-md border border-slate-200/80 inline-flex items-center justify-center transition-all"
+        >
+          <ArrowLeft className="w-4 h-4" />
+        </Link>
+        {/* Left Panel: Course Carousel */}
+        <section
+          className="hidden lg:flex lg:col-span-7 flex-col justify-between p-8 xl:p-10 rounded-2xl relative overflow-hidden transition-colors duration-500"
+          style={{ backgroundColor: activeSlide.contColor }}
+        >
+          {/* Top Brand */}
+          <div className="flex items-center gap-3">
+            <AstraLogoMark size={36} />
             <div>
-              <div className="text-xs font-bold text-[#E6EAF5]">Aris Vance</div>
-              <div className="text-xs text-[#9AA6C4]">Staff AI Engineer</div>
+              <div className="font-bold text-base leading-tight" style={{ color: activeSlide.brandColor }}>
+                Astra Academy
+              </div>
+              <div className="text-xs text-slate-600 font-medium">
+                Powered By Astra Learning Platform
+              </div>
             </div>
-          </footer>
-        </blockquote>
-      </section>
+          </div>
 
-      {/* Right Panel (50% on desktop, 100% on mobile) */}
-      <section className="flex flex-col min-h-screen p-5 sm:p-8 lg:p-10">
-        {/* Compact Top Bar: Mobile Logo + Back to Home */}
-        <div className="flex items-center justify-between gap-4">
-          <Link to="/" className="lg:hidden inline-flex items-center gap-2">
+          {/* Headline */}
+          <div className="mt-4">
+            <h1
+              className="text-xl xl:text-2xl font-bold leading-snug"
+              style={{ color: activeSlide.brandColor }}
+            >
+              <span className="block truncate">{activeSlide.title}</span>
+              <span className="block truncate">{activeSlide.subtitle}</span>
+            </h1>
+          </div>
+
+          {/* Center Course Illustration */}
+          <div className="h-[270px] flex items-center justify-center my-auto shrink-0">
+            <img
+              src={activeSlide.image}
+              alt={activeSlide.title}
+              className="w-[320px] h-[260px] object-contain rounded-2xl transition-all duration-500"
+            />
+          </div>
+
+          {/* Bottom Dots */}
+          <div className="flex items-center justify-center gap-2">
+            {courseSlides.map((slide, idx) => (
+              <button
+                key={slide.title}
+                type="button"
+                onClick={() => setCurrentSlide(idx)}
+                aria-label={`Go to slide ${idx + 1}`}
+                className="h-2 rounded-full transition-all duration-300 cursor-pointer"
+                style={{
+                  width: currentSlide === idx ? "28px" : "8px",
+                  backgroundColor: currentSlide === idx ? activeSlide.brandColor : "rgba(15, 23, 42, 0.2)",
+                }}
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* Right Panel: Floating White Card */}
+        <section className="lg:col-span-5 flex flex-col items-center justify-center p-2 sm:p-4 min-h-0">
+          <div className="w-full max-w-md max-h-[calc(100vh-5rem)] flex flex-col bg-white text-slate-900 rounded-3xl shadow-2xl p-6 sm:p-8 mt-8 relative">
+            {/* Overlapping Top Circle Icon */}
+            <div className="shrink-0 flex justify-center -mt-16 mb-3">
+              <div className="w-20 h-20 rounded-full bg-[#124189] text-white flex items-center justify-center shadow-lg border-4 border-white">
+                <GraduationCap className="w-10 h-10" />
+              </div>
+            </div>
+        {/* Compact Top Bar: Mobile Logo */}
+        <div className="flex items-center justify-between gap-4 lg:hidden">
+          <Link to="/" className="inline-flex items-center gap-2">
             <AstraLogoMark size={28} />
             <span className="font-bold text-sm tracking-tight text-[var(--text)]">
               Astra <span className="text-[var(--primary)]">Academy</span>
             </span>
           </Link>
-          <Link
-            to="/"
-            className="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--muted)] hover:text-[var(--text)] transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to home
-          </Link>
         </div>
 
-        {/* Centered Form Card (max-w 440px, 16px base text, 44px inputs) */}
-        <div className="flex-1 flex items-center justify-center py-6">
-          <div className="astra-card w-full max-w-[440px] p-6 sm:p-8 space-y-5 text-base">
+        {/* Form Container */}
+        <div className="flex-1 flex flex-col min-h-0">
+          <div className="w-full flex-1 flex flex-col min-h-0 space-y-4 text-base">
             {verifyStep ? (
               <div className="space-y-5 text-center">
                 <div className="w-12 h-12 rounded-2xl bg-[var(--accent-soft)] text-[var(--primary)] flex items-center justify-center mx-auto">
@@ -235,14 +291,12 @@ export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
               </div>
             ) : (
               <>
-                <div className="space-y-1">
-                  <h2 className="text-2xl font-bold tracking-tight text-[var(--text)]">
-                    {isSignup ? "Create your account" : "Sign in"}
+                <div className="text-center space-y-1 mb-4">
+                  <h2 className="text-3xl font-bold tracking-tight text-[#124189]">
+                    {isSignup ? "Create Account" : "Login"}
                   </h2>
-                  <p className="text-sm text-[var(--muted)]">
-                    {isSignup
-                      ? "Start learning with free courses and DSA practice."
-                      : "Enter your credentials to access your workspace."}
+                  <p className="text-sm text-slate-500">
+                    {isSignup ? "to start your learning journey" : "to get started"}
                   </p>
                 </div>
 
@@ -274,43 +328,18 @@ export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
                   </div>
                 )}
 
-                {/* Social OAuth Buttons */}
-                <div className="grid grid-cols-2 gap-2.5">
-                  <Button variant="outline" size="lg" onClick={() => handleOAuth("Google")}>
-                    <span className="font-bold text-sm">G</span> Google
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    leftIcon={
-                      <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.94c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.72-1.53-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.82 1.18 3.08 0 4.41-2.7 5.39-5.27 5.67.41.35.78 1.05.78 2.12v3.14c0 .31.21.66.79.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
-                      </svg>
-                    }
-                    onClick={() => handleOAuth("GitHub")}
-                  >
-                    GitHub
-                  </Button>
-                </div>
+                {/* Form */}
 
-                <div className="relative flex items-center justify-center">
-                  <span className="w-full border-t border-[var(--border)]" />
-                  <span className="px-3 text-xs font-medium text-[var(--muted)] bg-[var(--surface)] uppercase tracking-wider shrink-0">
-                    or
-                  </span>
-                  <span className="w-full border-t border-[var(--border)]" />
-                </div>
-
-                {serverError && (
-                  <div
-                    role="alert"
-                    className="p-3 rounded-xl bg-[var(--danger)]/10 border border-[var(--danger)]/30 text-[var(--danger)] text-xs font-semibold"
-                  >
-                    {serverError}
-                  </div>
-                )}
-
-                <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                <form
+                  ref={formRef}
+                  onSubmit={handleSubmit}
+                  onScroll={(e) => {
+                    const el = e.currentTarget;
+                    setIsAtBottom(el.scrollTop + el.clientHeight >= el.scrollHeight - 16);
+                  }}
+                  noValidate
+                  className="flex-1 overflow-y-auto min-h-0 pr-1 space-y-4"
+                >
                   {isSignup && (
                     <>
                       {/* Compact Segmented Control: Student / Team */}
@@ -517,27 +546,70 @@ export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
                       ? "Create account"
                       : "Sign in"}
                   </Button>
+
+                  <div className="relative flex items-center justify-center pt-1">
+                    <span className="w-full border-t border-slate-200" />
+                    <span className="px-3 text-xs font-medium text-slate-400 bg-white uppercase tracking-wider shrink-0">
+                      or continue with
+                    </span>
+                    <span className="w-full border-t border-slate-200" />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <Button variant="outline" size="md" onClick={() => handleOAuth("Google")}>
+                      <span className="font-bold text-sm">G</span> Google
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="md"
+                      leftIcon={
+                        <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.94c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.72-1.53-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.82 1.18 3.08 0 4.41-2.7 5.39-5.27 5.67.41.35.78 1.05.78 2.12v3.14c0 .31.21.66.79.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+                        </svg>
+                      }
+                      onClick={() => handleOAuth("GitHub")}
+                    >
+                      GitHub
+                    </Button>
+                  </div>
                 </form>
 
-                <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs text-[var(--muted)]">
+                {isSignup && (
+                  <div className="shrink-0 flex justify-center -my-1.5">
+                    <button
+                      type="button"
+                      aria-label={isAtBottom ? "Scroll to top" : "Scroll to bottom"}
+                      onClick={() => {
+                        const el = formRef.current;
+                        if (!el) return;
+                        el.scrollTo({
+                          top: isAtBottom ? 0 : el.scrollHeight,
+                          behavior: "smooth",
+                        });
+                      }}
+                      className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#ECF1FF] hover:bg-[#dce6ff] text-[#124189] border border-[#CAD8FF] shadow-sm animate-bounce cursor-pointer transition-colors"
+                    >
+                      {isAtBottom ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                    </button>
+                  </div>
+                )}
+
+                <div className="shrink-0 pt-3.5 border-t border-slate-100 flex items-center justify-center gap-1.5 text-xs text-slate-500">
                   <span>{isSignup ? "Already have an account?" : "New to Astra Academy?"}</span>
                   <Link
                     to={isSignup ? "/signin" : "/signup"}
-                    className="font-semibold text-[var(--primary)] hover:underline"
+                    className="font-bold text-[#124189] hover:text-[#1d56ad] hover:underline transition-colors"
                   >
                     {isSignup ? "Sign in" : "Create account"}
                   </Link>
-                </div>
-
-                <div className="flex items-center justify-center gap-1.5 text-xs text-[var(--muted)]">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[var(--success)]" />
-                  <span>Encrypted &amp; rate-limited authentication</span>
                 </div>
               </>
             )}
           </div>
         </div>
-      </section>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
