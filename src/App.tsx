@@ -500,11 +500,10 @@ export function SiteNav() {
               <div className="nav-item">
                 <button
                   type="button"
-                  className={`nav-trigger ${
-                    isActivePath("/quizzes") || isActivePath("/hackathons") || isActivePath("/battle") || isActivePath("/contests")
-                      ? "nav-link-active"
-                      : ""
-                  }`}
+                  className={`nav-trigger ${isActivePath("/quizzes") || isActivePath("/hackathons") || isActivePath("/battle") || isActivePath("/contests")
+                    ? "nav-link-active"
+                    : ""
+                    }`}
                 >
                   <Icon name="trophy" size={15} />
                   <span>Arena</span>
@@ -559,11 +558,10 @@ export function SiteNav() {
               <div className="nav-item">
                 <button
                   type="button"
-                  className={`nav-trigger ${
-                    isActivePath("/quizzes") || isActivePath("/hackathons") || isActivePath("/battle") || isActivePath("/contests")
-                      ? "nav-link-active"
-                      : ""
-                  }`}
+                  className={`nav-trigger ${isActivePath("/quizzes") || isActivePath("/hackathons") || isActivePath("/battle") || isActivePath("/contests")
+                    ? "nav-link-active"
+                    : ""
+                    }`}
                 >
                   <Icon name="bolt" size={15} />
                   <span>Arena</span>
@@ -621,11 +619,10 @@ export function SiteNav() {
               <div className="nav-item">
                 <button
                   type="button"
-                  className={`nav-trigger ${
-                    isActivePath("/quizzes") || isActivePath("/hackathons") || isActivePath("/battle") || isActivePath("/contests")
-                      ? "nav-link-active"
-                      : ""
-                  }`}
+                  className={`nav-trigger ${isActivePath("/quizzes") || isActivePath("/hackathons") || isActivePath("/battle") || isActivePath("/contests")
+                    ? "nav-link-active"
+                    : ""
+                    }`}
                 >
                   <Icon name="bolt" size={15} />
                   <span>Arena</span>
@@ -824,9 +821,8 @@ export function SiteNav() {
       </nav>
 
       <div
-        className={`fixed inset-0 z-[100] transition-opacity duration-300 ${
-          notificationsOpen ? "visible opacity-100" : "invisible pointer-events-none opacity-0"
-        }`}
+        className={`fixed inset-0 z-[100] transition-opacity duration-300 ${notificationsOpen ? "visible opacity-100" : "invisible pointer-events-none opacity-0"
+          }`}
         aria-hidden={!notificationsOpen}
       >
         <button
@@ -843,9 +839,8 @@ export function SiteNav() {
           aria-modal="true"
           aria-labelledby="site-notifications-title"
           tabIndex={-1}
-          className={`absolute inset-y-0 right-0 flex h-full w-full max-w-[420px] flex-col border-l border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-2xl outline-none transition-transform duration-300 ease-out ${
-            notificationsOpen ? "translate-x-0" : "translate-x-full"
-          }`}
+          className={`absolute inset-y-0 right-0 flex h-full w-full max-w-[420px] flex-col border-l border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-2xl outline-none transition-transform duration-300 ease-out ${notificationsOpen ? "translate-x-0" : "translate-x-full"
+            }`}
         >
           <div className="border-b border-[var(--border-soft)] bg-gradient-to-br from-[var(--surface)] to-[var(--elevated)] px-5 pb-5 pt-6 sm:px-7">
             <div className="flex items-start justify-between gap-4">
@@ -898,11 +893,10 @@ export function SiteNav() {
                   setNotificationsOpen(false);
                   navigate(notification.href);
                 }}
-                className={`group flex w-full gap-3 rounded-2xl border p-4 text-left transition hover:-translate-y-0.5 hover:border-[var(--primary)] hover:shadow-md ${
-                  notificationsRead
-                    ? "border-[var(--border-soft)] bg-[var(--surface)]"
-                    : "border-[var(--border)] bg-[var(--elevated)]"
-                }`}
+                className={`group flex w-full gap-3 rounded-2xl border p-4 text-left transition hover:-translate-y-0.5 hover:border-[var(--primary)] hover:shadow-md ${notificationsRead
+                  ? "border-[var(--border-soft)] bg-[var(--surface)]"
+                  : "border-[var(--border)] bg-[var(--elevated)]"
+                  }`}
               >
                 <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${notification.tone}`}>
                   <Icon name={notification.icon} size={18} />
