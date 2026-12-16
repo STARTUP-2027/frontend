@@ -97,6 +97,7 @@ export default function PromoShowcaseBanner() {
       aria-label="Astra Academy Featured Courses"
       className="relative w-full min-h-[500px] lg:h-[520px] overflow-hidden bg-gradient-to-r from-[#FFFFFF] via-[#F8FBFF] to-[#EFF5FF] text-[#081B3E]"
     >
+      <div className="relative mx-auto h-full max-w-[1380px]">
       {/* Right-Side Natural Student at Laptop Photo (uncropped full laptop + desk, z-[2]) */}
       <div className="pointer-events-none absolute inset-y-0 right-0 z-[2] hidden w-[56%] overflow-hidden lg:flex lg:items-end lg:justify-end">
         <img
@@ -104,8 +105,8 @@ export default function PromoShowcaseBanner() {
           alt="Student learning on laptop at Astra Academy"
           className="h-full w-auto max-w-none object-contain object-right-bottom"
           style={{
-            WebkitMaskImage: "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.85) 6%, black 12%, black 100%)",
-            maskImage: "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.85) 6%, black 12%, black 100%)",
+            WebkitMaskImage: "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.85) 6%, black 12%, black 88%, transparent 100%)",
+            maskImage: "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.85) 6%, black 12%, black 88%, transparent 100%)",
           }}
         />
       </div>
@@ -216,7 +217,7 @@ export default function PromoShowcaseBanner() {
       </div>
 
       {/* Left Content Container */}
-      <div className="relative z-10 mx-auto flex max-w-[1340px] flex-col justify-start px-4 py-8 sm:px-6 sm:py-10 lg:h-full lg:flex-row lg:items-center lg:justify-start lg:px-8 lg:py-0">
+      <div className="relative z-10 mx-auto flex max-w-[1380px] flex-col justify-start px-4 py-8 sm:px-6 sm:py-10 lg:h-full lg:flex-row lg:items-center lg:justify-start lg:px-8 2xl:px-0 lg:py-0">
         <div className="relative flex w-full max-w-[900px] flex-col items-start lg:max-w-[540px]">
           {/* Main Headline */}
           <h2
@@ -266,7 +267,7 @@ export default function PromoShowcaseBanner() {
               <Link
                 to="/courses"
                 style={{ color: "#ffffff" }}
-                className="group inline-flex items-center gap-3.5 rounded-full bg-[#0066FF] py-2 pl-6 pr-2 text-[15px] font-bold shadow-[0_10px_24px_rgba(0,102,255,0.3)] transition hover:-translate-y-0.5 hover:bg-[#0052CC]"
+                className="group inline-flex items-center gap-3.5 rounded-full bg-[#124189] py-2 pl-6 pr-2 text-[15px] font-bold shadow-[0_10px_24px_rgba(18,65,137,0.3)] transition hover:-translate-y-0.5 hover:bg-[#1B52B0]"
               >
                 <span className="text-white">Browse Courses</span>
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#0066FF] transition-transform group-hover:translate-x-0.5">
@@ -329,6 +330,7 @@ export default function PromoShowcaseBanner() {
             className="block h-auto w-full object-cover"
           />
         </div> */}
+      </div>
       </div>
     </section>
   );

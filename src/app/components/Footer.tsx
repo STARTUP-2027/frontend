@@ -371,7 +371,7 @@ export default function Footer() {
                   <button
                     type="submit"
                     style={{ color: "#ffffff" }}
-                    className="shrink-0 cursor-pointer rounded-full bg-[#0056D2] px-4 py-2 text-[13px] font-semibold tracking-[0.1px] text-white shadow-sm transition-colors duration-150 hover:bg-[#0040A1]"
+                    className="shrink-0 cursor-pointer rounded-full bg-[#124189] px-4 py-2 text-[13px] font-semibold tracking-[0.1px] text-white shadow-sm transition-colors duration-150 hover:bg-[#1B52B0]"
                   >
                     Subscribe
                   </button>
