@@ -348,7 +348,7 @@ export function Logo() {
       <AstraLogoMark size={34} />
       <span className="tracking-tight">
         Astra{" "}
-        <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent">
+        <span className="text-[#124189] dark:text-[#38BDF8]">
           Academy
         </span>
       </span>
@@ -422,7 +422,7 @@ export function SiteNav() {
               <div className="nav-item">
                 <button
                   type="button"
-                  className={`nav-trigger ${isActivePath("/courses") ? "nav-link-active" : ""}`}
+                  className={`nav-trigger ${isActivePath("/learning-paths") ? "nav-link-active" : ""}`}
                 >
                   <Icon name="compass" size={15} />
                   <span>Course Domains</span>
