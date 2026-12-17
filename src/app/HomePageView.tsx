@@ -10,7 +10,6 @@ import {
   Check,
   Cloud,
   Code2,
-  Copy,
   Cpu,
   Database,
   FileCode2,
@@ -22,7 +21,6 @@ import {
   LockKeyhole,
   Network,
   Palette,
-  Play,
   Server,
   Shield,
   Sparkles,
@@ -39,6 +37,7 @@ import CourseAdventureBanner from "./components/CourseAdventureBanner";
 import CareerSkillsSection from "./components/CareerSkillsSection";
 import HomeHeroSection from "./components/HomeHeroSection";
 import PromoShowcaseBanner from "./components/PromoShowcaseBanner";
+import InteractiveTutorialsSection from "./components/InteractiveTutorialsSection";
 import UpcomingCoursesFallback from "./components/UpcomingCoursesFallback";
 
 const TECHNOLOGIES = [
@@ -123,76 +122,6 @@ const LEARNER_REVIEWS = [
     avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=240&h=240&q=80",
   },
 ];
-
-interface CodeLine {
-  num: string;
-  parts: Array<{ text: string; cls: string }>;
-}
-
-const PLAYGROUND_SNIPPETS: Record<
-  "java" | "python" | "js",
-  {
-    label: string;
-    runtime: string;
-    file: string;
-    command: string;
-    plainCode: string;
-    lines: CodeLine[];
-    output: string[];
-    time: string;
-  }
-> = {
-  java: {
-    label: "Java",
-    runtime: "JDK 21",
-    file: "CourseTracker.java",
-    command: "java CourseTracker.java",
-    plainCode: `public class CourseTracker {\n  public static void main(String[] args) {\n    int done = 10, total = 12;\n    int pct = (done * 100) / total;\n    System.out.println("DSA Track: " + pct + "%");\n  }\n}`,
-    lines: [
-      { num: "1", parts: [{ text: "public class ", cls: "text-violet-300" }, { text: "CourseTracker", cls: "text-cyan-300" }, { text: " {", cls: "text-slate-300" }] },
-      { num: "2", parts: [{ text: "  public static void ", cls: "text-violet-300" }, { text: "main", cls: "text-amber-200" }, { text: "(String[] args) {", cls: "text-slate-300" }] },
-      { num: "3", parts: [{ text: "    int ", cls: "text-violet-300" }, { text: "done = ", cls: "text-slate-200" }, { text: "10", cls: "text-emerald-300" }, { text: ", total = ", cls: "text-slate-200" }, { text: "12", cls: "text-emerald-300" }, { text: ";", cls: "text-slate-300" }] },
-      { num: "4", parts: [{ text: "    int ", cls: "text-violet-300" }, { text: "pct = (done * ", cls: "text-slate-200" }, { text: "100", cls: "text-emerald-300" }, { text: ") / total;", cls: "text-slate-200" }] },
-      { num: "5", parts: [{ text: "    System.out.", cls: "text-slate-200" }, { text: "println", cls: "text-cyan-300" }, { text: '("DSA: " + pct + "%");', cls: "text-amber-200" }] },
-      { num: "6", parts: [{ text: "  }", cls: "text-slate-300" }] },
-      { num: "7", parts: [{ text: "}", cls: "text-slate-300" }] },
-    ],
-    output: ["DSA: 83% Complete", "2 lessons left to Certificate"],
-    time: "14ms",
-  },
-  python: {
-    label: "Python",
-    runtime: "Python 3.12",
-    file: "ai_course_eval.py",
-    command: "python3 ai_course_eval.py",
-    plainCode: `modules = ["Vectors", "RAG", "Agents"]\nscores = [96, 94, 98]\navg = sum(scores) // len(modules)\nprint(f"AI & ML: {avg}% Mastery")\nprint("Status: Capstone Ready")`,
-    lines: [
-      { num: "1", parts: [{ text: "modules", cls: "text-slate-200" }, { text: " = [", cls: "text-slate-300" }, { text: '"Vectors", "RAG", "Agents"', cls: "text-amber-200" }, { text: "]", cls: "text-slate-300" }] },
-      { num: "2", parts: [{ text: "scores", cls: "text-slate-200" }, { text: " = [", cls: "text-slate-300" }, { text: "96, 94, 98", cls: "text-emerald-300" }, { text: "]", cls: "text-slate-300" }] },
-      { num: "3", parts: [{ text: "avg", cls: "text-slate-200" }, { text: " = ", cls: "text-slate-300" }, { text: "sum", cls: "text-cyan-300" }, { text: "(scores) // ", cls: "text-slate-200" }, { text: "len", cls: "text-cyan-300" }, { text: "(modules)", cls: "text-slate-200" }] },
-      { num: "4", parts: [{ text: "print", cls: "text-cyan-300" }, { text: '(f"AI & ML: {avg}% Mastery")', cls: "text-amber-200" }] },
-      { num: "5", parts: [{ text: "print", cls: "text-cyan-300" }, { text: '("Status: Capstone Ready")', cls: "text-amber-200" }] },
-    ],
-    output: ["AI & ML: 96% Mastery", "Status: Capstone Ready"],
-    time: "11ms",
-  },
-  js: {
-    label: "JavaScript",
-    runtime: "Node 22",
-    file: "roadmapProgress.js",
-    command: "node roadmapProgress.js",
-    plainCode: `const courses = ["React", "Next", "Node"];\nconst xp = courses.length * 150;\nconst rank = xp >= 400 ? "Pro" : "Core";\nconsole.log(\`Full-Stack XP: \${xp}\`);\nconsole.log(\`Rank: \${rank} • 3/3 Done\`);`,
-    lines: [
-      { num: "1", parts: [{ text: "const ", cls: "text-violet-300" }, { text: "courses = [", cls: "text-slate-200" }, { text: '"React", "Next", "Node"', cls: "text-amber-200" }, { text: "];", cls: "text-slate-300" }] },
-      { num: "2", parts: [{ text: "const ", cls: "text-violet-300" }, { text: "xp = courses.length * ", cls: "text-slate-200" }, { text: "150", cls: "text-emerald-300" }, { text: ";", cls: "text-slate-300" }] },
-      { num: "3", parts: [{ text: "const ", cls: "text-violet-300" }, { text: "rank = xp >= ", cls: "text-slate-200" }, { text: "400", cls: "text-emerald-300" }, { text: ' ? "Pro" : "Core"', cls: "text-amber-200" }, { text: ";", cls: "text-slate-300" }] },
-      { num: "4", parts: [{ text: "console.", cls: "text-slate-200" }, { text: "log", cls: "text-cyan-300" }, { text: "(`Full-Stack XP: ${xp}`);", cls: "text-amber-200" }] },
-      { num: "5", parts: [{ text: "console.", cls: "text-slate-200" }, { text: "log", cls: "text-cyan-300" }, { text: "(`Rank: ${rank} • 3/3 Done`);", cls: "text-amber-200" }] },
-    ],
-    output: ["Full-Stack XP: 450", "Rank: Pro • 3/3 Done"],
-    time: "8ms",
-  },
-};
 
 const LEARNING_ROADMAPS = [
   {
@@ -516,12 +445,6 @@ export default function HomePageView() {
     return () => window.clearInterval(id);
   }, []);
   const [activeRoadmapId, setActiveRoadmapId] = useState<(typeof LEARNING_ROADMAPS)[number]["id"]>("fullstack");
-  const [language, setLanguage] = useState<keyof typeof PLAYGROUND_SNIPPETS>("js");
-  const [outputLines, setOutputLines] = useState<string[]>(PLAYGROUND_SNIPPETS.js.output);
-  const [execTime, setExecTime] = useState<string>(PLAYGROUND_SNIPPETS.js.time);
-  const [runCount, setRunCount] = useState(0);
-  const [isRunning, setIsRunning] = useState(false);
-  const [copiedCode, setCopiedCode] = useState(false);
 
   const popularCourses = useMemo(
     () => [...courses].sort((a, b) => b.studentsCount - a.studentsCount).slice(0, 4),
@@ -529,7 +452,6 @@ export default function HomePageView() {
   );
 
   const activeRoadmap = LEARNING_ROADMAPS.find((r) => r.id === activeRoadmapId) ?? LEARNING_ROADMAPS[0];
-  const currentSnippet = PLAYGROUND_SNIPPETS[language];
 
   const scrollToReview = (index: number) => {
     const track = testimonialTrackRef.current;
@@ -542,31 +464,6 @@ export default function HomePageView() {
       behavior: "smooth",
     });
     setActiveReviewIndex(index);
-  };
-
-  const handleLanguageChange = (nextLang: keyof typeof PLAYGROUND_SNIPPETS) => {
-    setLanguage(nextLang);
-    setOutputLines(PLAYGROUND_SNIPPETS[nextLang].output);
-    setExecTime(PLAYGROUND_SNIPPETS[nextLang].time);
-    setCopiedCode(false);
-  };
-
-  const runCode = () => {
-    setIsRunning(true);
-    window.setTimeout(() => {
-      setOutputLines(currentSnippet.output);
-      setExecTime(currentSnippet.time);
-      setRunCount((c) => c + 1);
-      setIsRunning(false);
-    }, 180);
-  };
-
-  const copySnippet = () => {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(currentSnippet.plainCode).catch(() => { });
-    }
-    setCopiedCode(true);
-    window.setTimeout(() => setCopiedCode(false), 1400);
   };
 
   return (
@@ -662,166 +559,54 @@ export default function HomePageView() {
           </div>
 
           <div className="flex flex-col gap-4 lg:col-span-6">
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2.5"><span className="h-6 w-1 rounded-full bg-[#4f35e5]" /><h2 className="text-[20px] font-bold">Hands-on Coding Playground</h2></div>
-                <p className="mt-1 pl-[14px] text-[12px] text-[var(--muted)]">Code, practice and get instant feedback</p>
-              </div>
-              <Link
-                to="/playground"
-                style={{ color: "#ffffff" }}
-                className="mb-0.5 inline-flex items-center gap-1.5 rounded-full bg-[#4f35e5] px-4 py-2 text-[11px] font-bold shadow-xs transition hover:bg-[#432bc9]"
-              >
-                <span className="text-white">Try Playground</span>
-                <ArrowRight className="h-3.5 w-3.5 text-white" />
-              </Link>
-            </div>
-            <div className="grid h-full min-h-[246px] overflow-hidden rounded-[18px] border border-[var(--border)] bg-[var(--surface)] shadow-[0_10px_30px_rgba(15,23,42,0.06)] dark:shadow-none sm:grid-cols-12">
-              {/* Left IDE Code Pane */}
-              <div className="flex flex-col justify-between bg-[#0f1224] text-slate-100 sm:col-span-7">
-                {/* Top IDE Tab & Language Switcher Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#161a33] px-3.5 py-2.5">
-                  <div className="flex items-center gap-2">
-                    <span className="flex items-center gap-1.5" aria-hidden="true">
-                      <span className="h-2.5 w-2.5 rounded-full bg-rose-400/90" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-amber-300/90" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/90" />
-                    </span>
-                    <div className="ml-1 flex items-center rounded-lg bg-[#0b0e1d] p-0.5" role="tablist" aria-label="Playground language">
-                      {(["java", "python", "js"] as const).map((langKey) => {
-                        const active = language === langKey;
-                        return (
-                          <button
-                            key={langKey}
-                            type="button"
-                            role="tab"
-                            aria-selected={active}
-                            onClick={() => handleLanguageChange(langKey)}
-                            className={`rounded-md px-2.5 py-1 text-[10.5px] font-bold transition ${active
-                              ? "bg-[#4f35e5] text-white shadow-xs"
-                              : "text-slate-400 hover:text-white"
-                              }`}
-                          >
-                            {PLAYGROUND_SNIPPETS[langKey].label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+            <SectionHeading title="Astra Workspaces" subtitle="Build and host live projects in your browser" href="/playground" />
+            <div className="flex h-full min-h-[246px] flex-col justify-between gap-4 rounded-[16px] border border-[var(--border)] bg-gradient-to-br from-[#F5F7FF] via-[#FFFFFF] to-[#EEF2FF]/75 p-5 shadow-xs dark:from-[var(--surface)] dark:to-[var(--elevated)] sm:p-6">
+              <div className="space-y-2.5">
+                <h3 className="text-[22px] font-bold tracking-tight text-[var(--text)] sm:text-[24px] leading-snug">
+                  Build and host live websites.
+                </h3>
 
-                  <div className="flex items-center gap-2">
-                    <span className="hidden font-mono text-[10.5px] text-slate-300 xl:inline">
-                      {currentSnippet.file}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={copySnippet}
-                      aria-label="Copy code snippet"
-                      className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white"
-                    >
-                      {copiedCode ? (
-                        <>
-                          <Check className="h-3 w-3 text-emerald-400" />
-                          <span className="text-emerald-300">Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3 w-3" />
-                          <span>Copy</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                {/* Syntax-Highlighted Code Body */}
-                <div className="flex-1 px-3.5 py-3.5 font-mono text-[11px] leading-6 sm:text-[11.5px]">
-                  {currentSnippet.lines.map((line) => (
-                    <div key={line.num} className="flex items-center gap-3 rounded px-1 hover:bg-white/[0.03]">
-                      <span className="w-4 shrink-0 select-none border-r border-white/10 pr-2.5 text-right text-[10px] text-slate-500">
-                        {line.num}
-                      </span>
-                      <span className="min-w-0 overflow-x-auto whitespace-nowrap">
-                        {line.parts.map((part, idx) => (
-                          <span key={idx} className={part.cls}>
-                            {part.text}
-                          </span>
-                        ))}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Bottom Action Footer */}
-                <div className="flex items-center justify-between border-t border-white/10 bg-[#14182e]/80 px-3.5 py-2.5">
-                  <div className="flex items-center gap-2 text-[10.5px] text-slate-400">
-                    <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                    <span className="font-mono">{currentSnippet.runtime}</span>
-                    <span className="hidden text-slate-600 sm:inline">•</span>
-                    <span className="hidden sm:inline">{currentSnippet.file}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={runCode}
-                    disabled={isRunning}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#4f35e5] to-[#6366f1] px-4 py-1.5 text-[11px] font-bold text-white shadow-sm transition hover:brightness-110 active:scale-[0.98] disabled:opacity-75"
-                  >
-                    <Play className="h-3 w-3 fill-current" aria-hidden="true" />
-                    {isRunning ? "Running..." : "Run Code"}
-                  </button>
-                </div>
+                <p className="max-w-lg text-[13.5px] leading-relaxed text-[var(--muted)]">
+                  Code directly in your browser with nothing to install. Choose a starter template and publish your site in one click.
+                </p>
               </div>
 
-              {/* Right Console / Test Output Pane */}
-              <div className="flex flex-col justify-between border-t border-[var(--border)] bg-[var(--surface)] p-4 sm:col-span-5 sm:border-l sm:border-t-0">
-                <div>
-                  <div className="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
-                      <Terminal className="h-3.5 w-3.5 text-[#4f35e5]" aria-hidden="true" />
-                      Console
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-[9.5px] font-extrabold text-emerald-600 dark:text-emerald-400">
-                        PASSED
-                      </span>
-                      <span className="rounded-full border border-[var(--border)] bg-[var(--elevated)] px-2 py-0.5 font-mono text-[9.5px] font-bold text-[var(--text)]">
-                        {execTime}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Terminal Output Box */}
-                  <div
-                    key={`${language}-${runCount}`}
-                    className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--elevated)]/70 p-3 font-mono text-[11px] leading-5"
+              <div className="grid grid-cols-1 gap-2 text-[12.5px] font-semibold text-[var(--text)] sm:grid-cols-3">
+                {[
+                  "No local setup",
+                  "Starter templates",
+                  "Hosting included",
+                ].map((item) => (
+                  <span
+                    key={item}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)]/90 px-3 py-2 shadow-2xs"
                   >
-                    <div className="mb-2 flex items-center gap-1.5 text-[10px] text-[var(--muted)]">
-                      <span className="font-bold text-[#4f35e5]">$</span>
-                      <span className="truncate">{currentSnippet.command}</span>
-                    </div>
-                    <div className="space-y-1.5">
-                      {outputLines.map((line) => (
-                        <div key={line} className="flex items-start gap-2 font-semibold text-emerald-700 dark:text-emerald-400">
-                          <span className="shrink-0 text-emerald-500">&gt;</span>
-                          <span>{line}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Bottom Check Status */}
-                <div className="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-2.5 text-[10.5px]">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400">
-                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                    2/2 checks passed
+                    <Check className="h-3.5 w-3.5 shrink-0 text-[#124189] dark:text-sky-400" strokeWidth={2.5} aria-hidden="true" />
+                    <span className="truncate">{item}</span>
                   </span>
-                  <span className="font-mono text-[10px] text-[var(--muted)]">Exit 0</span>
-                </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-0.5">
+                <Link
+                  to="/playground"
+                  style={{ color: "#ffffff" }}
+                  className="inline-flex min-w-[148px] items-center justify-center rounded-xl bg-[#124189] px-5 py-2.5 text-[13px] font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1B52B0] hover:shadow-md"
+                >
+                  Try Workspaces
+                </Link>
+                <Link
+                  to="/courses"
+                  className="inline-flex min-w-[148px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-[13px] font-bold text-[var(--text)] shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#124189] hover:text-[#124189] hover:shadow-sm"
+                >
+                  Learn more
+                </Link>
               </div>
             </div>
           </div>
         </section>
+
+        <InteractiveTutorialsSection />
 
         <CareerSkillsSection />
 
