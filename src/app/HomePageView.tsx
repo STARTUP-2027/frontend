@@ -314,6 +314,136 @@ function CourseRoadmapJourney({ activeRoadmap }: { activeRoadmap: (typeof LEARNI
   );
 }
 
+function WorkspaceCloudVisual() {
+  return (
+    <div className="flex flex-col items-center justify-center gap-2">
+      <svg
+        viewBox="0 0 260 150"
+        className="h-[138px] w-[238px] overflow-visible drop-shadow-sm sm:h-[154px] sm:w-[264px]"
+        aria-hidden="true"
+      >
+        <defs>
+          <radialGradient id="wsAura" cx="50%" cy="52%" r="52%">
+            <stop offset="0%" stopColor="#818CF8" stopOpacity="0.34" />
+            <stop offset="65%" stopColor="#124189" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="#124189" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="wsBarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#124189" />
+            <stop offset="100%" stopColor="#4F35E5" />
+          </linearGradient>
+        </defs>
+
+        {/* Soft ambient backdrop glow */}
+        <ellipse cx="132" cy="80" rx="114" ry="56" fill="url(#wsAura)" />
+
+        {/* Subtle dashed orbit guides */}
+        <path
+          d="M 28 96 C 12 52, 46 22, 114 18"
+          fill="none"
+          stroke="#4F35E5"
+          strokeOpacity="0.28"
+          strokeWidth="1.4"
+          strokeDasharray="3 4"
+        />
+        <path
+          d="M 218 46 C 248 76, 232 128, 168 134"
+          fill="none"
+          stroke="#124189"
+          strokeOpacity="0.25"
+          strokeWidth="1.4"
+          strokeDasharray="3 4"
+        />
+
+        {/* Back layered window accent */}
+        <rect
+          x="36"
+          y="22"
+          width="184"
+          height="104"
+          rx="12"
+          fill="#E0E7FF"
+          stroke="#C7D2FE"
+          strokeWidth="1"
+          transform="rotate(-2.5 128 74)"
+        />
+
+        {/* Main Browser Workspace Card */}
+        <rect
+          x="34"
+          y="26"
+          width="188"
+          height="106"
+          rx="12"
+          fill="#FFFFFF"
+          stroke="#CBD5E1"
+          strokeWidth="1.2"
+        />
+
+        {/* Top browser chrome */}
+        <path
+          d="M 34 38 C 34 31.4 39.4 26 46 26 H 210 C 216.6 26 222 31.4 222 38 V 45 H 34 Z"
+          fill="#F8FAFC"
+        />
+        <line x1="34" y1="45" x2="222" y2="45" stroke="#E2E8F0" strokeWidth="1" />
+        <circle cx="46" cy="35.5" r="2.6" fill="#FF5F56" />
+        <circle cx="54.5" cy="35.5" r="2.6" fill="#FFBD2E" />
+        <circle cx="63" cy="35.5" r="2.6" fill="#27C93F" />
+
+        {/* URL bar inside chrome */}
+        <rect x="76" y="30.5" width="96" height="10" rx="5" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="0.9" />
+        <circle cx="83" cy="35.5" r="2" fill="#10B981" />
+        <rect x="88" y="34" width="44" height="3" rx="1.5" fill="#94A3B8" />
+
+        {/* Left mini code editor column */}
+        <rect x="42" y="53" width="76" height="71" rx="7" fill="#0F172A" />
+        <rect x="49" y="61" width="28" height="3.5" rx="1.75" fill="#60A5FA" />
+        <rect x="49" y="69" width="46" height="3.5" rx="1.75" fill="#34D399" />
+        <rect x="55" y="77" width="38" height="3.5" rx="1.75" fill="#A78BFA" />
+        <rect x="55" y="85" width="52" height="3.5" rx="1.75" fill="#94A3B8" fillOpacity="0.65" />
+        <rect x="49" y="93" width="34" height="3.5" rx="1.75" fill="#FBBF24" />
+        <rect x="49" y="101" width="48" height="3.5" rx="1.75" fill="#38BDF8" />
+        <rect x="49" y="109" width="24" height="3.5" rx="1.75" fill="#34D399" />
+
+        {/* Right live website preview pane */}
+        <rect x="125" y="53" width="89" height="71" rx="7" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="1" />
+        <rect x="132" y="60" width="75" height="22" rx="5" fill="url(#wsBarGrad)" />
+        <rect x="138" y="66" width="36" height="3.5" rx="1.75" fill="#FFFFFF" fillOpacity="0.92" />
+        <rect x="138" y="72.5" width="22" height="3" rx="1.5" fill="#C7D2FE" />
+        <rect x="132" y="88" width="35" height="28" rx="4" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="0.9" />
+        <rect x="137" y="94" width="20" height="3" rx="1.5" fill="#4F35E5" fillOpacity="0.6" />
+        <rect x="137" y="100" width="24" height="2.5" rx="1.25" fill="#CBD5E1" />
+        <rect x="137" y="105" width="18" height="2.5" rx="1.25" fill="#CBD5E1" />
+        <rect x="172" y="88" width="35" height="28" rx="4" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="0.9" />
+        <circle cx="189.5" cy="98" r="6" fill="#EEF2FF" />
+        <path d="M 187 98 L 188.8 99.8 L 192.2 96.4" fill="none" stroke="#124189" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="178" y="108" width="23" height="2.5" rx="1.25" fill="#CBD5E1" />
+
+        {/* Floating Live Badge Top Right */}
+        <g transform="translate(182, 14)">
+          <rect x="0" y="0" width="48" height="20" rx="10" fill="#ECFDF5" stroke="#6EE7B7" strokeWidth="1" />
+          <circle cx="11" cy="10" r="3" fill="#10B981" />
+          <text
+            x="18"
+            y="13"
+            fontSize="7.5"
+            fontWeight="800"
+            fontFamily="system-ui, sans-serif"
+            fill="#047857"
+          >
+            LIVE
+          </text>
+        </g>
+      </svg>
+
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-white/90 px-3 py-1 text-[10px] font-bold text-[#124189] shadow-xs dark:border-indigo-400/25 dark:bg-indigo-500/15 dark:text-indigo-200">
+        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+        Browser IDE • Instant Hosting
+      </span>
+    </div>
+  );
+}
+
 function CoffeeIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={className} aria-hidden="true">
@@ -566,47 +696,53 @@ export default function HomePageView() {
 
           <div className="flex flex-col gap-4 lg:col-span-6">
             <SectionHeading title="Astra Workspaces" subtitle="Build and host live projects in your browser" href="/playground" />
-            <div className="flex h-full min-h-[246px] flex-col justify-between gap-4 rounded-[16px] border border-[var(--border)] bg-gradient-to-br from-[#F5F7FF] via-[#FFFFFF] to-[#EEF2FF]/75 p-5 shadow-xs dark:from-[var(--surface)] dark:to-[var(--elevated)] sm:p-6">
-              <div className="space-y-2.5">
-                <h3 className="text-[22px] font-bold tracking-tight text-[var(--text)] sm:text-[24px] leading-snug">
-                  Build and host live websites.
-                </h3>
+            <div className="grid h-full grid-cols-12 items-center gap-4 rounded-[16px] border border-[var(--border)] bg-gradient-to-br from-[#eef2ff] via-[#f8fafc] to-[#f0f7ff] p-4 dark:from-[var(--surface)] dark:to-[var(--elevated)]">
+              <div className="col-span-12 flex flex-col justify-between gap-3.5 sm:col-span-7">
+                <div className="space-y-1.5">
+                  <h3 className="text-[20px] font-bold tracking-tight text-[var(--text)] leading-snug">
+                    Build and host live websites.
+                  </h3>
+                  <p className="text-[12.5px] leading-relaxed text-[var(--muted)]">
+                    Code directly in your browser with nothing to install. Pick a starter template and publish in one click.
+                  </p>
+                </div>
 
-                <p className="max-w-lg text-[13.5px] leading-relaxed text-[var(--muted)]">
-                  Code directly in your browser with nothing to install. Choose a starter template and publish your site in one click.
-                </p>
-              </div>
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[var(--text)]">
+                  {[
+                    "No local setup",
+                    "Starter templates",
+                    "Hosting included",
+                  ].map((item) => (
+                    <span
+                      key={item}
+                      className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 shadow-2xs"
+                    >
+                      <Check className="h-3.5 w-3.5 shrink-0 text-[#124189] dark:text-sky-400" strokeWidth={2.5} aria-hidden="true" />
+                      <span>{item}</span>
+                    </span>
+                  ))}
+                </div>
 
-              <div className="grid grid-cols-1 gap-2 text-[12.5px] font-semibold text-[var(--text)] sm:grid-cols-3">
-                {[
-                  "No local setup",
-                  "Starter templates",
-                  "Hosting included",
-                ].map((item) => (
-                  <span
-                    key={item}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)]/90 px-3 py-2 shadow-2xs"
+                <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+                  <Link
+                    to="/playground"
+                    style={{ color: "#ffffff" }}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-[12px] bg-[#124189] px-4 py-2 text-[12px] font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1B52B0] hover:shadow-md"
                   >
-                    <Check className="h-3.5 w-3.5 shrink-0 text-[#124189] dark:text-sky-400" strokeWidth={2.5} aria-hidden="true" />
-                    <span className="truncate">{item}</span>
-                  </span>
-                ))}
+                    <span>Try Workspaces</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    to="/courses"
+                    className="inline-flex items-center justify-center rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-[12px] font-bold text-[var(--text)] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#124189] hover:text-[#124189]"
+                  >
+                    Learn more
+                  </Link>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-0.5">
-                <Link
-                  to="/playground"
-                  style={{ color: "#ffffff" }}
-                  className="inline-flex min-w-[148px] items-center justify-center rounded-xl bg-[#124189] px-5 py-2.5 text-[13px] font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1B52B0] hover:shadow-md"
-                >
-                  Try Workspaces
-                </Link>
-                <Link
-                  to="/courses"
-                  className="inline-flex min-w-[148px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-[13px] font-bold text-[var(--text)] shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#124189] hover:text-[#124189] hover:shadow-sm"
-                >
-                  Learn more
-                </Link>
+              <div className="hidden items-center justify-center sm:col-span-5 sm:flex">
+                <WorkspaceCloudVisual />
               </div>
             </div>
           </div>
