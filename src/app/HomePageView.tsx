@@ -38,6 +38,7 @@ import CareerSkillsSection from "./components/CareerSkillsSection";
 import HomeHeroSection from "./components/HomeHeroSection";
 import PromoShowcaseBanner from "./components/PromoShowcaseBanner";
 import InteractiveTutorialsSection from "./components/InteractiveTutorialsSection";
+import { IndustryPartnersMarquee, TeamUpskillBanner } from "./components/IndustryShowcaseSections";
 import UpcomingCoursesFallback from "./components/UpcomingCoursesFallback";
 
 const TECHNOLOGIES = [
@@ -475,7 +476,8 @@ export default function HomePageView() {
         <PromoShowcaseBanner />
       </div>
 
-      <main className="mx-auto flex w-full max-w-[1340px] flex-col gap-10 px-4 py-10 sm:px-6 lg:px-8">
+      <main className="flex w-full flex-col gap-10 py-10">
+        <div className="mx-auto flex w-full max-w-[1340px] flex-col gap-10 px-4 sm:px-6 lg:px-8">
 
         {/* Technology grid */}
         <section id="technologies" className="flex flex-col gap-4">
@@ -509,7 +511,11 @@ export default function HomePageView() {
             />
           )}
         </section>
+        </div>
 
+        <IndustryPartnersMarquee />
+
+        <div className="mx-auto flex w-full max-w-[1340px] flex-col gap-10 px-4 sm:px-6 lg:px-8">
         {/* Learning paths and playground */}
         <section id="playground" className="grid gap-6 lg:grid-cols-12">
           <div className="flex flex-col gap-4 lg:col-span-6">
@@ -609,6 +615,8 @@ export default function HomePageView() {
         <InteractiveTutorialsSection />
 
         <CareerSkillsSection />
+
+        <TeamUpskillBanner />
 
         {/* Projects and arena */}
         <section id="arena" className="grid gap-6 lg:grid-cols-12">
@@ -1017,6 +1025,7 @@ export default function HomePageView() {
           </div>
         </section>
 
+        </div>
       </main>
 
       <div className="w-full overflow-hidden border-t border-[var(--border)]">
