@@ -38,6 +38,7 @@ const astraEditorTypography = EditorView.theme({
   "&": {
     fontSize: "13px",
     backgroundColor: "#FFFFFF",
+    height: "100%",
   },
   "&.cm-focused": {
     outline: "none",
@@ -45,11 +46,19 @@ const astraEditorTypography = EditorView.theme({
   ".cm-scroller": {
     fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace",
     lineHeight: "1.6",
+    overflow: "auto",
+  },
+  ".cm-content": {
+    padding: "10px 0",
   },
   ".cm-gutters": {
     backgroundColor: "#FFFFFF",
     borderRight: "1px solid #F1F5F9",
     color: "#94A3B8",
+    paddingRight: "4px",
+  },
+  ".cm-gutterElement": {
+    padding: "0 10px 0 14px",
   },
   ".cm-activeLineGutter": {
     backgroundColor: "#F8FAFC",
@@ -405,6 +414,52 @@ export default function InteractiveTutorialsSection() {
     }
   };
 
+  const handleReset = () => {
+    setEditorCode(track.code);
+    setPreviewDoc(track.code);
+    setConsoleLogs([track.sampleOutput]);
+  };
+
+  const isModified = editorCode !== track.code;
+
+  const quickLinks = [
+    {
+      to: track.learnHref,
+      title: track.learnLabel,
+      subtitle: "Step-by-step interactive track",
+      icon: BookOpen,
+      iconClass: "bg-[#EEF2FF] text-[#124189] dark:bg-sky-500/15 dark:text-sky-300",
+    },
+    {
+      to: "/notes",
+      title: track.docsLabel,
+      subtitle: "Cheat sheets & syntax notes",
+      icon: FileCode2,
+      iconClass: "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300",
+    },
+    {
+      to: "/playground",
+      title: `${track.label} Practice Labs`,
+      subtitle: "Timed coding drills & challenges",
+      icon: Terminal,
+      iconClass: "bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300",
+    },
+    {
+      to: "/dsa-sheet",
+      title: "DSA Pattern Sheet",
+      subtitle: "Curated interview problem sets",
+      icon: Code2,
+      iconClass: "bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300",
+    },
+    {
+      to: "/verify",
+      title: track.certLabel,
+      subtitle: "Earn Open Badges 3.0 proof",
+      icon: Award,
+      iconClass: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300",
+    },
+  ];
+
   const handleRunSandbox = () => {
     if (isHtmlPreview) {
       setPreviewDoc(editorCode);
@@ -428,31 +483,31 @@ export default function InteractiveTutorialsSection() {
   };
 
   return (
-    <section id="interactive-labs" className="py-2">
-      {/* Centered Header */}
+    <section id="interactive-labs" className="flex flex-col gap-5">
+      {/* Centered Section Heading */}
       <div className="mx-auto max-w-2xl text-center">
-        <h2 className="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)]">
-          What would you like to build today?
+        <h2 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[var(--text)]">
+          Interactive Code Labs
         </h2>
-        <p className="mt-2 text-sm text-[var(--muted)]">
-          Select a language track, inspect the example, and launch our live split-pane browser sandbox.
+        <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
+          What would you like to build today? Select a language track, edit inline, and run in your browser.
         </p>
       </div>
 
-      {/* Language Selector Strip */}
-      <div className="mx-auto mt-6 flex max-w-3xl items-center justify-center gap-2.5">
+      {/* Centered Bounded Language Switcher Rail */}
+      <div className="mx-auto flex w-full max-w-3xl items-center gap-1.5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-xs">
         <button
           type="button"
           aria-label="Scroll languages left"
           onClick={() => pillsRef.current?.scrollBy({ left: -240, behavior: "smooth" })}
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-sm hover:border-[#124189] hover:text-[#124189] transition-colors cursor-pointer"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--elevated)] text-[var(--text)] hover:bg-[#EEF2FF] hover:text-[#124189] dark:hover:bg-white/10 transition-colors cursor-pointer"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
 
         <div
           ref={pillsRef}
-          className="flex max-w-[540px] sm:max-w-[600px] items-center gap-2 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-1 px-0.5"
+          className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-0.5"
           role="tablist"
           aria-label="Tutorial tracks"
         >
@@ -469,12 +524,13 @@ export default function InteractiveTutorialsSection() {
                   setActiveId(t.id);
                   e.currentTarget.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
                 }}
-                className={`shrink-0 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all cursor-pointer ${active
-                  ? "bg-[#124189] text-white shadow-md"
-                  : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-xs hover:border-[#124189]/50"
-                  }`}
+                className={`shrink-0 inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold transition-all cursor-pointer ${
+                  active
+                    ? "bg-[#124189] text-white shadow-xs"
+                    : "text-[var(--text)] hover:bg-slate-100 dark:hover:bg-white/5"
+                }`}
               >
-                <Icon className="h-4 w-4" style={{ color: active ? "#ffffff" : t.accent }} />
+                <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: active ? "#ffffff" : t.accent }} />
                 <span>{t.label}</span>
               </button>
             );
@@ -485,52 +541,65 @@ export default function InteractiveTutorialsSection() {
           type="button"
           aria-label="Scroll languages right"
           onClick={() => pillsRef.current?.scrollBy({ left: 240, behavior: "smooth" })}
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-sm hover:border-[#124189] hover:text-[#124189] transition-colors cursor-pointer"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--elevated)] text-[var(--text)] hover:bg-[#EEF2FF] hover:text-[#124189] dark:hover:bg-white/10 transition-colors cursor-pointer"
         >
           <ChevronRight className="h-4 w-4" />
         </button>
       </div>
 
-      {/* Main Split Card: Code Preview + Quick Resource Tiles */}
-      <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      {/* Main Split Workbench: Code Preview + Quick Resource Tiles */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* VS Code Light+ Preview Card */}
         <div className="lg:col-span-8 flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] text-[#1F2937] shadow-sm">
           {/* VS Code Light Tab Bar */}
-          <div className="flex items-center justify-between border-b border-[#E5E7EB] bg-[#F3F3F3] pr-3">
+          <div className="flex items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] pr-3.5">
             <div className="flex items-center min-w-0">
-              <div className="flex items-center gap-1.5 px-3.5 py-2.5 border-r border-[#E5E7EB]" aria-hidden="true">
+              <div className="hidden sm:flex items-center gap-1.5 px-4 py-3 border-r border-[#E2E8F0]" aria-hidden="true">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F56]" />
                 <span className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]" />
                 <span className="h-2.5 w-2.5 rounded-full bg-[#27C93F]" />
               </div>
-              <div className="flex items-center gap-2 border-t-2 border-t-[#124189] border-r border-r-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2">
+              <div className="flex items-center gap-2 border-t-2 border-t-[#124189] border-r border-r-[#E2E8F0] bg-[#FFFFFF] px-4 py-2.5 -mb-px min-w-0">
                 <TrackIcon className="h-3.5 w-3.5 shrink-0" style={{ color: track.accent }} />
-                <span className="font-mono text-xs font-medium text-[#0F172A]">{track.file}</span>
-                <span className="rounded bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-semibold text-[#124189]">
+                <span className="truncate font-mono text-xs font-semibold text-[#0F172A]">{track.file}</span>
+                <span className="hidden sm:inline-block rounded-md bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-semibold text-[#124189]">
                   {track.badge}
                 </span>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#D1D5DB] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-semibold text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0F172A] cursor-pointer"
-            >
-              {copied ? <Check className="h-3.5 w-3.5 text-[#098658]" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copied ? "Copied" : "Copy"}</span>
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {isModified && (
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  title="Reset code to default snippet"
+                  className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-2.5 text-[11px] font-semibold text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A] transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span className="hidden sm:inline">Reset</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-2.5 text-[11px] font-semibold text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A] transition-colors cursor-pointer"
+              >
+                {copied ? <Check className="h-3.5 w-3.5 text-[#098658]" /> : <Copy className="h-3.5 w-3.5" />}
+                <span>{copied ? "Copied" : "Copy"}</span>
+              </button>
+            </div>
           </div>
 
           {/* VS Code Light+ Real CodeMirror Editor */}
-          <div className="flex-1 bg-[#FFFFFF] py-1">
+          <div className="h-[320px] lg:h-[348px] flex-1 bg-[#FFFFFF] overflow-hidden">
             <CodeMirror
               value={editorCode}
               onChange={(val) => setEditorCode(val)}
               theme={vscodeLight}
               extensions={editorExtensions}
-              minHeight="310px"
-              maxHeight="360px"
+              height="100%"
+              className="h-full"
               basicSetup={{
                 lineNumbers: true,
                 highlightActiveLineGutter: true,
@@ -545,18 +614,30 @@ export default function InteractiveTutorialsSection() {
             />
           </div>
 
-          {/* Clean Light Action Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E7EB] bg-[#F8FAFC] px-4 py-3">
-            <span className="text-xs text-[#64748B]">
-              Edit &amp; run this {track.label} snippet directly in your browser
-            </span>
+          {/* Balanced Status & Primary Sandbox CTA Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3">
+            <div className="flex items-center gap-2.5 text-xs text-[#64748B]">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#334155]">
+                <span className="h-2 w-2 rounded-full bg-[#10B981]" aria-hidden="true" />
+                Live {track.label} Editor
+              </span>
+              <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
+              <span className="font-mono text-[11px] tabular-nums text-[#64748B]">
+                {editorLines.length} lines
+              </span>
+              <span className="hidden sm:inline text-[#CBD5E1]" aria-hidden="true">·</span>
+              <span className="hidden sm:inline text-[11px] text-[#64748B]">
+                Edit inline &amp; run in browser
+              </span>
+            </div>
+
             <button
               type="button"
               onClick={() => {
                 handleRunSandbox();
                 setSandboxOpen(true);
               }}
-              className="inline-flex items-center gap-2 rounded-full bg-[#124189] hover:bg-[#1B52B0] px-5 py-2 text-xs font-bold text-white shadow-sm transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#124189] hover:bg-[#0E336E] px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors cursor-pointer"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
               <span>Open Live Sandbox</span>
@@ -565,86 +646,34 @@ export default function InteractiveTutorialsSection() {
         </div>
 
         {/* Right Quick Action Cards */}
-        <div className="lg:col-span-4 flex flex-col gap-2.5">
-          <Link
-            to={track.learnHref}
-            className="flex-1 flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-sm hover:border-[#124189] transition-colors"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#EEF2FF] text-[#124189] dark:bg-sky-500/15 dark:text-sky-300">
-                <BookOpen className="h-4.5 w-4.5" />
-              </span>
-              <div className="min-w-0">
-                <div className="truncate text-sm font-bold text-[var(--text)]">{track.learnLabel}</div>
-                <div className="truncate text-xs text-[var(--muted)]">Step-by-step interactive track</div>
-              </div>
-            </div>
-            <ArrowRight className="h-4 w-4 shrink-0 text-[var(--muted)]" />
-          </Link>
-
-          <Link
-            to="/notes"
-            className="flex-1 flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-sm hover:border-[#124189] transition-colors"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300">
-                <FileCode2 className="h-4.5 w-4.5" />
-              </span>
-              <div className="min-w-0">
-                <div className="truncate text-sm font-bold text-[var(--text)]">{track.docsLabel}</div>
-                <div className="truncate text-xs text-[var(--muted)]">Cheat sheets &amp; syntax notes</div>
-              </div>
-            </div>
-            <ArrowRight className="h-4 w-4 shrink-0 text-[var(--muted)]" />
-          </Link>
-
-          <Link
-            to="/playground"
-            className="flex-1 flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-sm hover:border-[#124189] transition-colors"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300">
-                <Terminal className="h-4.5 w-4.5" />
-              </span>
-              <div className="min-w-0">
-                <div className="truncate text-sm font-bold text-[var(--text)]">{track.label} Practice Labs</div>
-                <div className="truncate text-xs text-[var(--muted)]">Timed coding drills &amp; challenges</div>
-              </div>
-            </div>
-            <ArrowRight className="h-4 w-4 shrink-0 text-[var(--muted)]" />
-          </Link>
-
-          <Link
-            to="/dsa-sheet"
-            className="flex-1 flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-sm hover:border-[#124189] transition-colors"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300">
-                <Code2 className="h-4.5 w-4.5" />
-              </span>
-              <div className="min-w-0">
-                <div className="truncate text-sm font-bold text-[var(--text)]">DSA Pattern Sheet</div>
-                <div className="truncate text-xs text-[var(--muted)]">Curated interview problem sets</div>
-              </div>
-            </div>
-            <ArrowRight className="h-4 w-4 shrink-0 text-[var(--muted)]" />
-          </Link>
-
-          <Link
-            to="/verify"
-            className="flex-1 flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-sm hover:border-[#124189] transition-colors"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300">
-                <Award className="h-4.5 w-4.5" />
-              </span>
-              <div className="min-w-0">
-                <div className="truncate text-sm font-bold text-[var(--text)]">{track.certLabel}</div>
-                <div className="truncate text-xs text-[var(--muted)]">Earn Open Badges 3.0 proof</div>
-              </div>
-            </div>
-            <ArrowRight className="h-4 w-4 shrink-0 text-[var(--muted)]" />
-          </Link>
+        <div className="lg:col-span-4 flex flex-col justify-between gap-3">
+          {quickLinks.map((item) => {
+            const CardIcon = item.icon;
+            return (
+              <Link
+                key={item.to + item.title}
+                to={item.to}
+                className="group flex-1 flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-xs hover:border-[#124189]/60 hover:-translate-y-0.5 hover:shadow-md transition-all duration-150"
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${item.iconClass}`}>
+                    <CardIcon className="h-[18px] w-[18px]" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-bold text-[var(--text)] group-hover:text-[#124189] dark:group-hover:text-sky-300 transition-colors">
+                      {item.title}
+                    </div>
+                    <div className="truncate text-xs text-[var(--muted)] mt-0.5">
+                      {item.subtitle}
+                    </div>
+                  </div>
+                </div>
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-500 group-hover:bg-[#124189] group-hover:text-white dark:bg-white/5 dark:text-slate-400 transition-colors">
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </div>
 
@@ -677,11 +706,7 @@ export default function InteractiveTutorialsSection() {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    setEditorCode(track.code);
-                    setPreviewDoc(track.code);
-                    setConsoleLogs([track.sampleOutput]);
-                  }}
+                  onClick={handleReset}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0F172A] cursor-pointer"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
