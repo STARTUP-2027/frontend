@@ -7,8 +7,8 @@ import { useAuth } from "../../src/app/context/AuthContext";
 import { useCourses } from "../../src/app/context/CourseContext";
 import { astraApi } from "../../src/lib/api";
 import RouteGuard from "../../src/components/RouteGuard";
-import { AppShell } from "../../src/components/shell/AppShell";
-import { Badge, Button, EmptyState, PageHeader, useToast } from "../../src/components/ui";
+import { StitchDashboardShell } from "../../src/components/stitch/StitchDashboardShell";
+import { useToast } from "../../src/components/ui";
 import {
   buildLinkedInAddUrl,
   downloadBadgePng,
@@ -56,212 +56,221 @@ export default function BadgesAndCertificatesPage() {
 
   return (
     <RouteGuard>
-      <AppShell>
-        <PageHeader
-          title="Certificates & Badges"
-          description="Earn verifiable Open Badges 3.0 credentials and add them directly to LinkedIn."
-          action={
-            <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold cursor-pointer">
-              <input
-                type="checkbox"
-                checked={publicShare}
-                onChange={(e) => handleTogglePublic(e.target.checked)}
-                className="w-4 h-4 accent-[var(--primary)]"
-              />
-              <span>Public profile shareable</span>
-            </label>
-          }
-        />
-
-        {/* Earned Badges */}
-        <section className="space-y-3">
-          <h2 className="text-base font-bold text-[var(--text)]">
-            Earned Credentials ({earnedBadges.length + completedCourses.length})
-          </h2>
-
-          {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="astra-card p-5 h-44 animate-pulse" />
-              ))}
-            </div>
-          ) : earnedBadges.length === 0 && completedCourses.length === 0 ? (
-            <EmptyState
-              icon={<Award className="w-5 h-5" />}
-              title="No earned badges yet"
-              description="Complete courses, maintain streaks, or solve DSA problems below to unlock your first verifiable badge."
+      <StitchDashboardShell
+        title="Certificates & Badges"
+        subtitle="Verifiable Open Badges 3.0 credentials ready for LinkedIn."
+        action={
+          <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--st-surface-container)] border border-[var(--st-outline-variant)] text-xs font-medium cursor-pointer">
+            <input
+              type="checkbox"
+              checked={publicShare}
+              onChange={(e) => handleTogglePublic(e.target.checked)}
+              className="w-3.5 h-3.5 accent-[var(--st-primary-container)]"
             />
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {earnedBadges.map((b) => {
-                const credId = b.earned.credentialId;
-                const verifyUrl =
-                  typeof window !== "undefined"
-                    ? `${window.location.origin}/verify/${credId}`
-                    : `http://localhost:3001/verify/${credId}`;
-                const linkedInUrl = buildLinkedInAddUrl({
-                  badgeName: b.name,
-                  issueDate: b.earned.issuedAt,
-                  credentialId: credId,
-                  verifyUrl,
-                });
+            <span>Public profile</span>
+          </label>
+        }
+      >
+        <div className="space-y-8">
+          {/* Earned Section */}
+          <section className="space-y-4">
+            <h2 className="text-base font-semibold text-[var(--st-on-surface)]">
+              Earned Credentials ({earnedBadges.length + completedCourses.length})
+            </h2>
 
-                return (
-                  <div key={b.id} className="astra-card p-5 flex flex-col justify-between gap-4">
-                    <div className="flex items-start gap-3.5">
-                      <div
-                        className="w-16 h-16 rounded-xl bg-[var(--elevated)] border border-[var(--border)] flex items-center justify-center shrink-0 p-1"
-                        dangerouslySetInnerHTML={{ __html: b.imageSvg }}
-                      />
-                      <div className="min-w-0 space-y-1">
-                        <Badge variant="success">Verified</Badge>
-                        <h3 className="text-sm font-bold text-[var(--text)] truncate">{b.name}</h3>
-                        <p className="text-xs text-[var(--muted)] line-clamp-2">{b.description}</p>
-                        <div className="text-[11px] font-mono text-[var(--muted)]">{credId}</div>
+            {loading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="stitch-card p-5 h-44 animate-pulse" />
+                ))}
+              </div>
+            ) : earnedBadges.length === 0 && completedCourses.length === 0 ? (
+              <div className="stitch-card p-10 text-center space-y-2">
+                <Award className="w-7 h-7 mx-auto text-[var(--st-primary)]" />
+                <h3 className="text-sm font-semibold text-[var(--st-on-surface)]">
+                  No earned badges yet
+                </h3>
+                <p className="text-xs text-[var(--st-on-surface-variant)]">
+                  Complete courses or solve DSA problems to unlock your first verified credential.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {earnedBadges.map((b) => {
+                  const credId = b.earned.credentialId;
+                  const verifyUrl =
+                    typeof window !== "undefined"
+                      ? `${window.location.origin}/verify/${credId}`
+                      : `http://localhost:3001/verify/${credId}`;
+                  const linkedInUrl = buildLinkedInAddUrl({
+                    badgeName: b.name,
+                    issueDate: b.earned.issuedAt,
+                    credentialId: credId,
+                    verifyUrl,
+                  });
+
+                  return (
+                    <div key={b.id} className="stitch-card p-5 flex flex-col justify-between gap-4">
+                      <div className="flex items-start gap-3.5">
+                        <div
+                          className="w-16 h-16 rounded-lg bg-[var(--st-surface-container)] border border-[var(--st-outline-variant)] flex items-center justify-center shrink-0 p-1"
+                          dangerouslySetInnerHTML={{ __html: b.imageSvg }}
+                        />
+                        <div className="min-w-0 space-y-1">
+                          <span className="stitch-badge stitch-badge-easy text-[10px]">Verified</span>
+                          <h3 className="text-sm font-semibold text-[var(--st-on-surface)] truncate">
+                            {b.name}
+                          </h3>
+                          <p className="text-xs text-[var(--st-on-surface-variant)] line-clamp-2">
+                            {b.description}
+                          </p>
+                          <div className="text-[11px] stitch-mono text-[var(--st-on-surface-variant)]">
+                            {credId}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[var(--st-outline-variant)]">
+                        <a href={linkedInUrl} target="_blank" rel="noreferrer" className="stitch-btn-primary text-xs py-1.5 px-3">
+                          <ExternalLink className="w-3 h-3" /> LinkedIn
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => downloadBadgePng(b.imageSvg, credId)}
+                          className="stitch-btn-secondary text-xs py-1.5 px-2.5 cursor-pointer"
+                        >
+                          <Download className="w-3 h-3" /> PNG
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            downloadCertificatePdfWithQr({
+                              recipientName: user?.name || "Learner",
+                              badgeName: b.name,
+                              issuer: b.issuer || "Astra Academy",
+                              issueDate: new Date(b.earned.issuedAt).toLocaleDateString(),
+                              credentialId: credId,
+                              verifyUrl,
+                            })
+                          }
+                          className="stitch-btn-secondary text-xs py-1.5 px-2.5 cursor-pointer"
+                        >
+                          PDF
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard?.writeText(verifyUrl);
+                            toast("Verify link copied.", "success");
+                          }}
+                          className="stitch-btn-secondary text-xs py-1.5 px-2 cursor-pointer"
+                          aria-label="Copy verify link"
+                        >
+                          <Copy className="w-3 h-3" />
+                        </button>
+                        <Link to={`/verify/${credId}`} className="text-xs text-[var(--st-primary)] hover:underline ml-auto">
+                          Verify
+                        </Link>
                       </div>
                     </div>
+                  );
+                })}
 
-                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]">
-                      <a href={linkedInUrl} target="_blank" rel="noreferrer">
-                        <Button size="sm" leftIcon={<ExternalLink className="w-3.5 h-3.5" />}>
-                          Add to LinkedIn
-                        </Button>
-                      </a>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => downloadBadgePng(b.imageSvg, credId)}
-                        leftIcon={<Download className="w-3.5 h-3.5" />}
-                      >
-                        PNG
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          downloadCertificatePdfWithQr({
-                            recipientName: user?.name || "Learner",
-                            badgeName: b.name,
-                            issuer: b.issuer || "Astra Academy",
-                            issueDate: new Date(b.earned.issuedAt).toLocaleDateString(),
-                            credentialId: credId,
-                            verifyUrl,
-                          })
-                        }
-                      >
-                        PDF
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          navigator.clipboard?.writeText(verifyUrl);
-                          toast("Verify link copied.", "success");
-                        }}
-                      >
-                        <Copy className="w-3.5 h-3.5" />
-                      </Button>
-                      <Link to={`/verify/${credId}`}>
-                        <Button variant="secondary" size="sm">Verify</Button>
-                      </Link>
+                {completedCourses.map((c) => {
+                  const certId = `ASTRA-CERT-${c.id.slice(0, 6).toUpperCase()}-2026`;
+                  const verifyUrl =
+                    typeof window !== "undefined"
+                      ? `${window.location.origin}/verify/${certId}`
+                      : `http://localhost:3001/verify/${certId}`;
+                  const linkedInUrl = buildLinkedInAddUrl({
+                    badgeName: c.title,
+                    credentialId: certId,
+                    verifyUrl,
+                  });
+
+                  return (
+                    <div key={c.id} className="stitch-card p-5 flex flex-col justify-between gap-4">
+                      <div className="space-y-1.5">
+                        <span className="stitch-badge stitch-badge-primary text-[10px]">Course Certificate</span>
+                        <h3 className="text-sm font-semibold text-[var(--st-on-surface)]">{c.title}</h3>
+                        <p className="text-xs text-[var(--st-on-surface-variant)]">
+                          100% completed · {c.instructor.name}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[var(--st-outline-variant)]">
+                        <a href={linkedInUrl} target="_blank" rel="noreferrer" className="stitch-btn-primary text-xs py-1.5 px-3">
+                          <ExternalLink className="w-3 h-3" /> LinkedIn
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            downloadCertificatePdfWithQr({
+                              recipientName: user?.name || "Learner",
+                              badgeName: c.title,
+                              issuer: "Astra Academy",
+                              issueDate: new Date().toLocaleDateString(),
+                              credentialId: certId,
+                              verifyUrl,
+                            })
+                          }
+                          className="stitch-btn-secondary text-xs py-1.5 px-2.5 cursor-pointer"
+                        >
+                          PDF (QR)
+                        </button>
+                        <Link to={`/verify/${certId}`} className="text-xs text-[var(--st-primary)] hover:underline ml-auto">
+                          Verify
+                        </Link>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-
-              {completedCourses.map((c) => {
-                const certId = `ASTRA-CERT-${c.id.slice(0, 6).toUpperCase()}-2026`;
-                const verifyUrl =
-                  typeof window !== "undefined"
-                    ? `${window.location.origin}/verify/${certId}`
-                    : `http://localhost:3001/verify/${certId}`;
-                const linkedInUrl = buildLinkedInAddUrl({
-                  badgeName: c.title,
-                  credentialId: certId,
-                  verifyUrl,
-                });
-
-                return (
-                  <div key={c.id} className="astra-card p-5 flex flex-col justify-between gap-4">
-                    <div className="space-y-1.5">
-                      <Badge variant="primary">Course Certificate</Badge>
-                      <h3 className="text-sm font-bold text-[var(--text)]">{c.title}</h3>
-                      <p className="text-xs text-[var(--muted)]">100% completed · Instructor: {c.instructor.name}</p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]">
-                      <a href={linkedInUrl} target="_blank" rel="noreferrer">
-                        <Button size="sm" leftIcon={<ExternalLink className="w-3.5 h-3.5" />}>
-                          Add to LinkedIn
-                        </Button>
-                      </a>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          downloadCertificatePdfWithQr({
-                            recipientName: user?.name || "Learner",
-                            badgeName: c.title,
-                            issuer: "Astra Academy",
-                            issueDate: new Date().toLocaleDateString(),
-                            credentialId: certId,
-                            verifyUrl,
-                          })
-                        }
-                      >
-                        PDF (QR)
-                      </Button>
-                      <Link to={`/verify/${certId}`}>
-                        <Button variant="secondary" size="sm">Verify</Button>
-                      </Link>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
-
-        {/* Locked Badges with Progress Hints */}
-        <section className="space-y-3">
-          <h2 className="text-base font-bold text-[var(--text)]">
-            Locked Badges ({lockedBadges.length})
-          </h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {lockedBadges.map((b) => (
-              <div key={b.id} className="astra-card p-4 space-y-3 opacity-90">
-                <div className="flex items-start gap-3">
-                  <div
-                    className="w-14 h-14 rounded-xl bg-[var(--elevated)] border border-[var(--border)] flex items-center justify-center shrink-0 p-1 grayscale"
-                    dangerouslySetInnerHTML={{ __html: b.imageSvg }}
-                  />
-                  <div className="min-w-0 space-y-1">
-                    <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--muted)]">
-                      <Lock className="w-3 h-3" /> {b.level}
-                    </div>
-                    <h3 className="text-sm font-bold text-[var(--text)] truncate">{b.name}</h3>
-                  </div>
-                </div>
-
-                <p className="text-xs text-[var(--muted)] line-clamp-2">{b.criteria}</p>
-
-                <div className="space-y-1">
-                  <div className="flex justify-between text-[11px] text-[var(--muted)] tabular-nums">
-                    <span>{b.progressHint}</span>
-                    <span>{b.progressPercent ?? 0}%</span>
-                  </div>
-                  <div className="h-1.5 rounded-full bg-[var(--elevated)] overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-[var(--primary)]"
-                      style={{ width: `${b.progressPercent ?? 0}%` }}
-                    />
-                  </div>
-                </div>
+                  );
+                })}
               </div>
-            ))}
-          </div>
-        </section>
-      </AppShell>
+            )}
+          </section>
+
+          {/* Locked Badges */}
+          <section className="space-y-4">
+            <h2 className="text-base font-semibold text-[var(--st-on-surface)]">
+              Locked Badges ({lockedBadges.length})
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {lockedBadges.map((b) => (
+                <div key={b.id} className="stitch-card p-4 space-y-3 opacity-90">
+                  <div className="flex items-start gap-3">
+                    <div
+                      className="w-12 h-12 rounded-lg bg-[var(--st-surface-container)] border border-[var(--st-outline-variant)] flex items-center justify-center shrink-0 p-1 grayscale"
+                      dangerouslySetInnerHTML={{ __html: b.imageSvg }}
+                    />
+                    <div className="min-w-0 space-y-1">
+                      <div className="inline-flex items-center gap-1 text-[10px] font-medium text-[var(--st-on-surface-variant)]">
+                        <Lock className="w-3 h-3" /> {b.level}
+                      </div>
+                      <h3 className="text-sm font-semibold text-[var(--st-on-surface)] truncate">
+                        {b.name}
+                      </h3>
+                    </div>
+                  </div>
+                  <p className="text-xs text-[var(--st-on-surface-variant)] line-clamp-2">
+                    {b.criteria}
+                  </p>
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[11px] text-[var(--st-on-surface-variant)] tabular-nums">
+                      <span>{b.progressHint}</span>
+                      <span>{b.progressPercent ?? 0}%</span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-[var(--st-surface-container)] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[var(--st-primary-container)]"
+                        style={{ width: `${b.progressPercent ?? 0}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      </StitchDashboardShell>
     </RouteGuard>
   );
 }

@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useTheme } from "../theme";
 import { useAuth } from "../context/AuthContext";
-import { SiteNav, SiteFooter } from "../../App";
+import { StitchPublicShell } from "../../components/stitch/StitchPublicShell";
 import { astraApi } from "../../lib/api";
 import SubscriptionUpgradeModal from "../components/SubscriptionUpgradeModal";
 import DsaProblemSolverModal, { type SolverProblem } from "./DsaProblemSolverModal";
@@ -494,11 +494,8 @@ export default function DsaSheetPage() {
   };
 
   return (
-    <div className={`subpage app ${dark ? "dark" : ""} min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)] transition-colors duration-200`}>
-      <div className="subpage-noise" />
-      <SiteNav />
-
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-10 space-y-6">
+    <StitchPublicShell fullWidth>
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
         {/* ===================== HERO BANNER (ASTRA ACADEMY DESIGN) ===================== */}
         <section className="relative p-6 sm:p-8 rounded-3xl bg-[var(--surface)] border border-[var(--border)] shadow-xs overflow-hidden">
           {/* Subtle Radial Glow */}
@@ -1274,10 +1271,8 @@ export default function DsaSheetPage() {
       <SubscriptionUpgradeModal
         isOpen={showUpgradeModal}
         onClose={() => setShowUpgradeModal(false)}
-        courseTitle="Astra Pro Algorithmic Access"
+        courseTitle="Astra Academy All-Access (₹100/mo)"
       />
-
-      <SiteFooter />
-    </div>
+    </StitchPublicShell>
   );
 }

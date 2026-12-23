@@ -20,6 +20,8 @@ import { useCourses, type Lesson } from "../context/CourseContext";
 import { useAuth } from "../context/AuthContext";
 import { astraApi } from "../../lib/api";
 import { Badge, Button, useToast } from "../../components/ui";
+import { useTheme } from "../theme";
+import "../../styles/stitch-theme.css";
 
 export function LmsPlayerShell({
   courseId,
@@ -29,6 +31,7 @@ export function LmsPlayerShell({
   initialLessonId?: string;
 }) {
   const navigate = useNavigate();
+  const { dark } = useTheme();
   const { toast } = useToast();
   const { isLoggedIn, updateUserStats } = useAuth();
   const { getCourseById, loadCourseOutline, completedLessonIds: ctxCompleted } = useCourses();
@@ -270,7 +273,7 @@ export function LmsPlayerShell({
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)]">
+    <div className={`stitch-theme ${dark ? "dark" : ""} min-h-screen flex flex-col bg-[var(--st-bg)] text-[var(--st-on-surface)]`}>
       {/* Slim Player Top Bar */}
       <header className="h-14 px-4 border-b border-[var(--border)] bg-[var(--surface)] flex items-center justify-between gap-3 sticky top-0 z-40">
         <div className="flex items-center gap-3 min-w-0">

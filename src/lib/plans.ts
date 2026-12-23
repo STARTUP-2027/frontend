@@ -1,7 +1,7 @@
 export function formatPlanLabel(tier?: string | null): string {
   const t = String(tier || "free").toLowerCase();
-  if (t === "enterprise") return "Enterprise";
-  if (t === "pro") return "Pro";
-  if (t === "starter") return "Starter";
+  if (t === "pro" || t === "enterprise" || t === "starter" || t === "all-access") {
+    return "All-Access (₹100/mo)";
+  }
   return "Free";
 }
