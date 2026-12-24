@@ -137,117 +137,119 @@
   --danger: var(--st-hard);
 }
 
-.stitch-card {
-  background: var(--st-surface-lowest);
-  border: 1px solid var(--st-outline-variant);
-  border-radius: 12px;
-}
+@layer components {
+  .stitch-card {
+    background: var(--st-surface-lowest);
+    border: 1px solid var(--st-outline-variant);
+    border-radius: 12px;
+  }
 
-.dark .stitch-card,
-.stitch-theme.dark .stitch-card {
-  background: var(--st-surface-low);
-  border-color: var(--st-outline-variant);
-}
+  .dark .stitch-card,
+  .stitch-theme.dark .stitch-card {
+    background: var(--st-surface-low);
+    border-color: var(--st-outline-variant);
+  }
 
-.stitch-mono {
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
+  .stitch-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
 
-.stitch-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 8px;
-  background: var(--st-primary-container);
-  color: var(--st-on-primary-container);
-  font-weight: 500;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  padding: 0.625rem 1rem;
-  transition: background-color 100ms ease-out, transform 100ms ease-out;
-}
+  .stitch-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 8px;
+    background: var(--st-primary-container);
+    color: var(--st-on-primary-container);
+    font-weight: 500;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    padding: 0.625rem 1rem;
+    transition: background-color 100ms ease-out, transform 100ms ease-out;
+  }
 
-.stitch-btn-primary:hover {
-  background: var(--st-primary-hover);
-}
+  .stitch-btn-primary:hover {
+    background: var(--st-primary-hover);
+  }
 
-.stitch-btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 8px;
-  background: var(--st-surface-container);
-  color: var(--st-on-surface);
-  border: 1px solid var(--st-outline-variant);
-  font-weight: 500;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  padding: 0.625rem 1rem;
-  transition: background-color 100ms ease-out, border-color 100ms ease-out;
-}
+  .stitch-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 8px;
+    background: var(--st-surface-container);
+    color: var(--st-on-surface);
+    border: 1px solid var(--st-outline-variant);
+    font-weight: 500;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    padding: 0.625rem 1rem;
+    transition: background-color 100ms ease-out, border-color 100ms ease-out;
+  }
 
-.stitch-btn-secondary:hover {
-  background: var(--st-surface-high);
-}
+  .stitch-btn-secondary:hover {
+    background: var(--st-surface-high);
+  }
 
-.stitch-input {
-  width: 100%;
-  border-radius: 8px;
-  border: 1px solid var(--st-outline-variant);
-  background: var(--st-surface-lowest);
-  color: var(--st-on-surface);
-  padding: 0.625rem 0.875rem;
-  font-size: 0.875rem;
-  transition: border-color 100ms ease-out;
-}
+  .stitch-input {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--st-outline-variant);
+    background: var(--st-surface-lowest);
+    color: var(--st-on-surface);
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+    transition: border-color 100ms ease-out;
+  }
 
-.dark .stitch-input,
-.stitch-theme.dark .stitch-input {
-  background: var(--st-surface-lowest);
-}
+  .dark .stitch-input,
+  .stitch-theme.dark .stitch-input {
+    background: var(--st-surface-lowest);
+  }
 
-.stitch-input:focus {
-  outline: none;
-  border-color: var(--st-primary-container);
-  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
-}
+  .stitch-input:focus {
+    outline: none;
+    border-color: var(--st-primary-container);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+  }
 
-.stitch-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  border-radius: 9999px;
-  padding: 0.1875rem 0.625rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1rem;
-  white-space: nowrap;
-}
+  .stitch-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    padding: 0.1875rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1rem;
+    white-space: nowrap;
+  }
 
-.stitch-badge-easy {
-  background: var(--st-success-container);
-  color: var(--st-on-success-container);
-}
+  .stitch-badge-easy {
+    background: var(--st-success-container);
+    color: var(--st-on-success-container);
+  }
 
-.stitch-badge-medium {
-  background: var(--st-warning-container);
-  color: var(--st-on-warning-container);
-}
+  .stitch-badge-medium {
+    background: var(--st-warning-container);
+    color: var(--st-on-warning-container);
+  }
 
-.stitch-badge-hard {
-  background: var(--st-hard-container);
-  color: var(--st-on-hard-container);
-}
+  .stitch-badge-hard {
+    background: var(--st-hard-container);
+    color: var(--st-on-hard-container);
+  }
 
-.stitch-badge-primary {
-  background: rgba(79, 70, 229, 0.12);
-  color: var(--st-primary);
-}
+  .stitch-badge-primary {
+    background: rgba(79, 70, 229, 0.12);
+    color: var(--st-primary);
+  }
 
-.stitch-badge-neutral {
-  background: var(--st-surface-container);
-  color: var(--st-on-surface-variant);
-  border: 1px solid var(--st-outline-variant);
+  .stitch-badge-neutral {
+    background: var(--st-surface-container);
+    color: var(--st-on-surface-variant);
+    border: 1px solid var(--st-outline-variant);
+  }
 }

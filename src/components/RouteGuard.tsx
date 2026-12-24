@@ -27,7 +27,7 @@ export default function RouteGuard({
       return;
     }
     if (allowedRoles && !allowedRoles.includes(user.role)) {
-      navigate(user.role === "admin" ? "/admin?tab=dashboard" : "/dashboard");
+      navigate(user.role === "admin" ? "/admin" : "/dashboard");
       return;
     }
     if (requireEnterpriseHolder && !isEnterpriseHolder) {

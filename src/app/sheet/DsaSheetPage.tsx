@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useTheme } from "../theme";
 import { useAuth } from "../context/AuthContext";
 import { StitchPublicShell } from "../../components/stitch/StitchPublicShell";
+import { StitchDashboardShell } from "../../components/stitch/StitchDashboardShell";
 import { astraApi } from "../../lib/api";
 import SubscriptionUpgradeModal from "../components/SubscriptionUpgradeModal";
 import DsaProblemSolverModal, { type SolverProblem } from "./DsaProblemSolverModal";
@@ -493,8 +494,8 @@ export default function DsaSheetPage() {
     topicsTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  return (
-    <StitchPublicShell fullWidth>
+  const sheetContent = (
+    <>
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
         {/* ===================== HERO BANNER (ASTRA ACADEMY DESIGN) ===================== */}
         <section className="relative p-6 sm:p-8 rounded-3xl bg-[var(--surface)] border border-[var(--border)] shadow-xs overflow-hidden">
@@ -1273,6 +1274,19 @@ export default function DsaSheetPage() {
         onClose={() => setShowUpgradeModal(false)}
         courseTitle="Astra Academy All-Access (₹100/mo)"
       />
-    </StitchPublicShell>
+    </>
   );
+
+  if (isLoggedIn) {
+    return (
+      <StitchDashboardShell
+        title="DSA Practice"
+        subtitle="Master 450+ pattern-based coding problems."
+      >
+        {sheetContent}
+      </StitchDashboardShell>
+    );
+  }
+
+  return <StitchPublicShell fullWidth>{sheetContent}</StitchPublicShell>;
 }

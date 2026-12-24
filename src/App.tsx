@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, Suspense, type ReactNode } from "react";
-import LoggedInSidebar from "./components/LoggedInSidebar";
+import { StitchNavbar } from "./components/stitch/StitchNavbar";
 import { Link, useNavigate } from "react-router";
 import { usePathname } from "next/navigation";
 import { useTheme } from "./app/theme";
@@ -357,6 +357,10 @@ export function Logo() {
 }
 
 export function SiteNav() {
+  return <StitchNavbar fixed />;
+}
+
+function LegacySiteNavUnused() {
   const { user, isLoggedIn, logout } = useAuth();
   const { courses } = useCourses();
   const { dark, setDark } = useTheme();
@@ -399,11 +403,7 @@ export function SiteNav() {
     pathname === path || (path !== "/" && pathname.startsWith(path));
 
   if (effectiveIsLoggedIn) {
-    return (
-      <Suspense fallback={null}>
-        <LoggedInSidebar />
-      </Suspense>
-    );
+    return null;
   }
 
   return (

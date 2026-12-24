@@ -34,6 +34,7 @@ export async function fetchFromApi<T>(endpoint: string, options?: RequestInit): 
   const token = getStoredAccessToken();
   const res = await fetch(url, {
     credentials: "include",
+    cache: "no-store",
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
